@@ -38,7 +38,7 @@ Text you paste into the Playground, including an OpenAPI document, is processed 
 - Request records are kept for up to 90 days.
 - Account details are kept until you ask us to delete your account.
 
-**Your controls.** You can see and export your DNA at any time with `list`, `get` and `diff`. You can revoke a connected client from that client, or ask us to. To delete your account, a Workspace or its DNA, or to ask what we hold about you, write to agents@dna.codes or use the [contact form](/contact/). We answer within 30 days.
+**Your controls.** You can see and export your DNA at any time with `list`, `get` and `diff`. You can revoke a connected client from that client, or ask us to. To delete your account, a Workspace or its DNA, or to ask what we hold about you, use the [contact form](/contact/). We answer within 30 days.
 
 ## Writing to us
 
