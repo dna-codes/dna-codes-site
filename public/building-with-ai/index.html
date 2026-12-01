@@ -18,7 +18,7 @@ body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<title>Building With AI</title>
+<title>Building With AI: Patterns and Anti-patterns — DNA Codes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
@@ -172,8 +172,8 @@ button{font:inherit;color:inherit}
 .bet-pill{padding:5px 13px;border-radius:999px;border:1px dashed var(--line-strong);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;color:var(--accent-text);text-transform:uppercase}
 h1,h2,h3,h4{margin:0;color:var(--heading);text-wrap:balance}
-h1{font-size:clamp(34px,4vw,60px);line-height:1.04;font-weight:700;letter-spacing:-.04em}
-h1 .hl{color:var(--accent-text)}
+h1,.h1{font-size:clamp(34px,4vw,60px);line-height:1.04;font-weight:700;letter-spacing:-.04em}
+h1 .hl,.h1 .hl{color:var(--accent-text)}
 h2{font-size:clamp(28px,2.8vw,42px);line-height:1.08;font-weight:700;letter-spacing:-.035em}
 .lede{margin:0;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:var(--soft);max-width:60ch}
 .head{display:flex;flex-direction:column;gap:10px}
@@ -382,9 +382,9 @@ kbd{font-family:var(--font-mono);font-size:11px;padding:2px 6px;margin-right:5px
 .dev-title-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:rgba(5,10,22,.72);backdrop-filter:blur(6px);cursor:pointer}
 .dev-title-overlay[hidden]{display:none!important}
 .dev-title-card{pointer-events:none;max-width:min(720px,100%);padding:clamp(28px,5vw,48px) clamp(24px,4vw,40px);border-radius:20px;border:1px solid var(--accent-line);background:var(--surface-2);box-shadow:0 28px 80px var(--shadow);text-align:center;cursor:default}
-.dev-title-card h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.2;letter-spacing:-.03em;color:var(--heading);font-weight:700}
-.dev-title-card h1 .dev-title-brand{display:block;color:var(--accent-text)}
-.dev-title-card h1 .dev-title-rest{display:block}
+.dev-title-card .dev-title-heading{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.2;letter-spacing:-.03em;color:var(--heading);font-weight:700}
+.dev-title-card .dev-title-heading .dev-title-brand{display:block;color:var(--accent-text)}
+.dev-title-card .dev-title-heading .dev-title-rest{display:block}
 /* Text version of the companion. A crawl does not run the script, and the first view is only a few sentences, which scores as thin content. Clipped, not display:none, so the words stay in the body and the full-screen app does not scroll. */
 .crawl-summary{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 </style>
@@ -458,7 +458,7 @@ kbd{font-family:var(--font-mono);font-size:11px;padding:2px 6px;margin-right:5px
 <!-- TEMP #overlay title overlay — delete this block (and the matching CSS/JS) to remove. -->
 <div class="dev-title-overlay" id="dev-title-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dev-title-heading">
   <div class="dev-title-card">
-    <h1 id="dev-title-heading"><span class="dev-title-brand">Building With AI</span><span class="dev-title-rest">Patterns and Anti-patterns</span></h1>
+    <p class="dev-title-heading" id="dev-title-heading"><span class="dev-title-brand">Building With AI</span><span class="dev-title-rest">Patterns and Anti-patterns</span></p>
   </div>
 </div>
 
@@ -1388,7 +1388,7 @@ function eraPills(b){
 function overviewHTML(){
   const m = MODES[mode];
   return `${eraPills(null)}
-  <h1>${esc(m.label)}</h1>
+  <h2 class="h1">${esc(m.label)}</h2>
   <p class="lede">${esc(m.tagline)}</p>
   <div class="facts">
     <div class="fact"><span class="label">What’s abundant</span><p>${esc(m.cheap)}</p></div>
