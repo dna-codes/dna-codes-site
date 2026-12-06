@@ -49,7 +49,7 @@
     {
       "id": "render",
       "name": "Render the model",
-      "description": "Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable. The same stored DNA gives the same output. Reads nothing but the model and writes nothing.",
+      "description": "Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.",
       "tags": [
         "read-only"
       ]
@@ -72,8 +72,8 @@
     },
     {
       "id": "act",
-      "name": "Decide an approval",
-      "description": "Run: decide a pending approval you may decide. approve performs the held Action once with its held input; decline closes the approval with no act. A retry with the same idempotency key replays the first result.",
+      "name": "Decide an approval, or act in a batch",
+      "description": "Run: decide a pending approval you may decide, or perform several business Actions in one call. With approval and decision: approve performs the held Action once with its held input; decline closes the approval with no act. With batch: each item names a business tool, its target and its input, and is decided as if that tool were called alone, in order; with mode each a held or refused item does not stop the others; with mode atomic it stops the batch and nothing is written. Item i acts under the key {idempotencyKey}:{i}. A retry with the same idempotency key replays the first result.",
       "tags": [
         "write"
       ]

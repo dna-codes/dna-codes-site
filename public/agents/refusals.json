@@ -104,6 +104,11 @@
       "next": "Another act changed the domain first. Read its current version with model, dry-run apply to see what your document would change, and apply again with that version in baseVersions."
     },
     {
+      "code": "batch_aborted",
+      "status": 409,
+      "next": "An atomic batch stopped at the item details.index names, so nothing was performed. Fix or drop that item and send the batch again, or send it with mode each."
+    },
+    {
       "code": "idempotency_conflict",
       "status": 409,
       "next": "This idempotency key was already used for a different act. Use a new key for a new act; resend the original arguments to read the original result."

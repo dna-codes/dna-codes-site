@@ -215,7 +215,7 @@
       "path": "/o/{org}/api/act",
       "href": "https://agents.dna.codes/o/{org}/api/act",
       "auth": "bearer",
-      "summary": "Decide an approval: the act tool over HTTP, its arguments as the JSON body"
+      "summary": "Decide an approval, or act in a batch: the act tool over HTTP, its arguments as the JSON body"
     },
     "api-set-egress-allowlist": {
       "method": "POST",
@@ -537,6 +537,11 @@
       "kind": "behaviour",
       "status": "stable",
       "schema": "https://dna.codes/agents/schemas/behaviour/access/v1.json"
+    },
+    "view": {
+      "id": "https://dna.codes/schemas/view/view/v1",
+      "kind": "view",
+      "status": "experimental"
     }
   }
 }

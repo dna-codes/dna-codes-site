@@ -35,6 +35,7 @@ Over HTTP the refusal is the response body. In an MCP tool result it is `structu
 | `invalid_dna` | 422 | Fix the document at each path in details.issues (call grammar for a definition's schema), dry-run apply to check it, and apply again. Nothing was written. |
 | `document_not_found` | 404 | Call model to see this organization's domains and their latest versions, and ask for one that exists. |
 | `version_conflict` | 409 | Another act changed the domain first. Read its current version with model, dry-run apply to see what your document would change, and apply again with that version in baseVersions. |
+| `batch_aborted` | 409 | An atomic batch stopped at the item details.index names, so nothing was performed. Fix or drop that item and send the batch again, or send it with mode each. |
 | `idempotency_conflict` | 409 | This idempotency key was already used for a different act. Use a new key for a new act; resend the original arguments to read the original result. |
 | `rule_failed` | 422 | Read the failing rule in the refusal, change the input or the resource's state so it holds, and retry. |
 | `needs_approval` | 403 | Follow the approval handle in the refusal. The act completes when a person approves it; do not resend it. |

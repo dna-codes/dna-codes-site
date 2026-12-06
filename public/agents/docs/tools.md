@@ -27,7 +27,8 @@ Input:
         "workflow",
         "condition",
         "policy",
-        "access"
+        "access",
+        "view"
       ],
       "description": "Return this definition's JSON Schema."
     },
@@ -79,7 +80,8 @@ Output:
               "kind": {
                 "enum": [
                   "structure",
-                  "behaviour"
+                  "behaviour",
+                  "view"
                 ]
               }
             }
@@ -170,6 +172,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -519,6 +522,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -780,6 +784,63 @@ Output:
           },
           "description": "Records created from instances the documents declare; for a dry run, those it would create."
         },
+        "updated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "record",
+              "changes"
+            ],
+            "properties": {
+              "record": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "before",
+                    "after"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "before": {},
+                    "after": {}
+                  }
+                }
+              }
+            }
+          },
+          "description": "Records whose declared values changed and that still held what the domain declared before: each { record, changes: [{ path, before, after }] }. For a dry run, those it would update."
+        },
+        "kept": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "record",
+              "path",
+              "declared",
+              "current"
+            ],
+            "properties": {
+              "record": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "declared": {},
+              "current": {}
+            }
+          },
+          "description": "Declared values left as the record holds them, because an Action changed them or they are its state: each { record, path, declared, current }."
+        },
         "nextActions": {
           "type": "array",
           "description": "The calls now valid for what this result affected. Empty when none are valid for the caller.",
@@ -835,6 +896,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -871,7 +933,7 @@ Output:
 
 ## `render`
 
-Render the model. Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable. The same stored DNA gives the same output. Reads nothing but the model and writes nothing.
+Render the model. Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -883,16 +945,8 @@ Input:
   "properties": {
     "view": {
       "type": "string",
-      "enum": [
-        "workflow-state",
-        "workflow-swimlane",
-        "workflow-steps",
-        "entity-lifecycle",
-        "erd",
-        "permission-matrix",
-        "integration-map"
-      ],
-      "description": "The view to draw. Omit it for the catalogue."
+      "description": "The view to draw: a built-in view (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map) or a stored view's id. Omit it for the catalogue.",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "format": {
       "type": "string",
@@ -900,7 +954,11 @@ Input:
         "mermaid",
         "markdown"
       ],
-      "description": "The text format of rendering: mermaid for the graph views, markdown for permission-matrix and workflow-steps. Omit it for the view's one format; another is refused. There is no JSON format: the data is always in shape."
+      "description": "The text format of rendering: mermaid for the graph views, markdown for permission-matrix, workflow-steps and a stored view. Omit it for the view's one format; another is refused. There is no JSON format: the data is always in shape."
+    },
+    "params": {
+      "type": "object",
+      "description": "A stored view only: the values of its declared params, by name, such as { weekOf: 2026-12-12 }. A required param left out, a param the view does not declare, or a value of the wrong type is refused, naming it. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
     },
     "domain": {
       "type": "string",
@@ -1128,9 +1186,162 @@ Output:
                   "type": "object"
                 }
               }
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "view",
+                "name",
+                "layout",
+                "params",
+                "columns",
+                "sections"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "form"
+                },
+                "view": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "layout": {
+                  "enum": [
+                    "table",
+                    "form-table",
+                    "list",
+                    "cards",
+                    "board"
+                  ]
+                },
+                "params": {
+                  "type": "object"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label",
+                      "type",
+                      "widget",
+                      "editable"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "widget": {
+                        "type": "string"
+                      },
+                      "editable": {
+                        "type": "boolean"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label",
+                      "collapsed",
+                      "groups"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "collapsed": {
+                        "type": "boolean"
+                      },
+                      "groups": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "key",
+                            "label",
+                            "rows"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": [
+                                "string",
+                                "number",
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "label": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "entity",
+                                  "id",
+                                  "cells",
+                                  "styles"
+                                ],
+                                "properties": {
+                                  "entity": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "cells": {
+                                    "type": "object"
+                                  },
+                                  "styles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           ],
-          "description": "The graph, table or steps the view projected, as data, present with every rendering: { kind: graph, diagram, direction, lanes, nodes, edges }, { kind: table, columns, rows } or { kind: steps, workflow, machine, actions, routes, steps }, where machine is an XState machine config with no guards. It is not a stored document; the grammar has no object type, so it is declared as a reference and the tool's output schema gives its fields. Read it to draw your own or to check what the rendering shows."
+          "description": "The graph, table, steps or form the view projected, as data, present with every rendering: { kind: graph, diagram, direction, lanes, nodes, edges }, { kind: table, columns, rows }, { kind: form, view, name, layout, params, columns, sections } for a stored view, or { kind: steps, workflow, machine, actions, routes, steps }, where machine is an XState machine config with no guards. It is not a stored document; the grammar has no object type, so it is declared as a reference and the tool's output schema gives its fields. Read it to draw your own or to check what the rendering shows."
         },
         "documents": {
           "type": "array",
@@ -1144,6 +1355,9 @@ Output:
                 "type": "string"
               },
               "behaviour": {
+                "type": "string"
+              },
+              "view": {
                 "type": "string"
               },
               "version": {
@@ -1195,6 +1409,40 @@ Output:
             }
           },
           "description": "In the catalogue, each view: the documents it can draw, its format, or why it is unavailable."
+        },
+        "storedViews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "view",
+              "name",
+              "domain",
+              "layout",
+              "params"
+            ],
+            "properties": {
+              "view": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "domain": {
+                "type": "string"
+              },
+              "layout": {
+                "type": "string"
+              },
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "description": "In the catalogue, each stored view: its id, name, domain, layout and params."
         },
         "nextActions": {
           "type": "array",
@@ -1251,6 +1499,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -1665,6 +1914,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -2085,6 +2335,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -2121,7 +2372,7 @@ Output:
 
 ## `act`
 
-Decide an approval. Run: decide a pending approval you may decide. approve performs the held Action once with its held input; decline closes the approval with no act. A retry with the same idempotency key replays the first result.
+Decide an approval, or act in a batch. Run: decide a pending approval you may decide, or perform several business Actions in one call. With approval and decision: approve performs the held Action once with its held input; decline closes the approval with no act. With batch: each item names a business tool, its target and its input, and is decided as if that tool were called alone, in order; with mode each a held or refused item does not stop the others; with mode atomic it stops the batch and nothing is written. Item i acts under the key {idempotencyKey}:{i}. A retry with the same idempotency key replays the first result.
 
 Annotations: `readOnlyHint: false`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -2131,8 +2382,6 @@ Input:
 {
   "type": "object",
   "required": [
-    "approval",
-    "decision",
     "envelope"
   ],
   "properties": {
@@ -2150,6 +2399,43 @@ Input:
     "note": {
       "type": "string",
       "description": "Why, in a sentence."
+    },
+    "batch": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "tool"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A business tool, {domain}-{action}."
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The record the Action acts on, or the id for a record it creates."
+          },
+          "input": {
+            "type": "object",
+            "description": "The Action's input, by name."
+          }
+        }
+      },
+      "description": "Business Actions to perform, 1 to 100: each { tool, target, input }, such as a form's submit. Not with approval. The grammar has no list-of-objects type, so it is declared as a reference and the tool's input schema gives its shape."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "each",
+        "atomic"
+      ],
+      "description": "For a batch: each (the default) decides every item on its own; atomic performs all items in one transaction, and if one would be held or refused, performs none."
     },
     "envelope": {
       "type": "object",
@@ -2190,6 +2476,38 @@ Input:
       }
     }
   },
+  "oneOf": [
+    {
+      "required": [
+        "approval",
+        "decision"
+      ],
+      "not": {
+        "required": [
+          "batch"
+        ]
+      }
+    },
+    {
+      "required": [
+        "batch"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "approval"
+            ]
+          },
+          {
+            "required": [
+              "decision"
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "additionalProperties": false
 }
 ```
@@ -2202,8 +2520,6 @@ Output:
   "anyOf": [
     {
       "required": [
-        "approval",
-        "decision",
         "envelope",
         "nextActions"
       ],
@@ -2217,6 +2533,10 @@ Output:
         "operation": {
           "type": "string",
           "description": "The performed act's operation, for approve."
+        },
+        "batch": {
+          "type": "object",
+          "description": "For a batch: one entry per item in the order sent (done, held or refused), and a summary."
         },
         "envelope": {
           "type": "object"
@@ -2276,6 +2596,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -2466,6 +2787,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -2781,6 +3103,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -3142,6 +3465,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -3338,6 +3662,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -3471,6 +3796,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",
@@ -3656,6 +3982,7 @@ Output:
                 "invalid_dna",
                 "document_not_found",
                 "version_conflict",
+                "batch_aborted",
                 "idempotency_conflict",
                 "rule_failed",
                 "needs_approval",

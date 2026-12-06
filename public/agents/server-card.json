@@ -47,7 +47,8 @@
               "workflow",
               "condition",
               "policy",
-              "access"
+              "access",
+              "view"
             ],
             "description": "Return this definition's JSON Schema."
           },
@@ -278,22 +279,14 @@
     {
       "name": "render",
       "title": "Render the model",
-      "description": "Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable. The same stored DNA gives the same output. Reads nothing but the model and writes nothing.",
+      "description": "Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "view": {
             "type": "string",
-            "enum": [
-              "workflow-state",
-              "workflow-swimlane",
-              "workflow-steps",
-              "entity-lifecycle",
-              "erd",
-              "permission-matrix",
-              "integration-map"
-            ],
-            "description": "The view to draw. Omit it for the catalogue."
+            "description": "The view to draw: a built-in view (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map) or a stored view's id. Omit it for the catalogue.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
           },
           "format": {
             "type": "string",
@@ -301,7 +294,11 @@
               "mermaid",
               "markdown"
             ],
-            "description": "The text format of rendering: mermaid for the graph views, markdown for permission-matrix and workflow-steps. Omit it for the view's one format; another is refused. There is no JSON format: the data is always in shape."
+            "description": "The text format of rendering: mermaid for the graph views, markdown for permission-matrix, workflow-steps and a stored view. Omit it for the view's one format; another is refused. There is no JSON format: the data is always in shape."
+          },
+          "params": {
+            "type": "object",
+            "description": "A stored view only: the values of its declared params, by name, such as { weekOf: 2026-12-12 }. A required param left out, a param the view does not declare, or a value of the wrong type is refused, naming it. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           },
           "domain": {
             "type": "string",
@@ -441,13 +438,11 @@
     },
     {
       "name": "act",
-      "title": "Decide an approval",
-      "description": "Run: decide a pending approval you may decide. approve performs the held Action once with its held input; decline closes the approval with no act. A retry with the same idempotency key replays the first result.",
+      "title": "Decide an approval, or act in a batch",
+      "description": "Run: decide a pending approval you may decide, or perform several business Actions in one call. With approval and decision: approve performs the held Action once with its held input; decline closes the approval with no act. With batch: each item names a business tool, its target and its input, and is decided as if that tool were called alone, in order; with mode each a held or refused item does not stop the others; with mode atomic it stops the batch and nothing is written. Item i acts under the key {idempotencyKey}:{i}. A retry with the same idempotency key replays the first result.",
       "inputSchema": {
         "type": "object",
         "required": [
-          "approval",
-          "decision",
           "envelope"
         ],
         "properties": {
@@ -465,6 +460,43 @@
           "note": {
             "type": "string",
             "description": "Why, in a sentence."
+          },
+          "batch": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "tool"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A business tool, {domain}-{action}."
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The record the Action acts on, or the id for a record it creates."
+                },
+                "input": {
+                  "type": "object",
+                  "description": "The Action's input, by name."
+                }
+              }
+            },
+            "description": "Business Actions to perform, 1 to 100: each { tool, target, input }, such as a form's submit. Not with approval. The grammar has no list-of-objects type, so it is declared as a reference and the tool's input schema gives its shape."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "each",
+              "atomic"
+            ],
+            "description": "For a batch: each (the default) decides every item on its own; atomic performs all items in one transaction, and if one would be held or refused, performs none."
           },
           "envelope": {
             "type": "object",
@@ -505,6 +537,38 @@
             }
           }
         },
+        "oneOf": [
+          {
+            "required": [
+              "approval",
+              "decision"
+            ],
+            "not": {
+              "required": [
+                "batch"
+              ]
+            }
+          },
+          {
+            "required": [
+              "batch"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "approval"
+                  ]
+                },
+                {
+                  "required": [
+                    "decision"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
         "additionalProperties": false
       },
       "annotations": {
