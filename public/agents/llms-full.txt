@@ -20,7 +20,7 @@ A person who uses DNA from their own MCP client adds one URL: `https://agents.dn
 
 An agent that registered a sandbox does not use this URL. Its token is issued for `https://agents.dna.codes/o/{org}/mcp` and is refused at `https://agents.dna.codes/mcp` with `invalid_token`.
 
-This release covers structure and behaviour: `attribute` is stable, `entity` is stable, `relationship` is stable, `domain` is stable, `behaviour` is stable, `action` is stable, `operation` is stable, `workflow` is stable, `condition` is stable, `policy` is stable, `access` is stable, `view` is experimental. An experimental definition may still change and is not yet promised to agents; its schema is not published. Behaviour is authored and read through the same tools as structure, and checked against the organization's structure. Applied behaviour Actions are derived as business tools; performing them returns next valid actions. Performing one writes no domain version: it moves a record, seeded from the instances a domain declares, and appends to the organization's log of executions. An apply that would remove a state or an entity records still hold is refused. Events are not emitted yet.
+This release covers structure and behaviour: `attribute` is stable, `entity` is stable, `relationship` is stable, `domain` is stable, `behaviour` is stable, `action` is stable, `operation` is stable, `workflow` is stable, `condition` is stable, `policy` is stable, `access` is stable, `view` is experimental, `product` is experimental, `platform` is experimental. An experimental definition may still change and is not yet promised to agents; its schema is not published. Behaviour is authored and read through the same tools as structure, and checked against the organization's structure. Applied behaviour Actions are derived as business tools; performing them returns next valid actions. Performing one writes no domain version: it moves a record, seeded from the instances a domain declares, and appends to the organization's log of executions. An apply that would remove a state or an entity records still hold is refused. Events are not emitted yet.
 
 ## Documents
 
@@ -697,6 +697,16 @@ Source: https://dna.codes/agents/discovery.json
       "id": "https://dna.codes/schemas/view/view/v1",
       "kind": "view",
       "status": "experimental"
+    },
+    "product": {
+      "id": "https://dna.codes/schemas/product/product/v1",
+      "kind": "product",
+      "status": "experimental"
+    },
+    "platform": {
+      "id": "https://dna.codes/schemas/platform/platform/v1",
+      "kind": "platform",
+      "status": "experimental"
     }
   }
 }
@@ -852,8 +862,8 @@ A2A JSON-RPC at `https://agents.dna.codes/o/{org}/a2a`: `SendMessage` with a dat
 
 The tools are generic and the same for every organization. Adding an entity, attribute, relationship, domain or Action is DNA, never a new tool. The same Actions are skills on the A2A Agent Card.
 
-- `grammar`: Design: name the profile, this organization, the structural and behavioural definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
-- `model`: Design: read this organization's model. With no domain and no behaviour, summarise each domain (id, name, version, entity ids, relationship ids) and each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids). With domain or behaviour, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). Reads nothing but the model.
+- `grammar`: Design: name the profile, this organization, the structural, behavioural, product and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
+- `model`: Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each product (id, name, version, channel ids, surface ids) and each platform (id, version, served product ids). With domain, behaviour, product or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With product and effective, return the product as it runs and its coverage. Reads nothing but the model.
 - `apply`: Design: write whole domain and behaviour documents as one act; a document whose dna is behaviour/v1 is behaviour. Each changed document becomes its next immutable version, and each effect carries its changes; an identical one is unchanged. The act is refused, with every issue, if a document does not conform, if any behaviour the organization would then hold is invalid against the structure it would hold, or if it would strand records. The envelope carries an idempotency key (a retry with the same key replays the first result), a statement of intent, and dryRun, which decides everything, reports what it would change and seed, and writes nothing. baseVersions makes the write conditional on each document's current version (0: not yet stored). Call before writing permissions, approval rules, state machines or business validation yourself. When the documents use something DNA cannot express, the refusal offers a gap report, and reportGap sends it with your opt-in. Use `apply` with dryRun to check a draft, then without it to write.
 - `render`: Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.
 - `inbox`: Run: list what waits on you now: records on which you may perform an Action, and pending approvals you may decide. Each item carries ready-to-call next steps. Start here when there is work to do.
@@ -870,7 +880,7 @@ Their schemas: [tools](https://dna.codes/agents/docs/tools.md).
 
 ## What this release covers
 
-This release covers structure and behaviour: `attribute` is stable, `entity` is stable, `relationship` is stable, `domain` is stable, `behaviour` is stable, `action` is stable, `operation` is stable, `workflow` is stable, `condition` is stable, `policy` is stable, `access` is stable, `view` is experimental. An experimental definition may still change and is not yet promised to agents; its schema is not published. Behaviour is authored and read through the same tools as structure, and checked against the organization's structure. Applied behaviour Actions are derived as business tools; performing them returns next valid actions. Performing one writes no domain version: it moves a record, seeded from the instances a domain declares, and appends to the organization's log of executions. An apply that would remove a state or an entity records still hold is refused. Events are not emitted yet.
+This release covers structure and behaviour: `attribute` is stable, `entity` is stable, `relationship` is stable, `domain` is stable, `behaviour` is stable, `action` is stable, `operation` is stable, `workflow` is stable, `condition` is stable, `policy` is stable, `access` is stable, `view` is experimental, `product` is experimental, `platform` is experimental. An experimental definition may still change and is not yet promised to agents; its schema is not published. Behaviour is authored and read through the same tools as structure, and checked against the organization's structure. Applied behaviour Actions are derived as business tools; performing them returns next valid actions. Performing one writes no domain version: it moves a record, seeded from the instances a domain declares, and appends to the organization's log of executions. An apply that would remove a state or an entity records still hold is refused. Events are not emitted yet.
 
 ## Refusals
 
@@ -1014,7 +1024,7 @@ Served over MCP at `https://agents.dna.codes/o/{org}/mcp`; `tools/list` returns 
 
 ## `grammar`
 
-Read the DNA grammar. Design: name the profile, this organization, the structural and behavioural definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
+Read the DNA grammar. Design: name the profile, this organization, the structural, behavioural, product and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -1038,7 +1048,9 @@ Input:
         "condition",
         "policy",
         "access",
-        "view"
+        "view",
+        "product",
+        "platform"
       ],
       "description": "Return this definition's JSON Schema."
     },
@@ -1091,7 +1103,9 @@ Output:
                 "enum": [
                   "structure",
                   "behaviour",
-                  "view"
+                  "view",
+                  "product",
+                  "platform"
                 ]
               }
             }
@@ -1219,7 +1233,7 @@ Output:
 
 ## `model`
 
-Read the model. Design: read this organization's model. With no domain and no behaviour, summarise each domain (id, name, version, entity ids, relationship ids) and each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids). With domain or behaviour, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). Reads nothing but the model.
+Read the model. Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each product (id, name, version, channel ids, surface ids) and each platform (id, version, served product ids). With domain, behaviour, product or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With product and effective, return the product as it runs and its coverage. Reads nothing but the model.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -1237,6 +1251,16 @@ Input:
     "behaviour": {
       "type": "string",
       "description": "A behaviour document, by its own id.",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "product": {
+      "type": "string",
+      "description": "A product document, by id.",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "platform": {
+      "type": "string",
+      "description": "A platform document, by id.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "version": {
@@ -1258,15 +1282,63 @@ Input:
       "type": "integer",
       "description": "Return the changes from this version (0: empty) to version, instead of the document.",
       "minimum": 0
+    },
+    "effective": {
+      "type": "boolean",
+      "description": "With product, return the product as it runs, derived items included and each marked derived or authored, and its coverage of every Action, in place of the document."
     }
   },
   "not": {
-    "required": [
-      "domain",
-      "behaviour"
+    "anyOf": [
+      {
+        "required": [
+          "domain",
+          "behaviour"
+        ]
+      },
+      {
+        "required": [
+          "domain",
+          "product"
+        ]
+      },
+      {
+        "required": [
+          "domain",
+          "platform"
+        ]
+      },
+      {
+        "required": [
+          "behaviour",
+          "product"
+        ]
+      },
+      {
+        "required": [
+          "behaviour",
+          "platform"
+        ]
+      },
+      {
+        "required": [
+          "product",
+          "platform"
+        ]
+      }
     ]
   },
   "dependentSchemas": {
+    "effective": {
+      "required": [
+        "product"
+      ],
+      "not": {
+        "required": [
+          "since"
+        ]
+      }
+    },
     "version": {
       "anyOf": [
         {
@@ -1277,6 +1349,16 @@ Input:
         {
           "required": [
             "behaviour"
+          ]
+        },
+        {
+          "required": [
+            "product"
+          ]
+        },
+        {
+          "required": [
+            "platform"
           ]
         }
       ]
@@ -1291,6 +1373,16 @@ Input:
         {
           "required": [
             "behaviour"
+          ]
+        },
+        {
+          "required": [
+            "product"
+          ]
+        },
+        {
+          "required": [
+            "platform"
           ]
         }
       ],
@@ -1423,6 +1515,79 @@ Output:
           },
           "description": "In a listing, every behaviour document."
         },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "version",
+              "channels",
+              "surfaces",
+              "updatedAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "object"
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "surfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "In a listing, every product document."
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "version",
+              "serves",
+              "updatedAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "serves": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "In a listing, every platform document."
+        },
         "behaviour": {
           "type": "string",
           "description": "The behaviour document read."
@@ -1430,6 +1595,14 @@ Output:
         "domain": {
           "type": "string",
           "description": "The domain read, or the domain a behaviour document describes."
+        },
+        "product": {
+          "type": "string",
+          "description": "The product document read."
+        },
+        "platform": {
+          "type": "string",
+          "description": "The platform document read."
         },
         "version": {
           "type": "integer"
@@ -1442,6 +1615,17 @@ Output:
         },
         "document": {
           "type": "object"
+        },
+        "effective": {
+          "type": "object",
+          "description": "With effective, the product as it runs."
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "With effective, each channel and surface with every Action its roles can do, as realized, omitted with its reason, or a gap."
         },
         "entity": {
           "type": "object"

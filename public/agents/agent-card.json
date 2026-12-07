@@ -25,7 +25,7 @@
     {
       "id": "grammar",
       "name": "Read the DNA grammar",
-      "description": "Design: name the profile, this organization, the structural and behavioural definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.",
+      "description": "Design: name the profile, this organization, the structural, behavioural, product and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.",
       "tags": [
         "read-only"
       ]
@@ -33,7 +33,7 @@
     {
       "id": "model",
       "name": "Read the model",
-      "description": "Design: read this organization's model. With no domain and no behaviour, summarise each domain (id, name, version, entity ids, relationship ids) and each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids). With domain or behaviour, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). Reads nothing but the model.",
+      "description": "Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each product (id, name, version, channel ids, surface ids) and each platform (id, version, served product ids). With domain, behaviour, product or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With product and effective, return the product as it runs and its coverage. Reads nothing but the model.",
       "tags": [
         "read-only"
       ]

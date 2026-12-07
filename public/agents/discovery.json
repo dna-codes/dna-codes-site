@@ -542,6 +542,16 @@
       "id": "https://dna.codes/schemas/view/view/v1",
       "kind": "view",
       "status": "experimental"
+    },
+    "product": {
+      "id": "https://dna.codes/schemas/product/product/v1",
+      "kind": "product",
+      "status": "experimental"
+    },
+    "platform": {
+      "id": "https://dna.codes/schemas/platform/platform/v1",
+      "kind": "platform",
+      "status": "experimental"
     }
   }
 }

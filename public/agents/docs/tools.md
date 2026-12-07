@@ -4,7 +4,7 @@ Served over MCP at `https://agents.dna.codes/o/{org}/mcp`; `tools/list` returns 
 
 ## `grammar`
 
-Read the DNA grammar. Design: name the profile, this organization, the structural and behavioural definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
+Read the DNA grammar. Design: name the profile, this organization, the structural, behavioural, product and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -28,7 +28,9 @@ Input:
         "condition",
         "policy",
         "access",
-        "view"
+        "view",
+        "product",
+        "platform"
       ],
       "description": "Return this definition's JSON Schema."
     },
@@ -81,7 +83,9 @@ Output:
                 "enum": [
                   "structure",
                   "behaviour",
-                  "view"
+                  "view",
+                  "product",
+                  "platform"
                 ]
               }
             }
@@ -209,7 +213,7 @@ Output:
 
 ## `model`
 
-Read the model. Design: read this organization's model. With no domain and no behaviour, summarise each domain (id, name, version, entity ids, relationship ids) and each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids). With domain or behaviour, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). Reads nothing but the model.
+Read the model. Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each product (id, name, version, channel ids, surface ids) and each platform (id, version, served product ids). With domain, behaviour, product or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With product and effective, return the product as it runs and its coverage. Reads nothing but the model.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -227,6 +231,16 @@ Input:
     "behaviour": {
       "type": "string",
       "description": "A behaviour document, by its own id.",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "product": {
+      "type": "string",
+      "description": "A product document, by id.",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "platform": {
+      "type": "string",
+      "description": "A platform document, by id.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "version": {
@@ -248,15 +262,63 @@ Input:
       "type": "integer",
       "description": "Return the changes from this version (0: empty) to version, instead of the document.",
       "minimum": 0
+    },
+    "effective": {
+      "type": "boolean",
+      "description": "With product, return the product as it runs, derived items included and each marked derived or authored, and its coverage of every Action, in place of the document."
     }
   },
   "not": {
-    "required": [
-      "domain",
-      "behaviour"
+    "anyOf": [
+      {
+        "required": [
+          "domain",
+          "behaviour"
+        ]
+      },
+      {
+        "required": [
+          "domain",
+          "product"
+        ]
+      },
+      {
+        "required": [
+          "domain",
+          "platform"
+        ]
+      },
+      {
+        "required": [
+          "behaviour",
+          "product"
+        ]
+      },
+      {
+        "required": [
+          "behaviour",
+          "platform"
+        ]
+      },
+      {
+        "required": [
+          "product",
+          "platform"
+        ]
+      }
     ]
   },
   "dependentSchemas": {
+    "effective": {
+      "required": [
+        "product"
+      ],
+      "not": {
+        "required": [
+          "since"
+        ]
+      }
+    },
     "version": {
       "anyOf": [
         {
@@ -267,6 +329,16 @@ Input:
         {
           "required": [
             "behaviour"
+          ]
+        },
+        {
+          "required": [
+            "product"
+          ]
+        },
+        {
+          "required": [
+            "platform"
           ]
         }
       ]
@@ -281,6 +353,16 @@ Input:
         {
           "required": [
             "behaviour"
+          ]
+        },
+        {
+          "required": [
+            "product"
+          ]
+        },
+        {
+          "required": [
+            "platform"
           ]
         }
       ],
@@ -413,6 +495,79 @@ Output:
           },
           "description": "In a listing, every behaviour document."
         },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "version",
+              "channels",
+              "surfaces",
+              "updatedAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "object"
+                ]
+              },
+              "version": {
+                "type": "integer"
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "surfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "In a listing, every product document."
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "version",
+              "serves",
+              "updatedAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "serves": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "In a listing, every platform document."
+        },
         "behaviour": {
           "type": "string",
           "description": "The behaviour document read."
@@ -420,6 +575,14 @@ Output:
         "domain": {
           "type": "string",
           "description": "The domain read, or the domain a behaviour document describes."
+        },
+        "product": {
+          "type": "string",
+          "description": "The product document read."
+        },
+        "platform": {
+          "type": "string",
+          "description": "The platform document read."
         },
         "version": {
           "type": "integer"
@@ -432,6 +595,17 @@ Output:
         },
         "document": {
           "type": "object"
+        },
+        "effective": {
+          "type": "object",
+          "description": "With effective, the product as it runs."
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "With effective, each channel and surface with every Action its roles can do, as realized, omitted with its reason, or a gap."
         },
         "entity": {
           "type": "object"
