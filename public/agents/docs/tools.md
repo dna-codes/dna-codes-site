@@ -1107,7 +1107,7 @@ Output:
 
 ## `render`
 
-Render the model. Design: draw this organization's stored model. view picks one of seven views (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map); domain, behaviour, workflow or entity names the document the view draws. workflow-swimlane accepts collapseWaits and overlayPolicies, and erd accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is text to show exactly as returned (Mermaid for the five graph views, a Markdown table for permission-matrix, a Markdown list of the steps for workflow-steps), and shape is the same graph, table or steps as data. Show rendering as returned; do not redraw it. An MCP Apps client draws shape through ui://dna/render. format is optional and only picks the text; each view has one. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.
+Render the model. Design: draw this organization's stored model. view names a standard diagram type: state-diagram (a workflow, or an entity's lifecycle), swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt or mindmap; domain, behaviour, workflow or entity names the document it draws. format picks the output: dna asks an MCP Apps client to draw the rich drawing through ui://dna/render, and mermaid or markdown asks for the portable text alone. Each view lists its formats, default first, and every view defaults to dna. swimlane accepts collapseWaits and overlayPolicies, and er-diagram accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is the view's portable text whatever the format (Mermaid, or Markdown for step-flow and permission-matrix), and shape is the same drawing as data. Show rendering as returned; do not redraw it. The old names workflow-state, entity-lifecycle, workflow-swimlane, workflow-steps, erd and integration-map still draw, and the result names the new view and carries renamed. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -1119,16 +1119,17 @@ Input:
   "properties": {
     "view": {
       "type": "string",
-      "description": "The view to draw: a built-in view (workflow-state, workflow-swimlane, workflow-steps, entity-lifecycle, erd, permission-matrix, integration-map) or a stored view's id. Omit it for the catalogue.",
+      "description": "The view to draw: a standard diagram type (state-diagram, swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt, mindmap) or a stored view's id. Omit it for the catalogue.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "format": {
       "type": "string",
       "enum": [
+        "dna",
         "mermaid",
         "markdown"
       ],
-      "description": "The text format of rendering: mermaid for the graph views, markdown for permission-matrix, workflow-steps and a stored view. Omit it for the view's one format; another is refused. There is no JSON format: the data is always in shape."
+      "description": "The output: dna for the rich drawing an MCP Apps client shows through ui://dna/render, or mermaid or markdown for the portable text alone. rendering holds the portable text either way. Omit it for the view's first format; one the view does not list is refused. There is no JSON format: the data is always in shape."
     },
     "params": {
       "type": "object",
@@ -1136,7 +1137,7 @@ Input:
     },
     "domain": {
       "type": "string",
-      "description": "A domain, by id: what erd draws, or the domain whose entity entity-lifecycle draws.",
+      "description": "A domain, by id: what er-diagram and mindmap draw, or the domain whose entity state-diagram draws.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "behaviour": {
@@ -1146,25 +1147,33 @@ Input:
     },
     "workflow": {
       "type": "string",
-      "description": "A workflow, by id: what workflow-state, workflow-swimlane and workflow-steps draw.",
+      "description": "A workflow, by id: what state-diagram, swimlane, step-flow, sequence and gantt draw.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "entity": {
       "type": "string",
-      "description": "An entity with a state attribute, by id: what entity-lifecycle draws.",
+      "description": "An entity with a state attribute, by id: its lifecycle, as state-diagram draws it.",
       "minLength": 1
     },
     "collapseWaits": {
       "type": "boolean",
-      "description": "workflow-swimlane only: fold states with no Operation into the edge that passes through them."
+      "description": "swimlane only: fold states with no Operation into the edge that passes through them."
     },
     "overlayPolicies": {
       "type": "boolean",
-      "description": "workflow-swimlane only: mark each operation whose Action a policy governs with that policy's id and effect."
+      "description": "swimlane only: mark each operation whose Action a policy governs with that policy's id and effect."
     },
     "showAttributes": {
       "type": "boolean",
-      "description": "erd only: list each entity's attributes."
+      "description": "er-diagram only: list each entity's attributes."
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ],
+      "description": "The reader's theme, light or dark. Pass it when you know it: a Mermaid rendering of a branded organization then draws in that mode's brand colours. Without it, a brand colour is drawn only where it reads on both. Any view takes it; it changes nothing else."
     }
   },
   "additionalProperties": false
@@ -1188,11 +1197,27 @@ Output:
         },
         "format": {
           "type": "string",
-          "description": "The text format of rendering."
+          "description": "The format drawn: dna, mermaid or markdown."
+        },
+        "renamed": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "description": "Set when view named a view by its old name: from, the old name, and to, the view drawn. Use to from now on."
         },
         "rendering": {
           "type": "string",
-          "description": "Text to show exactly as returned: Mermaid, a Markdown table, or a Markdown list of steps. Do not redraw it."
+          "description": "The portable text, to show exactly as returned: Mermaid, a Markdown table, or a Markdown list of steps. Do not redraw it."
         },
         "shape": {
           "oneOf": [
@@ -1513,9 +1538,160 @@ Output:
                   }
                 }
               }
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "workflow",
+                "participants",
+                "steps"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "sequence"
+                },
+                "workflow": {
+                  "type": "string"
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "kind",
+                      "label"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "role",
+                          "entity",
+                          "workflow"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "state",
+                      "label",
+                      "message",
+                      "branches"
+                    ],
+                    "properties": {
+                      "state": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "object"
+                      },
+                      "branches": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "workflow",
+                "label",
+                "items"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "timeline"
+                },
+                "workflow": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "duration": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "root"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "tree"
+                },
+                "root": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "kind",
+                    "label",
+                    "children"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "children": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
             }
           ],
-          "description": "The graph, table, steps or form the view projected, as data, present with every rendering: { kind: graph, diagram, direction, lanes, nodes, edges }, { kind: table, columns, rows }, { kind: form, view, name, layout, params, columns, sections } for a stored view, or { kind: steps, workflow, machine, actions, routes, steps }, where machine is an XState machine config with no guards. It is not a stored document; the grammar has no object type, so it is declared as a reference and the tool's output schema gives its fields. Read it to draw your own or to check what the rendering shows."
+          "description": "The graph, table, steps or form the view projected, as data, present with every rendering: { kind: graph, diagram, direction, lanes, nodes, edges }, { kind: table, columns, rows }, { kind: form, view, name, layout, params, columns, sections } for a stored view, or { kind: steps, workflow, machine, actions, routes, steps }, where machine is an XState machine config with no guards, { kind: sequence, workflow, participants, steps }, { kind: timeline, workflow, label, items }, or { kind: tree, root }. It is not a stored document; the grammar has no object type, so it is declared as a reference and the tool's output schema gives its fields. Read it to draw your own or to check what the rendering shows."
         },
         "documents": {
           "type": "array",
