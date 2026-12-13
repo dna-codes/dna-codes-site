@@ -58,7 +58,7 @@ One Action, performed by one role on one target. It inherits the Action's contra
 
 `https://dna.codes/schemas/behaviour/workflow/v1`, schema: [schemas/behaviour/workflow/v1.json](https://dna.codes/agents/schemas/behaviour/workflow/v1.json)
 
-A state machine over Operations. A run starts in initial. In each state, its Operations may run any number of times; only a transition moves the run, when the Operation it names completes or fails, optionally guarded by a value in that Operation's output or by the final state a sub-workflow ended in. A state may run one sub-workflow, or two or more workflows at the same time as parallel regions. A final state ends the run and has no transitions.
+A state machine over Operations. A run starts in initial. In each state, its Operations may run any number of times; only a transition moves the run, when the Operation it names completes or fails, optionally guarded by a value in that Operation's output, by the final state a sub-workflow ended in, or by a condition on the record. Guards on one on are tried in declared order, and the first that holds wins; an unguarded transition is the fallback. A state may run one sub-workflow, or two or more workflows at the same time as parallel regions. A final state ends the run and has no transitions.
 
 ### `condition` (stable)
 

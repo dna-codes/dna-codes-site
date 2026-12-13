@@ -4,7 +4,7 @@ Served over MCP at `https://agents.dna.codes/o/{org}/mcp`; `tools/list` returns 
 
 ## `grammar`
 
-Read the DNA grammar. Design: name the profile, this organization, the structural, behavioural, product and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
+Read the DNA grammar. Design: name the profile, this organization, the structural, behavioural, application and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -29,7 +29,7 @@ Input:
         "policy",
         "access",
         "view",
-        "product",
+        "application",
         "platform"
       ],
       "description": "Return this definition's JSON Schema."
@@ -84,7 +84,7 @@ Output:
                   "structure",
                   "behaviour",
                   "view",
-                  "product",
+                  "application",
                   "platform"
                 ]
               }
@@ -213,7 +213,7 @@ Output:
 
 ## `model`
 
-Read the model. Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each product (id, name, version, channel ids, surface ids) and each platform (id, version, served product ids). With domain, behaviour, product or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With product and effective, return the product as it runs and its coverage. Reads nothing but the model.
+Read the model. Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each application (id, name, version, channel ids, surface ids) and each platform (id, version, served application ids). With domain, behaviour, application or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With application and effective, return the application as it runs and its coverage. Reads nothing but the model.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -233,9 +233,9 @@ Input:
       "description": "A behaviour document, by its own id.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
-    "product": {
+    "application": {
       "type": "string",
-      "description": "A product document, by id.",
+      "description": "An application document, by id.",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "platform": {
@@ -265,7 +265,7 @@ Input:
     },
     "effective": {
       "type": "boolean",
-      "description": "With product, return the product as it runs, derived items included and each marked derived or authored, and its coverage of every Action, in place of the document."
+      "description": "With application, return the application as it runs, derived items included and each marked derived or authored, and its coverage of every Action, in place of the document."
     }
   },
   "not": {
@@ -279,7 +279,7 @@ Input:
       {
         "required": [
           "domain",
-          "product"
+          "application"
         ]
       },
       {
@@ -291,7 +291,7 @@ Input:
       {
         "required": [
           "behaviour",
-          "product"
+          "application"
         ]
       },
       {
@@ -302,7 +302,7 @@ Input:
       },
       {
         "required": [
-          "product",
+          "application",
           "platform"
         ]
       }
@@ -311,7 +311,7 @@ Input:
   "dependentSchemas": {
     "effective": {
       "required": [
-        "product"
+        "application"
       ],
       "not": {
         "required": [
@@ -333,7 +333,7 @@ Input:
         },
         {
           "required": [
-            "product"
+            "application"
           ]
         },
         {
@@ -357,7 +357,7 @@ Input:
         },
         {
           "required": [
-            "product"
+            "application"
           ]
         },
         {
@@ -495,7 +495,7 @@ Output:
           },
           "description": "In a listing, every behaviour document."
         },
-        "products": {
+        "applications": {
           "type": "array",
           "items": {
             "type": "object",
@@ -536,7 +536,7 @@ Output:
               }
             }
           },
-          "description": "In a listing, every product document."
+          "description": "In a listing, every application document."
         },
         "platforms": {
           "type": "array",
@@ -576,9 +576,9 @@ Output:
           "type": "string",
           "description": "The domain read, or the domain a behaviour document describes."
         },
-        "product": {
+        "application": {
           "type": "string",
-          "description": "The product document read."
+          "description": "The application document read."
         },
         "platform": {
           "type": "string",
@@ -598,7 +598,7 @@ Output:
         },
         "effective": {
           "type": "object",
-          "description": "With effective, the product as it runs."
+          "description": "With effective, the application as it runs."
         },
         "coverage": {
           "type": "array",
@@ -1107,7 +1107,7 @@ Output:
 
 ## `render`
 
-Render the model. Design: draw this organization's stored model. view names a standard diagram type: state-diagram (a workflow, or an entity's lifecycle), swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt or mindmap; domain, behaviour, workflow or entity names the document it draws. format picks the output: dna asks an MCP Apps client to draw the rich drawing through ui://dna/render, and mermaid or markdown asks for the portable text alone. Each view lists its formats, default first, and every view defaults to dna. swimlane accepts collapseWaits and overlayPolicies, and er-diagram accepts showAttributes; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is the view's portable text whatever the format (Mermaid, or Markdown for step-flow and permission-matrix), and shape is the same drawing as data. Show rendering as returned; do not redraw it. The old names workflow-state, entity-lifecycle, workflow-swimlane, workflow-steps, erd and integration-map still draw, and the result names the new view and carries renamed. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.
+Render the model. Design: draw this organization's stored model. view names a standard diagram type: state-diagram (a workflow, or an entity's lifecycle), swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt or mindmap; domain, behaviour, workflow or entity names the document it draws. format picks the output: dna asks an MCP Apps client to draw the rich drawing through ui://dna/render, and mermaid or markdown asks for the portable text alone. Each view lists its formats, default first, and every view defaults to dna. swimlane accepts collapseWaits, overlayPolicies and bySystem, sequence accepts bySystem, and er-diagram accepts showAttributes; bySystem lanes each Operation by the component, integration or channel that runs it, from the stored application and platform documents, and system-context also draws a platform; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is the view's portable text whatever the format (Mermaid, or Markdown for step-flow and permission-matrix), and shape is the same drawing as data. Show rendering as returned; do not redraw it. The old names workflow-state, entity-lifecycle, workflow-swimlane, workflow-steps, erd and integration-map still draw, and the result names the new view and carries renamed. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.
 
 Annotations: `readOnlyHint: true`, `idempotentHint: true`, `destructiveHint: false`, `openWorldHint: false`.
 
@@ -1155,6 +1155,11 @@ Input:
       "description": "An entity with a state attribute, by id: its lifecycle, as state-diagram draws it.",
       "minLength": 1
     },
+    "platform": {
+      "type": "string",
+      "description": "A platform document, by id: what system-context draws with its applications' channels, components and integrations.",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
     "collapseWaits": {
       "type": "boolean",
       "description": "swimlane only: fold states with no Operation into the edge that passes through them."
@@ -1166,6 +1171,10 @@ Input:
     "showAttributes": {
       "type": "boolean",
       "description": "er-diagram only: list each entity's attributes."
+    },
+    "bySystem": {
+      "type": "boolean",
+      "description": "swimlane and sequence only: lane each Operation by where it runs (a component, an integration, or the channels that realize it) instead of by its role. Refused when no application or platform is stored."
     },
     "theme": {
       "type": "string",
@@ -1705,6 +1714,12 @@ Output:
                 "type": "string"
               },
               "behaviour": {
+                "type": "string"
+              },
+              "application": {
+                "type": "string"
+              },
+              "platform": {
                 "type": "string"
               },
               "view": {

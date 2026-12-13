@@ -543,9 +543,9 @@
       "kind": "view",
       "status": "experimental"
     },
-    "product": {
-      "id": "https://dna.codes/schemas/product/product/v1",
-      "kind": "product",
+    "application": {
+      "id": "https://dna.codes/schemas/application/application/v1",
+      "kind": "application",
       "status": "experimental"
     },
     "platform": {
