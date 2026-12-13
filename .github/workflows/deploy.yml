@@ -22,6 +22,8 @@ jobs:
   build:
     if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+    outputs:
+      indexnow_urls: ${{ steps.indexnow.outputs.urls }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -31,6 +33,11 @@ jobs:
       - uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm run build
+      # Compare the build with the live site before it is replaced, so the ping after
+      # deploy names only the pages that changed. Never blocks a deploy.
+      - id: indexnow
+        continue-on-error: true
+        run: echo "urls=$(node scripts/indexnow.mjs diff)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
@@ -46,3 +53,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node scripts/indexnow.mjs submit
+        env:
+          INDEXNOW_URLS: ${{ needs.build.outputs.indexnow_urls }}
