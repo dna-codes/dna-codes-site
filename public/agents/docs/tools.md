@@ -1964,8 +1964,7 @@ Output:
                   "name",
                   "state",
                   "values",
-                  "version",
-                  "nextActions"
+                  "version"
                 ],
                 "properties": {
                   "values": {
