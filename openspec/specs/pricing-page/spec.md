@@ -2,41 +2,111 @@
 
 ## Purpose
 
-TBD - created by archiving change add-overlay-page. Update Purpose after archive.
+`/pricing` shows what DNA Studio costs. It shows the plans that the agent host enforces, and nothing
+those plans do not hold, so that no page of the site promises something else.
 
 ## Requirements
 
-### Requirement: `/pricing` presents the real suite ladder
+### Requirement: `/pricing` presents the DNA Studio plans
 
-The pricing page SHALL present the suite's actual tiers. The AstroWind template placeholder content SHALL NOT remain, so that the page can be linked from anywhere on the site and circulated by sales without embarrassment.
+The pricing page SHALL present four plans in this order: Free, Team, Business and Enterprise. Each
+plan with a price SHALL show the price a month when paid yearly and the price a month when paid
+monthly. Until DNA Studio is open, the page SHALL say so, and SHALL state that the published prices
+are the real ones.
 
-#### Scenario: No template placeholder survives
+#### Scenario: Both prices are visible
 
 - **WHEN** a visitor loads `/pricing`
-- **THEN** the page MUST present the product's own tiers
-- **AND** no template placeholder copy or placeholder price MUST be present
+- **THEN** the Team plan and the Business plan MUST each show a yearly price and a monthly price
+- **AND** the visitor MUST NOT need to use a control to see either one
 
-#### Scenario: Prices are stated as real and current
+#### Scenario: Enterprise has no published price
 
-- **WHEN** a visitor reads the page during early access
-- **THEN** the page MUST state that the published prices are the real ones
+- **WHEN** a visitor reads the Enterprise plan
+- **THEN** its price MUST read as agreed with the customer
 
-### Requirement: One ladder for the whole suite
+#### Scenario: The Studio is not open
 
-Pricing SHALL be presented as a single ladder across the suite rather than as separate price lists per product, with Free and Enterprise as the bookends around the paid tiers.
+- **WHEN** a visitor activates the primary action of any plan before DNA Studio is open
+- **THEN** they MUST arrive at `/waitlist`
 
-#### Scenario: The ladder reads as one progression
+### Requirement: The page shows only what the plan document holds
 
-- **WHEN** a visitor reads the tiers in order
-- **THEN** they MUST be presented as one ladder
-- **AND** Free and Enterprise MUST appear as the bookends of that ladder
+Every plan name, price, limit and feature on the page SHALL match the plan document that
+`dna-codes-platform` holds and the agent host enforces. The site SHALL keep its copy of these values
+in one data module, and SHALL NOT state one of them in a page or a component.
 
-### Requirement: The free tier's boundary is explained, not just stated
+#### Scenario: A limit changes
 
-Where a tier's limit follows from what the platform enforces rather than from a packaging choice, the page SHALL say so. In particular, the free tier's exclusion from production keys SHALL be explained as a platform boundary.
+- **WHEN** a plan's user limit changes in the data module
+- **THEN** the plan's card and the comparison MUST both show the new limit with no other edit
 
-#### Scenario: A reader can tell a real boundary from a packaging decision
+#### Scenario: A feature is not in the plan document
 
-- **WHEN** a visitor reads the free tier
-- **THEN** the page MUST explain why production access is excluded
-- **AND** it MUST attribute that boundary to the platform rather than to packaging
+- **WHEN** a feature is not in the plan document
+- **THEN** the comparison MUST NOT have a row for it
+
+### Requirement: A plan pays for the Studio
+
+The page SHALL say that a plan pays for DNA Studio. No page, `/llms.txt` or structured data that
+this repository writes SHALL offer a price for an Action or a pack of Actions.
+
+#### Scenario: A reader looks for the price of an Action
+
+- **WHEN** a visitor reads `/pricing`
+- **THEN** the page MUST say that Actions are not for sale
+
+#### Scenario: The published agent pricing still has a price for an Action
+
+- **WHEN** `/agents/pricing.json` holds a price for an Action
+- **THEN** the site's structured data MUST NOT repeat it
+
+### Requirement: The fair-use limit is in the small print
+
+The page SHALL state each plan's limit on hosted Actions a month as small print, apart from the
+plan cards and the comparison. The small print SHALL say what an Action is, what never counts, and
+what happens at the limit.
+
+#### Scenario: A reader checks what counts
+
+- **WHEN** a visitor reads the small print
+- **THEN** it MUST say that an Action is one thing done for real in the business
+- **AND** it MUST say that modelling, reading, approving and rehearsing never count
+- **AND** it MUST say that nothing is charged at the limit
+
+### Requirement: The page says who counts as a user
+
+The page SHALL name the roles owner, designer, operator and viewer, and SHALL say which of them
+count as users. It SHALL say that viewers and agents are free on every plan.
+
+#### Scenario: A buyer counts their team
+
+- **WHEN** a visitor reads the roles
+- **THEN** owner, designer and operator MUST read as counted
+- **AND** viewer MUST read as free on every plan
+
+### Requirement: The Business trial is stated
+
+The page SHALL state the length of the Business trial, that it takes no card, and that the
+organization goes back to Free without a card at the end.
+
+#### Scenario: A reader asks about a trial
+
+- **WHEN** a visitor reads the Business plan
+- **THEN** it MUST show the length of the trial and that it takes no card
+
+### Requirement: Every other page agrees with the plans
+
+Any other page that mentions a plan SHALL agree with `/pricing`. It SHALL NOT sell a seat, and SHALL
+NOT say that a surface is included in a plan unless the plan document says so.
+
+#### Scenario: A product page answers a question about price
+
+- **WHEN** a visitor reads about price on `/ui-operations`, `/api-operations` or `/agent-operations`
+- **THEN** the page MUST say that a plan pays for DNA Studio
+- **AND** it MUST link to `/pricing`
+
+#### Scenario: An agent reads the plans
+
+- **WHEN** an agent reads `/llms.txt`
+- **THEN** its plan names and prices MUST equal those on `/pricing`

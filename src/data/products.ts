@@ -100,7 +100,7 @@ export const SURFACES: Product[] = [
 ];
 
 // Everything with a page: the core, then the shipping surfaces. This is what the nav, the
-// footer, the homepage grid and the pricing pillars iterate — a planned surface is named on
+// footer and the homepage grid iterate — a planned surface is named on
 // the hub, where "Planned" is the whole point, and nowhere that would link to a 404.
 export const PRODUCTS: Product[] = [CORE, ...SURFACES.filter((s) => !s.planned)];
 
