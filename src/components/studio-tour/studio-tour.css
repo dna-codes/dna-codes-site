@@ -676,6 +676,10 @@
   display: grid;
   gap: 1em;
 }
+/* Room for the streams. */
+.st-runs .st-ends {
+  margin-top: 1.6em;
+}
 .st-count {
   color: var(--st-quiet);
 }
@@ -938,9 +942,10 @@
   .st-cell i {
     display: inline;
   }
-  .st-ends {
+  .st-runs .st-ends {
     grid-template-columns: 1fr;
     align-content: center;
+    margin-top: 0;
   }
   .st-ends div {
     grid-template-columns: auto 1fr 4.6em;

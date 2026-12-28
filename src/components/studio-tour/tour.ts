@@ -312,6 +312,16 @@ export function mount(root: HTMLElement) {
   function streams(playing: string[], now: number, strength: number) {
     const box = (query: string) => root.querySelector(`[data-stop="technical"] ${query}`)!.getBoundingClientRect();
     const [video, screens] = [box('[data-cell="video"] [data-form]'), box('[data-cell="screens"] [data-form]')];
+    // They go behind the places that stand in their way.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, -height, width, height * 3);
+    for (const { el, form } of parts) {
+      if (el.dataset.end === undefined) continue;
+      const { left, top, width: w, height: h } = form.getBoundingClientRect();
+      ctx.rect(left, top, w, h);
+    }
+    ctx.clip('evenodd');
     for (const place of playing) {
       const end = box(`[data-end="${place}"] [data-form]`);
       const beside = end.left > video.right;
@@ -368,6 +378,7 @@ export function mount(root: HTMLElement) {
       }
       inked = true;
     }
+    ctx.restore();
   }
 
   function tick(now: number) {
