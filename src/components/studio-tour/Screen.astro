@@ -1,0 +1,36 @@
+---
+import Film from './Film.astro';
+
+// One place to watch, on a screen.
+export interface Props {
+  place: string;
+  name: string;
+  rule: string;
+  shelf?: boolean;
+}
+const { place, name, rule, shelf = false } = Astro.props;
+---
+
+<div class="sf">
+  <Film />
+  <p class="sf-brand" aria-hidden="true">★ Starflix</p>
+  <div class="sf-front">
+    <p class="sf-title">The Long Orbit</p>
+    <p class="sf-pin"><span>PIN</span><b aria-hidden="true"><i></i><i></i><i></i><i></i></b></p>
+    <p class="sf-no">{rule}</p>
+    <span class="sf-line" aria-hidden="true"><i></i></span>
+    <button type="button" data-do={place}
+      ><span data-label>Watch</span><span class="sr-only">&#32;on the {name}</span></button
+    >
+  </div>
+  {
+    shelf && (
+      <div class="sf-shelf" aria-hidden="true">
+        <i>Paper Lanterns</i>
+        <i>Night Bakery</i>
+        <i>Harbor Nine</i>
+        <i>Small Giants</i>
+      </div>
+    )
+  }
+</div>

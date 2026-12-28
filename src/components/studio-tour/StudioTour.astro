@@ -1,0 +1,360 @@
+---
+import { Icon } from 'astro-icon/components';
+import behaviour from '~/data/starflix/movies.behaviour.json';
+import changes from '~/data/starflix/changes.json';
+import platform from '~/data/starflix/starflix.platform.json';
+import recorded from '~/data/starflix/recorded.json';
+import Film from './Film.astro';
+import Screen from './Screen.astro';
+import './studio-tour.css';
+
+// A tour of DNA Studio on the home page, with a made-up streaming service. The strand beside it gives
+// its rungs, and they unfold into what the Studio shows: the steps of the work, the places where
+// people meet it, and the cells that run it.
+//
+// The DNA in src/data/starflix/ is valid in the platform with every change that a visitor can make
+// here, and recorded.json holds what the platform's rule engine answers to each press.
+// scripts/check-starflix.mjs asks it again. The page itself is a preview: nothing is saved or deployed.
+//
+// As in OneAction.astro there is one markup with two layouts, chosen by CSS alone. By default the three
+// stops stand under each other, whole, and can be pressed. With room for it, and unless the reader asked for
+// less motion, they share one sticky stage: tour.ts moves it and demo.ts plays it.
+
+const words = (id: string) => id.replaceAll('-', ' ');
+const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const roles = new Map(behaviour.roles.map(({ id, name }) => [id, name]));
+const operations = new Map(behaviour.operations.map((operation) => [operation.id, operation]));
+const [flow] = behaviour.workflows;
+const steps = flow.states
+  .filter((state) => !state.final)
+  .map((state) => {
+    const operation = operations.get(state.operations![0])!;
+    return { name: state.name, who: roles.get(operation.actor)!, ruled: operation.action === 'watch', pin: false };
+  });
+steps.splice(1, 0, {
+  name: changes.pin.state.name,
+  who: roles.get(changes.pin.operation.actor)!,
+  ruled: false,
+  pin: true,
+});
+const rule = behaviour.policies.at(-1)!;
+
+const patch = [
+  `policy ${rule.id}`,
+  '  when screensPlaying ≥ <b data-count="limit">2</b>',
+  `  then ${rule.effect.effect}`,
+  `<span class="st-pin-code">workflow ${flow.id}`,
+  `  <b>+ ${changes.pin.action.id}</b></span>`,
+].join('\n');
+
+const stops = [
+  { id: 'operational', name: 'Operational', icon: 'tabler:sitemap' },
+  { id: 'application', name: 'Application', icon: 'tabler:layout-dashboard' },
+  { id: 'technical', name: 'Technical', icon: 'tabler:hexagon' },
+];
+const does: Record<string, { icon: string; says: string }> = {
+  titles: { icon: 'tabler:movie', says: 'Keeps the shelf' },
+  video: { icon: 'tabler:player-play', says: 'Sends the film' },
+  guide: { icon: 'tabler:compass', says: 'Suggests the next one' },
+  watch: { icon: 'tabler:key', says: 'Decides each press' },
+  screens: { icon: 'tabler:device-tv', says: 'Shows the pages' },
+};
+const cells = Object.keys(does).map((id) => platform.components.find((component) => component.id === id)!);
+const places = [
+  { id: 'tv', name: 'TV', icon: 'tabler:device-tv' },
+  { id: 'phone', name: 'Phone', icon: 'tabler:device-mobile' },
+  { id: 'web', name: 'Web', icon: 'tabler:device-laptop' },
+  { id: 'voice', name: 'Voice', icon: 'tabler:microphone' },
+  { id: 'agent', name: 'Agent', icon: 'tabler:robot' },
+  { id: 'api', name: 'API', icon: 'tabler:api' },
+];
+/** The still picture: two screens play, and the third one meets the rule. */
+const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', voice: 'refused' };
+---
+
+<section class="st" data-studio-tour data-pin="on" aria-label="A tour of DNA Studio">
+  <div class="st-track" data-track>
+    <canvas class="st-forms" data-forms aria-hidden="true"></canvas>
+    {
+      stops.map((stop, index) => (
+        <div class="st-stop" data-stop={stop.id} data-on={index === 0 ? '' : undefined}>
+          <div class="st-lane">
+            <span class="st-mark" id={`studio-${stop.id}`} />
+            <div class="st-words" data-words>
+              <h2>{stop.name} DNA</h2>
+              {index === 0 && (
+                <p>
+                  How the work goes: who does what, in which order, and under which rule. Change a step, and it changes
+                  everywhere.
+                </p>
+              )}
+              {index === 1 && (
+                <p>
+                  Every place people meet it. TV, phone, web, voice, an agent and your API press the same Watch, and get
+                  the same answer.
+                </p>
+              )}
+              {index === 2 && (
+                <p>What runs it: a few small cells, read from the same DNA. Press Deploy, and they come alive.</p>
+              )}
+            </div>
+          </div>
+
+          <div class="st-stage" data-markdown-omit>
+            <div class="st-window" data-window>
+              <div class="st-bar">
+                <Icon name="tabler:dna-2" class="st-logo" />
+                <strong>Starflix</strong>
+                <span>DNA Studio</span>
+                <button type="button" class="st-again" data-again hidden>
+                  Reset
+                </button>
+                <em>Preview</em>
+              </div>
+              <nav class="st-side" aria-label={`${stop.name} DNA, and the others`}>
+                <p aria-hidden="true">Design</p>
+                {stops.map(({ id, name, icon }) => (
+                  <a href={`#studio-${id}`} aria-current={id === stop.id ? 'step' : undefined}>
+                    <Icon name={icon} />
+                    {name}
+                  </a>
+                ))}
+              </nav>
+
+              {index === 0 && (
+                <div class="st-view st-work">
+                  <ol class="st-flow">
+                    {steps.map(({ name, who, ruled, pin }) => (
+                      <li data-part data-late={pin ? '' : undefined} class:list={[pin && 'st-pin-step']}>
+                        <div class="st-step" data-form>
+                          <strong>{name}</strong>
+                          <span>
+                            {who}
+                            {ruled && (
+                              <b>
+                                <span data-count="screens">Two screens</span> at once
+                              </b>
+                            )}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                    <li data-part class="st-end">
+                      <div class="st-step" data-form>
+                        <strong>Watched</strong>
+                      </div>
+                    </li>
+                  </ol>
+                  <div class="st-panel" data-part>
+                    <div data-form>
+                      <p class="st-label">Change it</p>
+                      <div class="st-field" role="group" aria-label="Screens at once">
+                        <span>Screens at once</span>
+                        <span class="st-pick">
+                          {changes.limits.map((limit) => (
+                            <button type="button" data-limit={limit} aria-pressed={limit === 2 ? 'true' : 'false'}>
+                              {limit}
+                            </button>
+                          ))}
+                        </span>
+                      </div>
+                      <div class="st-field">
+                        <span>Ask for a PIN first</span>
+                        <button
+                          type="button"
+                          class="st-switch"
+                          role="switch"
+                          aria-checked="true"
+                          data-pin
+                          aria-label="Ask for a PIN first"
+                        />
+                      </div>
+                      <p class="st-label">In the DNA</p>
+                      <pre class="st-code" set:html={patch} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {index === 1 && (
+                <div class="st-view st-places">
+                  <div class="st-rule" data-part>
+                    <div data-form>
+                      <span class="st-rule-name">Rule</span>
+                      <span class="st-field" role="group" aria-label="Screens at once">
+                        <span>
+                          Screens<span class="st-more">&#32;at once</span>
+                        </span>
+                        <span class="st-pick">
+                          {changes.limits.map((limit) => (
+                            <button type="button" data-limit={limit} aria-pressed={limit === 2 ? 'true' : 'false'}>
+                              {limit}
+                            </button>
+                          ))}
+                        </span>
+                      </span>
+                      <span class="st-field st-wide">
+                        <span>
+                          PIN<span class="st-more">&#32;first</span>
+                        </span>
+                        <button
+                          type="button"
+                          class="st-switch"
+                          role="switch"
+                          aria-checked="true"
+                          data-pin
+                          aria-label="Ask for a PIN first"
+                        />
+                      </span>
+                    </div>
+                  </div>
+                  <div class="st-place st-tv" data-part data-place="tv" data-state={still.tv}>
+                    <div data-form>
+                      <Screen place="tv" name="TV" rule={rule.description} shelf />
+                    </div>
+                  </div>
+                  <div class="st-place st-phone" data-part data-place="phone" data-state={still.phone}>
+                    <div data-form>
+                      <Screen place="phone" name="phone" rule={rule.description} />
+                    </div>
+                  </div>
+                  <div class="st-place st-web" data-part data-place="web" data-state={still.web}>
+                    <div data-form>
+                      <p class="st-address" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                        <span>starflix.example</span>
+                      </p>
+                      <Screen place="web" name="web page" rule={rule.description} />
+                    </div>
+                  </div>
+                  <div class="st-place st-voice" data-part data-place="voice" data-state={still.voice}>
+                    <div data-form>
+                      <p class="st-label">
+                        <Icon name="tabler:microphone" /> Bedroom speaker
+                      </p>
+                      <p class="st-said">Play The Long Orbit in here.</p>
+                      <p class="st-heard" data-says>
+                        {rule.description}
+                      </p>
+                      <span class="st-waves" aria-hidden="true">
+                        {Array.from({ length: 18 }, (_, at) => (
+                          <i style={`--at:${((at * 0.37) % 1).toFixed(2)}`} />
+                        ))}
+                      </span>
+                      <button type="button" data-do="voice" data-verb="Ask">
+                        <span data-label>Ask</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="st-place st-agent" data-part data-place="agent" data-state="ready">
+                    <div data-form>
+                      <p class="st-label">
+                        <Icon name="tabler:robot" /> Agent, over MCP
+                      </p>
+                      <p class="st-said">Movie night, please.</p>
+                      <p class="st-tool" data-tool>
+                        movies-watch
+                      </p>
+                      <p class="st-heard" data-says />
+                      <button type="button" data-do="agent" data-verb="Send">
+                        <span data-label>Send</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="st-place st-api" data-part data-place="api" data-state="ready">
+                    <div data-form>
+                      <p class="st-label">
+                        <Icon name="tabler:api" /> Your code
+                      </p>
+                      <p class="st-call">
+                        <b>POST</b> /api/<span data-tool>movies-watch</span>
+                      </p>
+                      <p class="st-heard st-mono" data-says />
+                      <button type="button" data-do="api" data-verb="Call">
+                        <span data-label>Call</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {index === 2 && (
+                <div class="st-view st-runs" data-runs>
+                  <div class="st-rule" data-part>
+                    <div data-form>
+                      <span class="st-pick" role="group" aria-label="Where">
+                        {platform.environments.map((name, at) => (
+                          <button type="button" data-where={name} aria-pressed={at === 1 ? 'true' : 'false'}>
+                            {title(name)}
+                          </button>
+                        ))}
+                      </span>
+                      <span class="st-count" data-running>
+                        {cells.length} of {cells.length} cells running
+                      </span>
+                      <button type="button" class="st-deploy" data-deploy>
+                        <Icon name="tabler:rocket" /> Deploy
+                      </button>
+                    </div>
+                  </div>
+                  <ul class="st-cells">
+                    {cells.map(({ id, runtime }) => (
+                      <li data-part data-cell={id} data-state="running" class={`st-cell-${id}`}>
+                        <div class="st-cell" data-form="hex">
+                          <Icon name={does[id].icon} />
+                          <strong>{title(words(id))}</strong>
+                          <span>{does[id].says}</span>
+                          <small>
+                            <i>{runtime} · </i>
+                            <em data-status>Running</em>
+                          </small>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="st-ends">
+                    {places.map(({ id, name, icon }) => (
+                      <li data-part data-end={id} data-state={still[id] ?? 'ready'}>
+                        <div data-form>
+                          <Icon name={icon} />
+                          <strong>{name}</strong>
+                          <span data-rate>
+                            {still[id] === 'on' ? 'Playing' : still[id] === 'refused' ? 'Refused' : 'Off'}
+                          </span>
+                          <Film />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <p class="st-note">A preview of DNA Studio. Starflix is made up, and nothing here is saved or deployed.</p>
+  <p class="sr-only" role="status" data-live></p>
+  <script is:inline type="application/json" data-rules set:html={JSON.stringify(recorded.rules)} />
+</section>
+
+<script>
+  // The motion comes only when the tour is about to be seen.
+  const start = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-studio-tour]:not([data-ready])')) {
+      root.dataset.ready = '';
+      new IntersectionObserver(
+        (entries, observer) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          import('./tour').then(({ mount }) => mount(root)).catch(() => root.classList.add('is-still'));
+        },
+        { rootMargin: '60% 0px' }
+      ).observe(root);
+    }
+  };
+  document.addEventListener('astro:page-load', start);
+</script>

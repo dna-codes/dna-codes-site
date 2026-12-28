@@ -59,9 +59,28 @@ interface Fold {
   flat: number;
 }
 
+/** A rung of the strand, in the page of the strand. `reach` is half its length, and less than 0 when it has turned over. */
+export interface Rung {
+  x: number;
+  y: number;
+  reach: number;
+  near: number;
+}
+/** What a section can ask of the strand beside it. */
+export interface Strand {
+  /** The number of the rung nearest to a height, where the strand goes straight down. */
+  nearest(y: number): number;
+  rung(number: number): Rung;
+  /** Which rungs have left the strand, and how far: 1 is gone. */
+  give(gone: Map<number, number>): void;
+}
+const strands = new WeakMap<Element, Strand>();
+export const strandOf = (root: Element) => strands.get(root);
+
 export function mount(root: HTMLElement) {
   root.dataset.ready = '';
   const side = root.dataset.pageStrand === 'side';
+  const studio = root.dataset.pageStrand === 'studio';
   const canvas = root.querySelector('canvas')!;
   const ctx = canvas.getContext('2d')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,6 +89,9 @@ export function mount(root: HTMLElement) {
   let line: Point[] = [];
   let folds: Fold[] = [];
   let taken: number[] = []; // The heights of the rungs that a strand at the side gives away.
+  let gone = new Map<number, number>(); // The rungs that the tour has, by their number.
+  let turned = new Float32Array(0);
+  let straight = 0; // Where the strand of the tour begins to go straight down.
   let swivel = 0; // Where the turning first part meets the rest. It is behind a card.
   let heroEnd = 0;
   let [width, height, tall] = [0, 0, 0];
@@ -90,11 +112,11 @@ export function mount(root: HTMLElement) {
       return { left: x, right: x + w, top: y, bottom: y + h, x: x + w / 2, y: y + h / 2, width: w, height: h };
     };
     const small = width < 900;
-    const thin = small ? 11 : side ? 28 : THIN;
+    const thin = small ? 11 : side || studio ? 28 : THIN;
 
     const hero = boxOf(one('hero'));
-    const behind = one('behind');
-    const grid = boxOf(behind.querySelector<HTMLElement>('.grid')!);
+    const behind = studio ? undefined : one('behind');
+    const grid = behind ? boxOf(behind.querySelector<HTMLElement>('.grid')!) : hero;
     const by = boxOf(one('by').querySelector<HTMLElement>('.rounded-2xl')!);
     const last = one('end').querySelector<HTMLElement>('.shadow-xl')!;
     const end = boxOf(last);
@@ -117,49 +139,68 @@ export function mount(root: HTMLElement) {
     const edge = small ? 3 : Math.max(6, (width - 1024) / 4);
     const [left, right] = [edge, width - edge];
     const column = small ? 18 : width < 1280 ? 46 : (width - 1152) / 4 + 4;
-    const stops: Stop[] = side
+    const aside = width - column;
+    const stops: Stop[] = studio
       ? [
-          { x: width + 80, y: heroY, to: 'left', wide: heroWide },
-          { x: width * (small ? 0.08 : 0.42), y: heroY, to: 'left', wide: heroWide * 0.85 },
-          ...(small ? [{ x: -34, y: heroY + 150, to: 'down' as const, wide: thin * 2 }] : []),
-          { x: column, y: hero.bottom + (small ? 40 : 60), to: 'down', wide: thin },
-          { x: column, y: end.bottom, to: 'down', wide: thin },
-        ]
-      : [
           { x: -80, y: heroY, to: 'right', wide: heroWide },
           { x: width * (small ? 0.94 : 0.58), y: heroY, to: 'right', wide: heroWide * 0.85 },
-          // On a phone there is no room beside the words, so it goes off the screen and comes back under them.
           ...(small ? [{ x: width + 34, y: heroY + 150, to: 'down' as const, wide: thin * 2 }] : []),
-          { x: right, y: grid.top + (small ? -40 : 40), to: 'down', wide: thin },
-          { x: right, y: mix(grid.top, grid.bottom, 0.32), to: 'down', wide: thin },
-          { x: left, y: mix(grid.top, grid.bottom, 0.68), to: 'down', wide: thin },
-          { x: left, y: grid.bottom, to: 'down', wide: thin },
-          ...folds.slice(0, -1).flatMap(({ el, x, top, bottom }, index): Stop[] => {
-            const words = boxOf(el.closest('section')!.querySelector<HTMLElement>('.ps-words')!);
-            // On a phone the words stand over the card, so the strand goes past them at an edge first.
-            const past: Stop[] = small
-              ? [
-                  { x: index % 2 ? right : left, y: words.top - 10, to: 'down', wide: thin },
-                  { x: index % 2 ? right : left, y: words.bottom + 6, to: 'down', wide: thin },
-                ]
-              : [];
-            return [
-              ...past,
-              { x, y: top - REACH * 0.8, to: 'down', wide: thin },
-              { x, y: bottom + REACH * 0.8, to: 'down', wide: thin },
-            ];
-          }),
-          { x: left, y: by.top - 20, to: 'down', wide: thin },
-          { x: left, y: by.bottom + 10, to: 'down', wide: thin },
+          { x: aside, y: hero.bottom + (small ? 40 : 60), to: 'down', wide: thin },
+          { x: aside, y: by.bottom + 10, to: 'down', wide: thin },
           { x: end.x, y: end.top - REACH * 0.8, to: 'down', wide: thin },
           { x: end.x, y: end.bottom + REACH, to: 'down', wide: thin },
-        ];
+        ]
+      : side
+        ? [
+            { x: width + 80, y: heroY, to: 'left', wide: heroWide },
+            { x: width * (small ? 0.08 : 0.42), y: heroY, to: 'left', wide: heroWide * 0.85 },
+            ...(small ? [{ x: -34, y: heroY + 150, to: 'down' as const, wide: thin * 2 }] : []),
+            { x: column, y: hero.bottom + (small ? 40 : 60), to: 'down', wide: thin },
+            { x: column, y: end.bottom, to: 'down', wide: thin },
+          ]
+        : [
+            { x: -80, y: heroY, to: 'right', wide: heroWide },
+            { x: width * (small ? 0.94 : 0.58), y: heroY, to: 'right', wide: heroWide * 0.85 },
+            // On a phone there is no room beside the words, so it goes off the screen and comes back under them.
+            ...(small ? [{ x: width + 34, y: heroY + 150, to: 'down' as const, wide: thin * 2 }] : []),
+            { x: right, y: grid.top + (small ? -40 : 40), to: 'down', wide: thin },
+            { x: right, y: mix(grid.top, grid.bottom, 0.32), to: 'down', wide: thin },
+            { x: left, y: mix(grid.top, grid.bottom, 0.68), to: 'down', wide: thin },
+            { x: left, y: grid.bottom, to: 'down', wide: thin },
+            ...folds.slice(0, -1).flatMap(({ el, x, top, bottom }, index): Stop[] => {
+              const words = boxOf(el.closest('section')!.querySelector<HTMLElement>('.ps-words')!);
+              // On a phone the words stand over the card, so the strand goes past them at an edge first.
+              const past: Stop[] = small
+                ? [
+                    { x: index % 2 ? right : left, y: words.top - 10, to: 'down', wide: thin },
+                    { x: index % 2 ? right : left, y: words.bottom + 6, to: 'down', wide: thin },
+                  ]
+                : [];
+              return [
+                ...past,
+                { x, y: top - REACH * 0.8, to: 'down', wide: thin },
+                { x, y: bottom + REACH * 0.8, to: 'down', wide: thin },
+              ];
+            }),
+            { x: left, y: by.top - 20, to: 'down', wide: thin },
+            { x: left, y: by.bottom + 10, to: 'down', wide: thin },
+            { x: end.x, y: end.top - REACH * 0.8, to: 'down', wide: thin },
+            { x: end.x, y: end.bottom + REACH, to: 'down', wide: thin },
+          ];
     line = trace(stops);
 
     // The rest of the strand is held flat by its cards. The first part turns freely, and the two meet
     // where a card hides them.
     swivel = 0;
-    if (!side) {
+    if (studio) {
+      const [fold] = folds;
+      const next = (y: number, after: number) => line.findIndex((point, i) => i > after && point.y >= y);
+      straight = next(hero.bottom + 60, 0);
+      fold.first = next(fold.top - REACH, straight);
+      fold.start = next(fold.top, fold.first);
+      fold.end = next(fold.bottom, fold.start);
+      fold.flat = NaN;
+    } else if (behind) {
       let deepest = 0;
       const hides = [...behind.querySelectorAll<HTMLElement>('a.group')].map(boxOf);
       line.forEach(({ x, y }, i) => {
@@ -259,8 +300,17 @@ export function mount(root: HTMLElement) {
       // A card opens from the top down, so it is flat from its top, and what is still wound is under it.
       const winds = (i: number) => (line[i].along - line[i - 1].along) * (1 - open[i]) * 2 * Math.PI;
       let [start, from] = [swivel, 0];
-      turn[swivel] = 0;
-      for (const fold of folds) {
+      if (studio) {
+        // It turns freely, and is flat at its card. The few turns between the two are spread over all of its way there.
+        const [fold] = folds;
+        const free = turn[fold.start];
+        if (Number.isNaN(fold.flat) || at < heroEnd) fold.flat = Math.round(free / Math.PI);
+        const off = (fold.flat - (1 - risen(fold.top))) * Math.PI - free;
+        const long = line[fold.start].along - line[straight].along;
+        for (let i = straight; i <= fold.start; i++) turn[i] += (off * (line[i].along - line[straight].along)) / long;
+        start = fold.start;
+      } else turn[swivel] = 0;
+      for (const fold of studio ? [] : folds) {
         const goal = (fold.flat - (1 - risen(fold.top))) * Math.PI;
         let sum = 0;
         for (let i = start + 1; i <= fold.start; i++) turn[i] = sum += winds(i);
@@ -270,6 +320,8 @@ export function mount(root: HTMLElement) {
       }
       for (let i = start + 1; i < line.length; i++) turn[i] = turn[i - 1] + winds(i);
     }
+
+    turned = turn;
 
     // --- The panels, as a ribbon between the rails ---
     if (!side)
@@ -313,7 +365,11 @@ export function mount(root: HTMLElement) {
       if (Math.floor(along / each) === Math.floor(line[i - 1].along / each) || !seen(y, base)) continue;
       // The rungs that a card needs are drawn with the card.
       if (taken.some((row) => Math.abs(row - y) < 9)) continue;
-      const alpha = ease(1 - open[i] * 1.6) * fading(i);
+      const left = gone.get(Math.floor(along / each)) ?? 0;
+      const alpha = ease(1 - open[i] * 1.6) * fading(i) * (1 - ease(left * 4));
+      if (left > 0)
+        for (const way of [1, -1])
+          nodes.push({ x: x + way * Math.cos(turn[i]) * wide[i], y, near: 0, size: 3 * left, bright: 0, hollow: true });
       if (alpha < 0.05) continue;
       const reach = Math.cos(turn[i]) * wide[i];
       const near = Math.sin(turn[i]);
@@ -410,6 +466,27 @@ export function mount(root: HTMLElement) {
     }
     ctx.restore();
   }
+
+  strands.set(root, {
+    nearest(y) {
+      const i = line.findIndex((point, k) => k > straight && point.y >= y);
+      return Math.floor(line[i < 0 ? straight : i].along / (RUNG / TURN)) + 1;
+    },
+    rung(number) {
+      const i = Math.max(
+        1,
+        line.findIndex(({ along }) => along >= number * (RUNG / TURN))
+      );
+      const { x, y } = line[i];
+      const angle = turned[i] ?? 0;
+      return { x, y, reach: Math.cos(angle) * line[i].wide, near: Math.sin(angle) };
+    },
+    give(next) {
+      if (next.size === 0 && gone.size === 0) return;
+      gone = next;
+      ask();
+    },
+  });
 
   /** The point of the strand at a height. A strand that weaves is at one height more than once. */
   function nearest(y: number, x: number) {

@@ -118,3 +118,15 @@
     gap: 2.25rem;
   }
 }
+
+/* With the tour of the Studio, that column is at the right. */
+@media (max-width: 1279px) {
+  [data-page-strand='studio'] .ps-over > :not([data-strand-hero], [data-studio-tour]) {
+    padding-right: 5.5rem;
+  }
+}
+@media (max-width: 899px) {
+  [data-page-strand='studio'] .ps-over > :not([data-strand-hero]) {
+    padding-right: 2.25rem;
+  }
+}

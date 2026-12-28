@@ -15,8 +15,8 @@ import './page-strand.css';
 // is drawn once, open, and does not move.
 
 export interface Props {
-  /** `weave`: it crosses the page between the sections and opens into the cards. `side`: it stays at the left, and gives its rungs to the cards. */
-  way?: 'weave' | 'side';
+  /** `weave`: it crosses the page between the sections and opens into the cards. `side`: it stays at the left, and gives its rungs to the cards. `studio`: it crosses the hero, stays at the right, and gives its rungs to the tour of the Studio. */
+  way?: 'weave' | 'side' | 'studio';
 }
 const { way = 'weave' } = Astro.props;
 ---

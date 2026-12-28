@@ -1,0 +1,50 @@
+{
+  "dna": "application/v1",
+  "id": "starflix",
+  "name": "Starflix",
+  "description": "Every place where somebody can press Watch.",
+  "uses": ["movies-behaviour"],
+  "audience": [
+    {
+      "role": "movies/viewer",
+      "actor": "person"
+    },
+    {
+      "role": "movies/viewer",
+      "actor": "agent"
+    }
+  ],
+  "pages": [
+    {
+      "id": "watch",
+      "name": "Watch",
+      "job": "task",
+      "covers": {
+        "action": "movies/watch"
+      }
+    }
+  ],
+  "channels": [
+    {
+      "id": "screens",
+      "name": "TV, phone and web",
+      "channel": "screen",
+      "pages": ["watch"]
+    },
+    {
+      "id": "voice",
+      "name": "Voice",
+      "channel": "voice"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "watch-tools",
+      "version": "1.0.0",
+      "roles": ["movies/viewer"],
+      "exposes": {
+        "actions": ["movies/watch"]
+      }
+    }
+  ]
+}

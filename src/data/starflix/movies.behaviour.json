@@ -1,0 +1,133 @@
+{
+  "dna": "behaviour/v1",
+  "id": "movies-behaviour",
+  "name": "Movies behaviour",
+  "description": "How a title gets from the shelf to a screen.",
+  "domain": "movies",
+  "roles": [
+    { "id": "viewer", "name": "Viewer", "description": "Somebody in the household." },
+    { "id": "player", "name": "Player", "description": "The system that sends the video." },
+    { "id": "guide", "name": "Guide", "description": "The agent that knows what comes next." }
+  ],
+  "actions": [
+    {
+      "id": "pick",
+      "entity": "viewing",
+      "name": "Pick a title",
+      "description": "Choose what to watch.",
+      "actors": ["viewer"],
+      "input": [
+        { "name": "title", "type": "reference", "entity": "title" },
+        { "name": "screen", "type": "string" }
+      ],
+      "transition": { "to": "picked" }
+    },
+    {
+      "id": "watch",
+      "entity": "viewing",
+      "name": "Watch",
+      "description": "Start it on this screen.",
+      "actors": ["viewer"],
+      "transition": { "from": ["picked"], "to": "started" }
+    },
+    {
+      "id": "stream",
+      "entity": "viewing",
+      "name": "Stream it",
+      "description": "Send the video to the screen.",
+      "actors": ["player"],
+      "transition": { "from": ["started"], "to": "streaming" }
+    },
+    {
+      "id": "suggest",
+      "entity": "viewing",
+      "name": "Suggest the next one",
+      "description": "Say what fits after this.",
+      "actors": ["guide"],
+      "transition": { "from": ["streaming"], "to": "watched" }
+    }
+  ],
+  "operations": [
+    {
+      "id": "viewer-picks",
+      "name": "Viewer picks",
+      "description": "From the shelf, or by voice.",
+      "action": "pick",
+      "actor": "viewer"
+    },
+    {
+      "id": "viewer-watches",
+      "name": "Viewer watches",
+      "description": "One press.",
+      "action": "watch",
+      "actor": "viewer"
+    },
+    {
+      "id": "player-streams",
+      "name": "Player streams",
+      "description": "Until the end.",
+      "action": "stream",
+      "actor": "player"
+    },
+    {
+      "id": "guide-suggests",
+      "name": "Guide suggests",
+      "description": "When the credits roll.",
+      "action": "suggest",
+      "actor": "guide"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "movie-night",
+      "name": "Movie night",
+      "description": "From the shelf to the credits.",
+      "initial": "picking",
+      "mainPath": ["picking", "starting", "streaming", "ending", "done"],
+      "states": [
+        {
+          "id": "picking",
+          "name": "Pick a title",
+          "operations": ["viewer-picks"],
+          "transitions": [{ "on": "viewer-picks", "to": "starting" }]
+        },
+        {
+          "id": "starting",
+          "name": "Press Watch",
+          "operations": ["viewer-watches"],
+          "transitions": [{ "on": "viewer-watches", "to": "streaming" }]
+        },
+        {
+          "id": "streaming",
+          "name": "Stream it",
+          "operations": ["player-streams"],
+          "transitions": [{ "on": "player-streams", "to": "ending" }]
+        },
+        {
+          "id": "ending",
+          "name": "Suggest the next one",
+          "operations": ["guide-suggests"],
+          "transitions": [{ "on": "guide-suggests", "to": "done" }]
+        },
+        { "id": "done", "name": "Watched", "final": true }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "id": "viewers-watch",
+      "description": "Anybody in the household may watch.",
+      "actions": ["watch"],
+      "when": { "role": "viewer" },
+      "effect": { "effect": "allow" }
+    },
+    {
+      "id": "screens-at-once",
+      "description": "A household watches on two screens at once.",
+      "actions": ["watch"],
+      "when": { "subject": "context", "path": "screensPlaying", "op": "gte", "value": 2 },
+      "effect": { "effect": "deny" }
+    }
+  ],
+  "defaults": [{ "default": "allow" }]
+}
