@@ -9,10 +9,10 @@ import { extractFields } from './schema-doc.ts';
 
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const vendor = path.join(siteRoot, 'vendor', 'core-schemas');
-const sibling = path.join(process.env.HOME ?? '', 'Apps', 'dna-codes', 'dna-codes-platform', 'packages', 'schemas');
+const sibling = path.join(process.env.HOME ?? '', 'Apps', 'dna-codes', 'dna-codes-platform', 'packages', 'dna');
 
 const readSchema = (root: string, vocabulary: string, name: string) =>
-  JSON.parse(readFileSync(path.join(root, 'definitions', vocabulary, name, 'v1', 'schema.json'), 'utf8'));
+  JSON.parse(readFileSync(path.join(root, 'schemas', vocabulary, name, 'v1', 'schema.json'), 'utf8'));
 
 const field = (rows: { name: string }[], name: string) => {
   const row = rows.find((candidate) => candidate.name === name);

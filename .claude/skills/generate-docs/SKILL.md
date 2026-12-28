@@ -22,7 +22,7 @@ allowed-tools:
 
 # Generate-Docs Skill
 
-The public Operational reference (`/docs/operational`) is generated from core `structure/v1` and `behaviour/v1` schemas. Resolution lives in `src/utils/resolve-core-schemas.ts` (`DNA_CORE_SCHEMAS`, a published package that ships `definitions/structure`, a sibling platform checkout, then `vendor/core-schemas`). Do not point that page back at `operational/person.json`, and do not reintroduce `/docs/product` or `/docs/technical` as live reference. Industry genomes still read the legacy `@dna-codes/dna-schemas` package through the `~schemas` alias.
+The public Operational reference (`/docs/operational`) is generated from core `structure/v1` and `behaviour/v1` schemas. Resolution lives in `src/utils/resolve-core-schemas.ts` (`DNA_CORE_SCHEMAS`, the published package `@dna-codes/dna`, a sibling platform checkout, then `vendor/core-schemas`). Do not point that page back at `operational/person.json`, and do not reintroduce `/docs/product` or `/docs/technical` as live reference. Industry genomes still read the legacy `@dna-codes/dna-schemas` package through the `~schemas` alias.
 
 Industry genomes still bump `@dna-codes/dna-schemas` from the npm registry. That package resolves through the `~schemas` alias (`node_modules/@dna-codes/dna-schemas`). It is the legacy operational/product/technical tree, not the source of `/docs/operational`.
 
