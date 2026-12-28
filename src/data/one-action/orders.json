@@ -1,0 +1,36 @@
+{
+  "dna": "structure/v1",
+  "id": "orders",
+  "name": "Orders",
+  "description": "What a shopper bought, and what was paid for it.",
+  "entities": [
+    {
+      "id": "order",
+      "name": "Order",
+      "description": "Something a shopper bought and paid for.",
+      "attributes": [
+        { "name": "total", "type": "number", "key": true, "description": "What the shopper paid, in dollars." },
+        { "name": "shopper", "type": "string", "key": true, "description": "Who bought it." },
+        {
+          "name": "status",
+          "type": "state",
+          "description": "Where the order is.",
+          "states": ["paid", "refunded"],
+          "initial": "paid"
+        }
+      ],
+      "instances": [
+        {
+          "id": "order-5106",
+          "name": "Order 5106",
+          "values": { "total": 412, "shopper": "Theo Brandt", "status": "paid" }
+        },
+        {
+          "id": "order-5107",
+          "name": "Order 5107",
+          "values": { "total": 84, "shopper": "Mika Sato", "status": "paid" }
+        }
+      ]
+    }
+  ]
+}

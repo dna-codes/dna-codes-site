@@ -1,0 +1,29 @@
+{
+  "documents": ["service-desk.application.json", "orders.behaviour.json", "orders.json"],
+  "brand": {
+    "name": "Juniper & Pine",
+    "primary": { "light": "#0f766e", "dark": "#2dd4bf" },
+    "success": { "light": "#15803d", "dark": "#4ade80" },
+    "warning": { "light": "#b45309", "dark": "#fbbf24" },
+    "danger": { "light": "#b91c1c", "dark": "#f87171" }
+  },
+  "viewer": { "id": "robin", "name": "Robin Hale", "title": "Support", "roles": ["orders/support"] },
+  "records": [
+    {
+      "entity": "orders/order",
+      "id": "order-5106",
+      "name": "Order 5106",
+      "state": "paid",
+      "values": { "total": 412, "shopper": "Theo Brandt" },
+      "history": []
+    },
+    {
+      "entity": "orders/order",
+      "id": "order-5107",
+      "name": "Order 5107",
+      "state": "paid",
+      "values": { "total": 84, "shopper": "Mika Sato" },
+      "history": []
+    }
+  ]
+}

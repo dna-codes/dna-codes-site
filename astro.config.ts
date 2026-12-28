@@ -72,7 +72,9 @@ export default defineConfig({
     // verbatim, so its documents are added by hand. /sitemap.xml is the path most clients try
     // first; it is a copy of the index, because GitHub Pages has no rewrites.
     // The talk companion is also a public/ page, so it is listed by hand for the same reason.
+    // /prototype/ holds pages that wait for approval. They are noindex and nothing links to them.
     sitemap({
+      filter: (page) => !new URL(page).pathname.startsWith('/prototype/'),
       customPages: [
         'https://dna.codes/building-with-ai/',
         ...agentDocumentUrls(path.join(__dirname, 'public/agents'), 'https://dna.codes'),

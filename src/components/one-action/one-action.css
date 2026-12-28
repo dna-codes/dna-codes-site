@@ -1,0 +1,692 @@
+/* One Action, on every surface. See OneAction.astro.
+   First the still pictures, in order. Then, inside the media query, the stage that strand.ts plays on. */
+
+.oa {
+  --oa-teal: var(--aw-color-accent);
+  --oa-line: rgb(255 255 255 / 12%);
+  --oa-card: rgb(16 24 43);
+  --oa-field: rgb(10 15 30);
+  --oa-quiet: rgb(160 174 196);
+  --oa-text: rgb(238 242 248);
+  --oa-hold: rgb(251 191 36);
+  --oa-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  position: relative;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 3.5rem 1rem;
+}
+
+.oa p {
+  margin: 0;
+}
+
+.oa-nav,
+.oa-strand,
+.oa-defs {
+  display: none;
+}
+
+/* --- The words ------------------------------------------------------------------------------- */
+
+.oa-words h2,
+.oa-words h3 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #fff;
+  text-wrap: balance;
+}
+.oa-words h2 {
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3rem);
+  line-height: 1.1;
+}
+.oa-words h3 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.15;
+}
+.oa-words p {
+  margin-top: 0.75rem;
+  color: var(--aw-color-text-default);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.oa-words .oa-note {
+  color: var(--oa-quiet);
+  font-size: 0.9375rem;
+}
+
+/* --- Still pictures, in order ------------------------------------------------------------------- */
+
+.oa-step {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+}
+.oa-words {
+  max-width: 34rem;
+  text-align: center;
+}
+.oa-surface {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+}
+.oa-link {
+  width: 96px;
+  height: 132px;
+  margin-block: 1.5rem -0.25rem;
+  color: var(--oa-teal);
+}
+
+/* --- What every surface has ------------------------------------------------------------------------ */
+
+.oa-card {
+  position: relative;
+  width: min(100%, 29rem);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--oa-text);
+  text-align: left;
+}
+/* The panel is a layer of its own, so the strand can take its place while the rows are in it. */
+.oa-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--oa-line);
+  border-radius: 0.9em;
+  background: var(--oa-card);
+  opacity: var(--oa-panel, 1);
+}
+.oa-card > div,
+.oa-press > * {
+  position: relative;
+}
+.oa-card code,
+.oa-code,
+.oa-mono {
+  font-family: var(--oa-mono);
+}
+.oa-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.8em 1.2em;
+  border-bottom: 1px solid var(--oa-line);
+  color: var(--oa-quiet);
+}
+.oa-bar strong {
+  color: var(--oa-text);
+  font-weight: 600;
+}
+.oa-planned {
+  border: 1px solid rgb(251 191 36 / 45%);
+  border-radius: 99px;
+  padding: 0.1em 0.7em;
+  color: var(--oa-hold);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+/* --- The Action, in DNA --------------------------------------------------------------------------- */
+
+.oa-dna > div {
+  padding: 0.7em 1.4em;
+}
+.oa-dna p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2em;
+  padding: 0.72em 0;
+}
+.oa-dna p + p {
+  border-top: 1px solid rgb(255 255 255 / 7%);
+}
+.oa-dna span {
+  font-weight: 600;
+}
+.oa-dna small {
+  display: block;
+  color: var(--oa-quiet);
+  font-size: 0.87em;
+  font-weight: 400;
+}
+.oa-dna code {
+  color: var(--oa-teal);
+  font-size: 0.87em;
+}
+.oa-dna-name span {
+  font-size: 1.7em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* --- The page. The markup is what the Vue renderer drew, and these are the library's styles for it. --- */
+
+.oa-person strong {
+  display: block;
+}
+.oa-person {
+  text-align: right;
+  font-size: 0.87em;
+  line-height: 1.3;
+}
+.oa-bar strong + :not(.oa-face, .oa-planned),
+.oa-bar span:first-child strong {
+  margin-right: 0.4em;
+}
+.oa-page [data-ui-page-view-arranged] {
+  display: grid;
+  gap: 0.95em;
+  padding: 1.1em 1.2em 1.25em;
+}
+.oa-page [data-role='main'],
+.oa-page [data-ui-page-view-fields] {
+  display: grid;
+  gap: 0.8em;
+}
+.oa-page [data-h1] {
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.oa-page [data-ui-page-view-field] {
+  display: grid;
+  gap: 0.35em;
+}
+.oa-page [data-ui-label] {
+  font-weight: 600;
+}
+.oa-page [data-ui-input],
+.oa-page [data-ui-native-select] {
+  width: 100%;
+  height: 2.55em;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.4em;
+  background-color: var(--oa-field);
+  padding: 0 0.9em;
+  color: var(--oa-text);
+  font: inherit;
+  appearance: none;
+}
+.oa-page [data-ui-native-select] {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--oa-text) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--oa-text) 50%);
+  background-position:
+    right 1.22em center,
+    right 0.92em center;
+  background-size: 0.32em 0.32em;
+  background-repeat: no-repeat;
+}
+.oa-page [data-ui-button] {
+  height: 2.55em;
+  border-radius: 0.4em;
+  background: var(--oa-teal);
+  padding: 0 1.1em;
+  color: rgb(4 22 20);
+  font: inherit;
+  font-weight: 600;
+}
+.oa-page [data-ui-notice] {
+  border: 1px solid var(--oa-line);
+  border-left: 3px solid var(--oa-hold);
+  border-radius: 0.4em;
+  background: rgb(255 255 255 / 4%);
+  padding: 0.7em 0.95em;
+  color: var(--oa-quiet);
+}
+.oa-page [data-ui-notice] strong {
+  color: var(--oa-text);
+}
+
+/* --- The phone --------------------------------------------------------------------------------------- */
+
+.oa-phone {
+  width: min(100%, 19.5em);
+}
+.oa-phone::before {
+  border: 0.45em solid rgb(38 50 77);
+  border-radius: 2.6em;
+}
+.oa-phone > div {
+  padding: 0.75em 0.6em 0.9em;
+}
+.oa-page.oa-phone [data-ui-page-view-arranged] {
+  gap: 0.8em;
+  padding: 0.85em 1em 1em;
+}
+.oa-page.oa-phone [data-ui-button] {
+  width: 100%;
+}
+.oa-face {
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 50%;
+  background: rgb(13 148 136 / 30%);
+  color: var(--oa-text);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+/* A drawing. Nothing renders React Native yet. */
+.oa-native > div {
+  padding-bottom: 1.6em;
+}
+.oa-native-title {
+  padding: 0.7em 0.8em 0.5em;
+  font-size: 1.75em;
+  font-weight: 700;
+}
+.oa-cell {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 1.2em !important;
+  background: rgb(255 255 255 / 7%);
+  padding: 0.8em 1em;
+}
+.oa-cell + .oa-cell {
+  border-top: 1px solid var(--oa-line);
+}
+.oa-cell[data-rung='Order'] {
+  border-radius: 0.8em 0.8em 0 0;
+}
+.oa-cell[data-rung='Reason'] {
+  border-radius: 0 0 0.8em 0.8em;
+}
+.oa-cell span {
+  color: var(--oa-quiet);
+}
+.oa-native-button {
+  margin: 1.2em 1.2em 0 !important;
+  border-radius: 0.9em;
+  background: var(--oa-teal);
+  padding: 0.75em;
+  color: rgb(4 22 20);
+  font-weight: 600;
+  text-align: center;
+}
+.oa-native-rule {
+  padding: 1em 1.4em 0;
+  color: var(--oa-quiet);
+  text-align: center;
+}
+
+/* --- The agent and the API ------------------------------------------------------------------------------ */
+
+.oa-chat {
+  width: min(100%, 30rem);
+}
+.oa-chat > div,
+.oa-http > div {
+  padding-bottom: 1.2em;
+}
+.oa-chat p:not(.oa-bar) {
+  margin-inline: 1.2em;
+}
+.oa-said {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1em 0 0.9em;
+}
+.oa-said span {
+  max-width: 21em;
+  border-radius: 1.1em 1.1em 0.25em 1.1em;
+  background: rgb(13 148 136 / 28%);
+  padding: 0.6em 1em;
+}
+.oa-tool {
+  border: 1px solid var(--oa-line);
+  border-bottom: 0;
+  border-radius: 0.6em 0.6em 0 0;
+  background: rgb(255 255 255 / 5%);
+  padding: 0.65em 0.95em;
+  color: var(--oa-quiet);
+}
+.oa-tool code {
+  margin-right: 0.5em;
+  color: var(--oa-teal);
+  font-weight: 600;
+}
+.oa-code {
+  font-size: 0.93em;
+  overflow-wrap: anywhere;
+}
+.oa-code b {
+  color: var(--oa-teal);
+  font-weight: 400;
+}
+.oa-code i {
+  color: var(--oa-quiet);
+  font-style: normal;
+}
+.oa-chat .oa-code {
+  border-inline: 1px solid var(--oa-line);
+  background: var(--oa-field);
+  padding: 0.45em 1em;
+}
+.oa-chat .oa-code[data-rung='Order'] {
+  border-top: 1px solid var(--oa-line);
+  padding-top: 0.75em;
+}
+.oa-chat .oa-code[data-rung='Reason'] {
+  border-bottom: 1px solid var(--oa-line);
+  border-radius: 0 0 0.6em 0.6em;
+  padding-bottom: 0.75em;
+}
+.oa-chat .oa-code b {
+  display: inline-block;
+  width: 5em;
+}
+.oa-answer {
+  border: 1px solid var(--oa-line);
+  border-left: 3px solid var(--oa-hold);
+  border-radius: 0.4em;
+  background: rgb(255 255 255 / 4%);
+  padding: 0.7em 0.95em;
+  color: var(--oa-quiet);
+}
+.oa .oa-chat .oa-answer {
+  margin-top: 0.9em;
+}
+.oa-answer > code:first-child {
+  color: var(--oa-hold);
+  font-weight: 600;
+}
+.oa-chat .oa-answer > code:first-child {
+  display: block;
+}
+.oa-chat .oa-answer code + code {
+  color: var(--oa-text);
+}
+
+.oa-http {
+  width: min(100%, 32rem);
+}
+.oa-http > div {
+  padding: 1.2em 1.4em 1.4em;
+}
+.oa-http .oa-code {
+  padding: 0.42em 0;
+}
+.oa-http .oa-in {
+  padding-left: 2.2em;
+}
+.oa .oa-http .oa-answer {
+  display: flex;
+  gap: 1.2em;
+  margin-top: 0.9em;
+}
+.oa-http .oa-answer span code {
+  display: block;
+  font-size: 0.93em;
+  line-height: 1.6;
+  color: var(--oa-text);
+}
+
+/* --- One press -------------------------------------------------------------------------------------------- */
+
+.oa-press {
+  width: min(100%, 32rem);
+}
+.oa-place {
+  display: grid;
+  grid-template-columns: 5.4em 1fr auto;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 4.4em;
+  padding: 0.6em 1.2em;
+}
+.oa-place + .oa-place {
+  border-top: 1px solid rgb(255 255 255 / 7%);
+}
+.oa-place-name {
+  font-weight: 600;
+}
+.oa-place-said {
+  color: var(--oa-quiet);
+  font-size: 0.93em;
+  overflow-wrap: anywhere;
+  transition: color 0.3s;
+}
+[data-now='held'] {
+  color: var(--oa-hold);
+}
+[data-now='done'] {
+  color: var(--oa-teal);
+}
+.oa-place button {
+  min-height: 44px;
+  min-width: 8.4em;
+  border: 1px solid rgb(45 212 191 / 55%);
+  border-radius: 99px;
+  background: rgb(13 148 136 / 18%);
+  padding: 0 1.1em;
+  color: var(--oa-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
+}
+.oa-place button:hover {
+  background: rgb(13 148 136 / 45%);
+}
+.oa-place button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.oa-place button:focus-visible,
+.oa-nav a:focus-visible {
+  outline: 2px solid var(--oa-teal);
+  outline-offset: 2px;
+}
+.oa-lead {
+  background: rgb(255 255 255 / 3%);
+  border-radius: 0 0 0.9em 0.9em;
+}
+.oa-lead button:not(:disabled) {
+  border-color: var(--oa-teal);
+  background: var(--oa-teal);
+  color: rgb(4 22 20);
+}
+/* Nobody can press it without a script, so the rows say what a press would give. */
+@media (scripting: none) {
+  .oa-place button {
+    display: none;
+  }
+  .oa-place-said {
+    font-size: 0;
+  }
+  .oa-place-said::after {
+    content: attr(data-held);
+    font-size: 14px;
+  }
+}
+
+/* --- The stage ------------------------------------------------------------------------------------------------ */
+
+/* strand.ts asks the same question before it plays. Change both. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 620px),
+  (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 540px) and (min-width: 900px) {
+  .oa:not(.is-still) {
+    --oa-row: 112svh;
+    --oa-top: 76px;
+    max-width: none;
+    padding: 0;
+  }
+  .oa:not(.is-still) .oa-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(6, var(--oa-row));
+    padding-inline: 1rem;
+  }
+  .oa:not(.is-still) .oa-step {
+    display: contents;
+  }
+  .oa:not(.is-still) .oa-link {
+    display: none;
+  }
+
+  .oa:not(.is-still) .oa-strand,
+  .oa:not(.is-still) .oa-surface {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    grid-area: 1 / 1 / -1 / -1;
+  }
+  .oa:not(.is-still) .oa-strand {
+    display: block;
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, #000 14%, #000 calc(100% - 8rem), transparent calc(100% - 3rem));
+  }
+  .oa:not(.is-still) .oa-surface {
+    align-content: center;
+    padding-block: calc(var(--oa-top) + 9rem) 3.75rem;
+    pointer-events: none;
+  }
+  /* Until the script is there, the first surface stands and the others wait. */
+  .oa:not(.is-still) .oa-surface:not([data-on]) {
+    visibility: hidden;
+  }
+  .oa:not(.is-still, [data-playing]) .oa-first .oa-surface {
+    visibility: visible;
+  }
+  .oa:not(.is-still) .oa-card {
+    font-size: clamp(11.5px, min(1.72svh, 3.7vw), 15px);
+    max-width: calc(100% - 1.5rem);
+    pointer-events: auto;
+  }
+
+  .oa:not(.is-still) .oa-lane {
+    grid-column: 1;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .oa:not(.is-still) .oa-step:nth-of-type(1) > .oa-lane {
+    grid-row: 1;
+  }
+  .oa:not(.is-still) .oa-step:nth-of-type(2) > .oa-lane {
+    grid-row: 2;
+  }
+  .oa:not(.is-still) .oa-step:nth-of-type(3) > .oa-lane {
+    grid-row: 3;
+  }
+  .oa:not(.is-still) .oa-step:nth-of-type(4) > .oa-lane {
+    grid-row: 4;
+  }
+  .oa:not(.is-still) .oa-step:nth-of-type(5) > .oa-lane {
+    grid-row: 5;
+  }
+  .oa:not(.is-still) .oa-step:nth-of-type(6) > .oa-lane {
+    grid-row: 6;
+  }
+  .oa:not(.is-still) .oa-words {
+    position: sticky;
+    top: calc(var(--oa-top) + 0.75rem);
+    margin-inline: auto;
+    opacity: var(--oa-words, 1);
+    pointer-events: auto;
+  }
+  .oa:not(.is-still) .oa-words p {
+    margin-top: 0.4rem;
+    line-height: 1.45;
+  }
+
+  .oa:not(.is-still) .oa-nav {
+    position: sticky;
+    z-index: 2;
+    top: calc(100svh - 3.5rem);
+    display: flex;
+    justify-content: center;
+    height: 0;
+  }
+  .oa-nav a {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    min-width: 44px;
+    padding-inline: 0.6rem;
+    color: var(--oa-quiet);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .oa-nav a:hover {
+    color: #fff;
+  }
+  .oa-nav a[aria-current] {
+    color: var(--oa-teal);
+    box-shadow: inset 0 -2px 0 var(--oa-teal);
+  }
+
+  @media (max-width: 899px) {
+    .oa:not(.is-still) .oa-page [data-ui-page-view-arranged] {
+      gap: 0.75em;
+      padding-block: 0.8em 1em;
+    }
+    .oa:not(.is-still) .oa-page :is([data-role='main'], [data-ui-page-view-fields]) {
+      gap: 0.6em;
+    }
+    .oa:not(.is-still) .oa-page [data-h1] {
+      font-size: 1.35em;
+    }
+    .oa:not(.is-still) .oa-page .oa-bar {
+      padding-block: 0.6em;
+    }
+  }
+
+  @media (min-width: 900px) {
+    /* The Action starts front and center. After it, the words stand left and the surfaces right. */
+    .oa:not(.is-still) .oa-track {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 2rem;
+      max-width: 72rem;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+    }
+    .oa:not(.is-still) .oa-strand {
+      mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent);
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
+    }
+    .oa:not(.is-still) .oa-surface {
+      grid-column: 2;
+      padding-block: calc(var(--oa-top) + 1rem) 2rem;
+    }
+    .oa:not(.is-still) .oa-words {
+      top: 34svh;
+      margin-inline: 0;
+      text-align: left;
+    }
+    .oa:not(.is-still) .oa-words p {
+      margin-top: 0.75rem;
+      line-height: 1.6;
+    }
+    .oa:not(.is-still) .oa-first .oa-surface {
+      grid-column: 1 / -1;
+      padding-top: calc(var(--oa-top) + 13.5rem);
+    }
+    .oa:not(.is-still) .oa-first .oa-lane {
+      grid-column: 1 / -1;
+    }
+    .oa:not(.is-still) .oa-first .oa-words {
+      top: calc(var(--oa-top) + 2.5rem);
+      margin-inline: auto;
+      max-width: 40rem;
+      text-align: center;
+    }
+    .oa:not(.is-still) .oa-nav {
+      justify-content: flex-start;
+      max-width: 72rem;
+      margin-inline: auto;
+      padding-inline: 0.9rem;
+    }
+  }
+}

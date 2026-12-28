@@ -1,0 +1,404 @@
+---
+import behaviour from '~/data/one-action/orders.behaviour.json';
+import recorded from '~/data/one-action/recorded.json';
+import './one-action.css';
+
+// One Action, written once in DNA, on every surface. The strand opens and the Action is in it. As
+// the reader scrolls, the strand winds up and opens again as the next surface, with the same parts
+// on the same rungs.
+//
+// What the surfaces show is real. src/data/one-action/ holds the DNA of a made-up shop, and
+// recorded.json holds what the platform drew and answered for it. scripts/record-one-action.mjs
+// records it again.
+//
+// There is one copy of the markup and it has two layouts, chosen by CSS alone, so nothing moves
+// when the script arrives. By default the steps stand under each other as still pictures. With room
+// to play it, and unless the reader asked for less motion, the surfaces share one sticky stage and
+// strand.ts moves them. Scrolling is always the browser's own.
+
+export interface Props {
+  /**
+   * What the phone shows. `page` is the Vue page at phone size, which works today. `native` is a
+   * React Native screen. No renderer draws one yet, so it says that it is planned.
+   */
+  phone?: 'page' | 'native';
+}
+const { phone = 'page' } = Astro.props;
+
+const action = behaviour.actions[0];
+const [support, lead] = behaviour.roles;
+const [rule] = behaviour.policies;
+const [amount, reason] = action.input;
+const words = (id: string) => id.replaceAll('-', ' ');
+const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const { mcp, api, page } = recorded;
+
+/** The recorded page, with the name of its part on each piece that rides a rung. */
+const onRungs = (html: string) => {
+  const fields = ['Order', 'Amount', 'Reason'];
+  return html
+    .replace('data-ui-page-view-title=""', '$& data-rung="Action"')
+    .replaceAll('data-ui-page-view-field=""', (found) => `${found} data-rung="${fields.shift()}"`)
+    .replace('data-ui-page-view-acts=""', '$& data-row')
+    .replace('data-ui-notice=""', '$& data-rung="Rule"');
+};
+
+const steps = [
+  { id: 'dna', short: 'DNA' },
+  { id: 'vue', short: 'Vue' },
+  { id: 'phone', short: 'Phone' },
+  { id: 'agent', short: 'Agent' },
+  { id: 'api', short: 'API' },
+  { id: 'press', short: 'Press' },
+];
+
+/** The four places to press it, each with its own words for the same answer. */
+const surfaces = [
+  { id: 'vue', name: 'Vue', press: action.name, held: page.held.title, done: 'Order 5106 is refunded.' },
+  { id: 'phone', name: 'Phone', press: action.name, held: page.held.title, done: 'Order 5106 is refunded.' },
+  {
+    id: 'agent',
+    name: 'Agent',
+    press: 'Ask the agent',
+    held: `${mcp.held.code}: ${mcp.held.policy}`,
+    done: `state: ${mcp.approved.state}`,
+    code: true,
+  },
+  {
+    id: 'api',
+    name: 'API',
+    press: 'Send the call',
+    held: `${api.status} ${api.held.code}`,
+    done: `"state": "${mcp.approved.state}"`,
+    code: true,
+  },
+];
+
+// The strand between two still pictures: one turn and a half, drawn when the site is built.
+const LINK = { width: 96, height: 132, rungs: 12 };
+const link = Array.from({ length: LINK.rungs }, (_, i) => {
+  const turn = (i / (LINK.rungs - 1)) * Math.PI * 3;
+  const y = 8 + (i * (LINK.height - 16)) / (LINK.rungs - 1);
+  const x = 34 * Math.cos(turn);
+  return { y: +y.toFixed(1), a: +(48 + x).toFixed(1), b: +(48 - x).toFixed(1), near: Math.sin(turn) };
+});
+---
+
+<section class="oa" data-one-action aria-labelledby="one-action">
+  <nav class="oa-nav" aria-label="Surfaces of the Action">
+    {
+      steps.map(({ id, short }, index) => (
+        <a href={`#one-action-${id}`} aria-current={index === 0 ? 'step' : undefined}>
+          {short}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="oa-track" data-track>
+    <canvas class="oa-strand" data-strand aria-hidden="true"></canvas>
+
+    <div class="oa-step oa-first">
+      <div class="oa-lane">
+        <span class="oa-mark" id="one-action-dna"></span>
+        <div class="oa-words" data-words>
+          <h2 id="one-action">One Action</h2>
+          <p>
+            Write it once in DNA. It is the same Action on every surface: the same name, the same fields, the same rule,
+            and the same person who may do it.
+          </p>
+        </div>
+      </div>
+      <div class="oa-surface" data-surface data-markdown-omit>
+        <div class="oa-card oa-dna" role="img" aria-label={`The Action in DNA. ${support.name} may do it.`} data-card>
+          <div inert>
+            <p data-rung="Who"><span>{support.name}</span><code>actors</code></p>
+            <p data-rung="Action" class="oa-dna-name"><span>{action.name}</span><code>name</code></p>
+            <p data-rung="Order"><span>{title(action.entity)}</span><code>entity</code></p>
+            <p data-rung="Amount"><span>{title(amount.name)}</span><code>{amount.type}</code></p>
+            <p data-rung="Reason">
+              <span>
+                {title(reason.name)}
+                <small>{reason.values?.map(words).join(', ')}</small>
+              </span>
+              <code>{reason.type}</code>
+            </p>
+            <p data-rung="Rule"><span class="oa-rule">{rule.description}</span><code>policy</code></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="oa-step">
+      <svg class="oa-link" aria-hidden="true"><use href="#oa-link"></use></svg>
+      <div class="oa-lane">
+        <span class="oa-mark" id="one-action-vue"></span>
+        <div class="oa-words" data-words>
+          <h3>Vue Component</h3>
+          <p>
+            DNA draws the page. {support.name} fills it in, and the page says when a {lead.name.toLowerCase()} must approve.
+          </p>
+          <p class="oa-note">React draws the same page from the same DNA.</p>
+        </div>
+      </div>
+      <div class="oa-surface" data-surface data-markdown-omit>
+        <div
+          class="oa-card oa-page"
+          role="img"
+          aria-label={`The Vue page, with a refund of $240 filled in. It says: ${page.held.title} ${page.held.rule}`}
+          data-card
+        >
+          <div inert>
+            <p class="oa-bar" data-rung="Who">
+              <span><strong>Juniper & Pine</strong> Service desk</span>
+              <span class="oa-person"><strong>Robin Hale</strong> {support.name}</span>
+            </p>
+            <Fragment set:html={onRungs(page.wide)} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="oa-step">
+      <svg class="oa-link" aria-hidden="true"><use href="#oa-link"></use></svg>
+      <div class="oa-lane">
+        <span class="oa-mark" id="one-action-phone"></span>
+        <div class="oa-words" data-words>
+          <h3>Phone Screen</h3>
+          {
+            phone === 'page' ? (
+              <>
+                <p>The same page, at the size of a phone. Nobody designed a second form or wrote the rule again.</p>
+                <p class="oa-note">A React Native renderer is planned.</p>
+              </>
+            ) : (
+              <>
+                <p>
+                  A React Native renderer is planned. It draws the same Action with the phone's own controls, from the
+                  same DNA.
+                </p>
+                <p class="oa-note">Today, the Vue page fits itself to a phone.</p>
+              </>
+            )
+          }
+        </div>
+      </div>
+      <div class="oa-surface" data-surface data-markdown-omit>
+        {
+          phone === 'page' ? (
+            <div
+              class="oa-card oa-page oa-phone"
+              role="img"
+              aria-label="The same page at phone size, with the same fields, the same button and the same answer."
+              data-card
+            >
+              <div inert>
+                <p class="oa-bar" data-rung="Who">
+                  <strong>Juniper & Pine</strong>
+                  <span class="oa-face">RH</span>
+                </p>
+                <Fragment set:html={onRungs(page.compact)} />
+              </div>
+            </div>
+          ) : (
+            <div
+              class="oa-card oa-phone oa-native"
+              role="img"
+              aria-label="A drawing of a planned React Native screen, with the same fields, button and rule."
+              data-card
+            >
+              <div inert>
+                <p class="oa-bar" data-rung="Who">
+                  <span>Robin Hale, {support.name}</span>
+                  <span class="oa-planned">Planned</span>
+                </p>
+                <p class="oa-native-title" data-rung="Action">
+                  {action.name}
+                </p>
+                <p class="oa-cell" data-rung="Order">
+                  Order <span>5106</span>
+                </p>
+                <p class="oa-cell" data-rung="Amount">
+                  {title(amount.name)} <span>$240</span>
+                </p>
+                <p class="oa-cell" data-rung="Reason">
+                  {title(reason.name)} <span>Damaged</span>
+                </p>
+                <p class="oa-native-button" data-row>
+                  {action.name}
+                </p>
+                <p class="oa-native-rule" data-rung="Rule">
+                  {rule.description}
+                </p>
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="oa-step">
+      <svg class="oa-link" aria-hidden="true"><use href="#oa-link"></use></svg>
+      <div class="oa-lane">
+        <span class="oa-mark" id="one-action-agent"></span>
+        <div class="oa-words" data-words>
+          <h3>Agent Call</h3>
+          <p>
+            Over MCP, the Action is a tool. An agent sends the same fields, as the person it works for, and meets the
+            same rule.
+          </p>
+          <p class="oa-note">Somebody who may not refund an order does not see the tool.</p>
+        </div>
+      </div>
+      <div class="oa-surface" data-surface data-markdown-omit>
+        <div
+          class="oa-card oa-chat"
+          role="img"
+          aria-label={`Robin asks an agent for the refund. It calls the MCP tool ${mcp.tool.name}, and the answer is ${mcp.held.code} by the policy ${mcp.held.policy}.`}
+          data-card
+        >
+          <div inert>
+            <p class="oa-bar" data-rung="Who">
+              <strong>Robin's agent</strong>
+              <span>for Robin Hale, {support.name}</span>
+            </p>
+            <p class="oa-said" data-row><span>Refund $240 on order 5106. It came damaged.</span></p>
+            <p class="oa-tool" data-rung="Action"><code>{mcp.tool.name}</code> {mcp.tool.title}</p>
+            <p class="oa-code" data-rung="Order"><b>target</b> "order-5106"</p>
+            <p class="oa-code" data-rung="Amount"><b>amount</b> 240</p>
+            <p class="oa-code" data-rung="Reason"><b>reason</b> "damaged"</p>
+            <p class="oa-answer" data-rung="Rule">
+              <code>{mcp.held.code}</code>
+              policy <code>{mcp.held.policy}</code>, for the <code>{mcp.held.refs[0]}</code>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="oa-step">
+      <svg class="oa-link" aria-hidden="true"><use href="#oa-link"></use></svg>
+      <div class="oa-lane">
+        <span class="oa-mark" id="one-action-api"></span>
+        <div class="oa-words" data-words>
+          <h3>API Call</h3>
+          <p>
+            Your own code calls the same Action over HTTP. The answer names the rule that held it, and who can approve
+            it.
+          </p>
+        </div>
+      </div>
+      <div class="oa-surface" data-surface data-markdown-omit>
+        <div
+          class="oa-card oa-http"
+          role="img"
+          aria-label={`A curl command posts the same fields to ${api.path}. The answer is ${api.status}, ${api.held.code}, by the policy ${api.held.policy}.`}
+          data-card
+        >
+          <div inert>
+            <p class="oa-code" data-rung="Who"><b>curl</b> -H "Authorization: Bearer $ROBIN" \</p>
+            <p class="oa-code" data-rung="Action"><i>https://agents.dna.codes</i><wbr />{api.path} \</p>
+            <p class="oa-code" data-rung="Order"><b>--json</b> {'\'{ "target": "order-5106",'}</p>
+            <p class="oa-code oa-in" data-rung="Amount">"amount": 240,</p>
+            <p class="oa-code oa-in" data-rung="Reason">"reason": "damaged",</p>
+            <p class="oa-code oa-in" data-row><i>"envelope": {'{ … }'} {"}'"}</i></p>
+            <p class="oa-answer" data-rung="Rule">
+              <code>{api.status}</code>
+              <span>
+                <code>{`"code": "${api.held.code}",`}</code>
+                <code>{`"policy": "${api.held.policy}",`}</code>
+                <code>{`"refs": ["${api.held.refs[0]}"]`}</code>
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="oa-step">
+      <svg class="oa-link" aria-hidden="true"><use href="#oa-link"></use></svg>
+      <div class="oa-lane">
+        <span class="oa-mark" id="one-action-press"></span>
+        <div class="oa-words" data-words>
+          <h3>One Press</h3>
+          <p>
+            Press it on any surface. The same rule holds it on all of them, until the {lead.name.toLowerCase()} approves.
+          </p>
+          <p class="oa-note">A demo with a made-up shop. It runs in your browser, and nothing is sent.</p>
+        </div>
+      </div>
+      <div class="oa-surface" data-surface data-markdown-omit>
+        <div class="oa-card oa-press" data-card data-press data-state="ready">
+          <p class="oa-bar" data-rung>
+            <strong>Refund $240 on order 5106</strong>
+            <span class="oa-planned">Demo</span>
+          </p>
+          {
+            surfaces.map(({ id, name, press, held, done, code }) => (
+              <div class="oa-place" data-rung data-place={id}>
+                <span class="oa-place-name">{name}</span>
+                <span class:list={['oa-place-said', code && 'oa-mono']} data-said data-held={held} data-done={done}>
+                  Ready
+                </span>
+                <button type="button" aria-label={`${press}, on the ${name} surface`} data-do>
+                  {press}
+                </button>
+              </div>
+            ))
+          }
+          <div class="oa-place oa-lead" data-rung>
+            <span class="oa-place-name">{lead.name}</span>
+            <span class="oa-place-said" data-lead data-held={rule.description} data-done="Approved.">
+              Nothing to approve
+            </span>
+            <button type="button" data-approve disabled>Approve</button>
+          </div>
+          <p class="sr-only" role="status" data-live></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="oa-defs" width="0" height="0" aria-hidden="true">
+    <symbol id="oa-link" viewBox={`0 0 ${LINK.width} ${LINK.height}`}>
+      {
+        (['a', 'b'] as const).map((side) => (
+          <polyline
+            points={link.map((rung) => `${rung[side]},${rung.y}`).join(' ')}
+            fill="none"
+            stroke="currentColor"
+            stroke-opacity="0.45"
+          />
+        ))
+      }
+      {link.map(({ y, a, b }) => <path d={`M${a} ${y}H${b}`} stroke="currentColor" stroke-opacity="0.4" />)}
+      {
+        link.flatMap(({ y, a, b, near }) => [
+          <circle cx={a} cy={y} r={3 + near} fill="currentColor" fill-opacity={0.7 + near * 0.3} />,
+          <circle cx={b} cy={y} r={3 - near} fill="currentColor" fill-opacity={0.7 - near * 0.3} />,
+        ])
+      }
+    </symbol>
+  </svg>
+</section>
+
+<script>
+  // The motion comes only when the section is about to be seen, so it costs the top of the page nothing.
+  const start = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-one-action]:not([data-ready])')) {
+      root.dataset.ready = '';
+      new IntersectionObserver(
+        (entries, observer) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          import('./strand')
+            .then(({ mount }) => mount(root))
+            // Without the script there is nothing to move the surfaces, so they stand still in order.
+            .catch(() => root.classList.add('is-still'));
+        },
+        { rootMargin: '100% 0px' }
+      ).observe(root);
+    }
+  };
+  document.addEventListener('astro:page-load', start);
+</script>

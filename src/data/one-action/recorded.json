@@ -1,0 +1,38 @@
+{
+  "platform": "683c755",
+  "page": {
+    "wide": "<div data-job=\"task\" data-layout=\"form\" data-size=\"medium\" data-ui-page-view=\"\" data-width=\"narrow\"><div data-ui-page-view-arranged=\"column\"><div data-ui-page-view-part=\"\"><div aria-label=\"Top\" data-flow=\"stack\" data-role=\"opening\" data-ui-page-view-region=\"\" role=\"group\"><header data-ui-page-view-title=\"\"><p data-h1=\"\">Refund order</p></header></div></div><div data-ui-page-view-part=\"\"><section aria-label=\"Details\" data-flow=\"stack\" data-role=\"main\" data-ui-page-view-region=\"\"><div data-kind=\"pick\" data-tone=\"plain\" data-ui-page-view-block=\"\" data-weight=\"normal\"><div data-ui-page-view-field=\"\"><label data-ui-label=\"\" for=\"oa-900-0\">Order</label><select data-ui-native-select=\"\" id=\"oa-900-0\"><option value=\"\">Choose…</option><option selected=\"\" value=\"order-5106\">Order 5106</option><option value=\"order-5107\">Order 5107</option></select></div></div><div data-kind=\"fields\" data-tone=\"plain\" data-ui-page-view-block=\"\" data-weight=\"normal\"><div data-ui-page-view-fields=\"\"><div data-ui-page-view-field=\"\"><label data-ui-label=\"\" for=\"oa-900-1\">Amount</label><input aria-required=\"true\" data-ui-input=\"\" id=\"oa-900-1\" name=\"amount\" step=\"any\" type=\"number\" value=\"240\"></div><div data-ui-page-view-field=\"\"><label data-ui-label=\"\" for=\"oa-900-2\">Reason</label><select aria-required=\"true\" data-ui-native-select=\"\" id=\"oa-900-2\" name=\"reason\"><option value=\"\">Choose…</option><option selected=\"\" value=\"damaged\">Damaged</option><option value=\"wrong-item\">Wrong item</option><option value=\"changed-mind\">Changed mind</option></select></div></div></div></section></div><div data-ui-page-view-part=\"\"><div aria-label=\"Actions\" data-flow=\"stack\" data-role=\"actions\" data-ui-page-view-region=\"\" role=\"group\"><div data-kind=\"acts\" data-tone=\"plain\" data-ui-page-view-block=\"\" data-weight=\"normal\"><div data-ui-page-view-acts=\"\"><button data-ui-button=\"\" data-variant=\"primary\" type=\"button\">Refund order</button></div></div></div></div><div data-ui-page-view-part=\"\"><div aria-label=\"What happened\" data-flow=\"stack\" data-role=\"feedback\" data-ui-page-view-region=\"\" role=\"group\"><div data-kind=\"outcome\" data-tone=\"warning\" data-ui-page-view-block=\"\" data-weight=\"normal\" tabindex=\"-1\"><div data-ui-notice=\"\" data-variant=\"warning\" role=\"status\"><strong>Refund order waits for the care lead.</strong><p>A refund above $200 needs a care lead's approval.</p></div></div></div></div></div></div>",
+    "compact": "<div data-job=\"task\" data-layout=\"form\" data-size=\"compact\" data-ui-page-view=\"\" data-width=\"narrow\"><div data-ui-page-view-arranged=\"column\"><div data-ui-page-view-part=\"\"><div aria-label=\"Top\" data-flow=\"stack\" data-role=\"opening\" data-ui-page-view-region=\"\" role=\"group\"><header data-ui-page-view-title=\"\"><p data-h1=\"\">Refund order</p></header></div></div><div data-ui-page-view-part=\"\"><section aria-label=\"Details\" data-flow=\"stack\" data-role=\"main\" data-ui-page-view-region=\"\"><div data-kind=\"pick\" data-tone=\"plain\" data-ui-page-view-block=\"\" data-weight=\"normal\"><div data-ui-page-view-field=\"\"><label data-ui-label=\"\" for=\"oa-390-0\">Order</label><select data-ui-native-select=\"\" id=\"oa-390-0\"><option value=\"\">Choose…</option><option selected=\"\" value=\"order-5106\">Order 5106</option><option value=\"order-5107\">Order 5107</option></select></div></div><div data-kind=\"fields\" data-tone=\"plain\" data-ui-page-view-block=\"\" data-weight=\"normal\"><div data-ui-page-view-fields=\"\"><div data-ui-page-view-field=\"\"><label data-ui-label=\"\" for=\"oa-390-1\">Amount</label><input aria-required=\"true\" data-ui-input=\"\" id=\"oa-390-1\" name=\"amount\" step=\"any\" type=\"number\" value=\"240\"></div><div data-ui-page-view-field=\"\"><label data-ui-label=\"\" for=\"oa-390-2\">Reason</label><select aria-required=\"true\" data-ui-native-select=\"\" id=\"oa-390-2\" name=\"reason\"><option value=\"\">Choose…</option><option selected=\"\" value=\"damaged\">Damaged</option><option value=\"wrong-item\">Wrong item</option><option value=\"changed-mind\">Changed mind</option></select></div></div></div></section></div><div data-ui-page-view-part=\"\"><div aria-label=\"Actions\" data-flow=\"stack\" data-role=\"actions\" data-ui-page-view-region=\"\" role=\"group\"><div data-kind=\"acts\" data-tone=\"plain\" data-ui-page-view-block=\"\" data-weight=\"normal\"><div data-ui-page-view-acts=\"\"><button data-ui-button=\"\" data-variant=\"primary\" type=\"button\">Refund order</button></div></div></div></div><div data-ui-page-view-part=\"\"><div aria-label=\"What happened\" data-flow=\"stack\" data-role=\"feedback\" data-ui-page-view-region=\"\" role=\"group\"><div data-kind=\"outcome\" data-tone=\"warning\" data-ui-page-view-block=\"\" data-weight=\"normal\" tabindex=\"-1\"><div data-ui-notice=\"\" data-variant=\"warning\" role=\"status\"><strong>Refund order waits for the care lead.</strong><p>A refund above $200 needs a care lead's approval.</p></div></div></div></div></div></div>",
+    "held": {
+      "title": "Refund order waits for the care lead.",
+      "rule": "A refund above $200 needs a care lead's approval."
+    },
+    "reactDrawsTheSame": true
+  },
+  "mcp": {
+    "tool": {
+      "name": "orders-refund",
+      "title": "Refund order",
+      "inputs": ["amount", "reason", "target", "envelope"]
+    },
+    "toolsForSomebodyElse": 0,
+    "held": {
+      "code": "needs_approval",
+      "policy": "large-refund",
+      "refs": ["care-lead"]
+    },
+    "approved": {
+      "state": "refunded",
+      "version": 2
+    }
+  },
+  "api": {
+    "path": "/o/juniper-and-pine/api/orders-refund",
+    "status": 403,
+    "held": {
+      "code": "needs_approval",
+      "policy": "large-refund",
+      "refs": ["care-lead"]
+    }
+  }
+}

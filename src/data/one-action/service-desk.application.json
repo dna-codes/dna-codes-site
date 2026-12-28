@@ -1,0 +1,26 @@
+{
+  "dna": "application/v1",
+  "id": "service-desk",
+  "name": "Service desk",
+  "description": "Where support finds an order and refunds it.",
+  "uses": ["orders-behaviour"],
+  "audience": [
+    { "role": "orders/support", "actor": "person" },
+    { "role": "orders/care-lead", "actor": "person" }
+  ],
+  "pages": [
+    { "id": "all-orders", "name": "Orders", "job": "find", "covers": { "view": "orders" } },
+    { "id": "order", "name": "Order", "job": "record", "covers": { "record": "orders/order" } },
+    { "id": "refund", "name": "Refund order", "job": "task", "covers": { "action": "orders/refund" } }
+  ],
+  "views": [
+    {
+      "id": "orders",
+      "name": "Orders",
+      "entity": "orders/order",
+      "columns": ["shopper", "total", "status"],
+      "card": { "actions": [{ "performs": "orders/refund" }] }
+    }
+  ],
+  "channels": [{ "id": "desk", "channel": "screen", "pages": ["all-orders", "order", "refund"] }]
+}
