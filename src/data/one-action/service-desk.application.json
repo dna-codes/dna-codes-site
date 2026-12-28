@@ -6,6 +6,7 @@
   "uses": ["orders-behaviour"],
   "audience": [
     { "role": "orders/support", "actor": "person" },
+    { "role": "orders/support", "actor": "agent" },
     { "role": "orders/care-lead", "actor": "person" }
   ],
   "pages": [
@@ -22,5 +23,8 @@
       "card": { "actions": [{ "performs": "orders/refund" }] }
     }
   ],
-  "channels": [{ "id": "desk", "channel": "screen", "pages": ["all-orders", "order", "refund"] }]
+  "channels": [{ "id": "desk", "channel": "screen", "pages": ["all-orders", "order", "refund"] }],
+  "surfaces": [
+    { "id": "desk-tools", "version": "1.0.0", "roles": ["orders/support"], "exposes": { "actions": ["orders/refund"] } }
+  ]
 }

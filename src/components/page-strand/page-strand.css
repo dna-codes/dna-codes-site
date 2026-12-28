@@ -1,0 +1,120 @@
+/* One strand for a whole page. See PageStrand.astro. */
+
+.ps {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.ps-strand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.ps[data-ready] .ps-strand {
+  opacity: 1;
+}
+.ps-over {
+  position: relative;
+  z-index: 1;
+}
+
+/* The strand passes behind these, so they are solid. The colours are the ones they have over the page today. */
+.ps [data-strand-behind] a.group {
+  background-color: rgb(12 19 37);
+}
+.ps [data-strand-behind] a.group:hover {
+  background-color: rgb(14 22 40);
+}
+.ps [data-strand-by] .rounded-2xl {
+  background-color: rgb(13 20 38);
+}
+.ps [data-strand-end] .shadow-xl {
+  background-color: rgb(10 15 30);
+}
+
+/* --- The layers ------------------------------------------------------------------------------- */
+
+.ps-layer {
+  display: grid;
+  gap: 9rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 5rem 1rem;
+}
+.ps-words {
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.ps-words h2 {
+  color: #fff;
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.ps-words p {
+  margin-top: 0.9rem;
+  color: var(--aw-color-text-default);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.ps-words .ps-note {
+  color: var(--oa-quiet);
+  font-size: 0.9375rem;
+}
+.ps-card {
+  display: grid;
+  justify-items: center;
+}
+.ps-card .oa-card {
+  max-width: calc(100% - 0.75rem);
+}
+/* At the side, a card grows with the rungs that reach it. */
+.ps-card .oa-card::before {
+  clip-path: inset(0 0 var(--ps-cut, 0%) 0);
+}
+.ps-card .oa-card p {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .ps-layer {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    padding: 9rem 1.5rem;
+  }
+  .ps-words {
+    margin-inline: 0;
+    text-align: left;
+  }
+  .ps [data-strand-by],
+  .ps [data-strand-end] {
+    padding-block: 5rem;
+  }
+  [data-page-strand='weave'] .ps-turned .ps-words,
+  [data-page-strand='side'] .ps-words {
+    order: 2;
+  }
+}
+
+/* At the side, the strand has a column of its own wherever the page has no margin for it. */
+@media (max-width: 1279px) {
+  [data-page-strand='side'] .ps-over > :not([data-strand-hero]) {
+    padding-left: 5.5rem;
+  }
+}
+@media (max-width: 899px) {
+  [data-page-strand='side'] .ps-over > :not([data-strand-hero]) {
+    padding-left: 2.25rem;
+  }
+  [data-page-strand='side'] .ps-layer {
+    gap: 2.25rem;
+  }
+}

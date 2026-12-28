@@ -1,6 +1,7 @@
 ---
 import behaviour from '~/data/one-action/orders.behaviour.json';
 import recorded from '~/data/one-action/recorded.json';
+import { onRungs } from './rungs';
 import './one-action.css';
 
 // One Action, written once in DNA, on every surface. The strand opens and the Action is in it. As
@@ -32,16 +33,6 @@ const [amount, reason] = action.input;
 const words = (id: string) => id.replaceAll('-', ' ');
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const { mcp, api, page } = recorded;
-
-/** The recorded page, with the name of its part on each piece that rides a rung. */
-const onRungs = (html: string) => {
-  const fields = ['Order', 'Amount', 'Reason'];
-  return html
-    .replace('data-ui-page-view-title=""', '$& data-rung="Action"')
-    .replaceAll('data-ui-page-view-field=""', (found) => `${found} data-rung="${fields.shift()}"`)
-    .replace('data-ui-page-view-acts=""', '$& data-row')
-    .replace('data-ui-notice=""', '$& data-rung="Rule"');
-};
 
 const steps = [
   { id: 'dna', short: 'DNA' },
@@ -268,8 +259,9 @@ const link = Array.from({ length: LINK.rungs }, (_, i) => {
             <p class="oa-code" data-rung="Amount"><b>amount</b> 240</p>
             <p class="oa-code" data-rung="Reason"><b>reason</b> "damaged"</p>
             <p class="oa-answer" data-rung="Rule">
-              <code>{mcp.held.code}</code>
-              policy <code>{mcp.held.policy}</code>, for the <code>{mcp.held.refs[0]}</code>
+              <code>{mcp.held.code}</code>&#32; policy <code>{mcp.held.policy}</code>, for the <code
+                >{mcp.held.refs[0]}</code
+              >
             </p>
           </div>
         </div>

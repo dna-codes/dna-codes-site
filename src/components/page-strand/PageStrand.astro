@@ -1,0 +1,36 @@
+---
+import '../one-action/one-action.css';
+import './page-strand.css';
+
+// One strand of DNA for a whole page. It starts in the hero and goes down past every section to the
+// last one. page-strand.ts draws it, behind the content, and finds its way by these marks:
+//
+//   data-strand-hero    where it starts
+//   data-strand-behind  a section whose cards it passes behind
+//   data-fold           a card that is made of it
+//   data-strand-by      a section it passes beside
+//   data-strand-end     where it ends
+//
+// Without a script there is no strand, and the page is whole. With less motion asked for, the strand
+// is drawn once, open, and does not move.
+
+export interface Props {
+  /** `weave`: it crosses the page between the sections and opens into the cards. `side`: it stays at the left, and gives its rungs to the cards. */
+  way?: 'weave' | 'side';
+}
+const { way = 'weave' } = Astro.props;
+---
+
+<div class="ps" data-page-strand={way}>
+  <canvas class="ps-strand" aria-hidden="true"></canvas>
+  <div class="ps-over">
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { mount } from './page-strand';
+  document.addEventListener('astro:page-load', () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-page-strand]:not([data-ready])')) mount(root);
+  });
+</script>

@@ -1,7 +1,8 @@
 /* One Action, on every surface. See OneAction.astro.
    First the still pictures, in order. Then, inside the media query, the stage that strand.ts plays on. */
 
-.oa {
+.oa,
+.ps {
   --oa-teal: var(--aw-color-accent);
   --oa-line: rgb(255 255 255 / 12%);
   --oa-card: rgb(16 24 43);
@@ -10,6 +11,8 @@
   --oa-text: rgb(238 242 248);
   --oa-hold: rgb(251 191 36);
   --oa-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.oa {
   position: relative;
   max-width: 72rem;
   margin-inline: auto;

@@ -40,6 +40,18 @@ const read = (name) => JSON.parse(readFileSync(join(data, name), 'utf8'));
 const ORDER = 'order-5106';
 const INPUT = { amount: 240, reason: 'damaged' };
 
+// --- The documents, checked together -----------------------------------------------------------------
+
+const { validatePlatform } = await use('core/src/application/platform.ts');
+const { validateApplication } = await use('core/src/application/validate.ts');
+const [structure, behaviour] = [[read('orders.json')], [read('orders.behaviour.json')]];
+const applications = [read('service-desk.application.json')];
+const issues = [
+  ...validateApplication(structure, behaviour, applications[0]),
+  ...validatePlatform(structure, behaviour, applications, read('shop.platform.json')),
+];
+if (issues.length > 0) throw new Error(JSON.stringify(issues, null, 2));
+
 // --- The page, drawn by Vue and by React ----------------------------------------------------------
 
 const { chromium } = await import(

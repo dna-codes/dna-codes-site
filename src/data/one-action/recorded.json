@@ -10,29 +10,14 @@
     "reactDrawsTheSame": true
   },
   "mcp": {
-    "tool": {
-      "name": "orders-refund",
-      "title": "Refund order",
-      "inputs": ["amount", "reason", "target", "envelope"]
-    },
+    "tool": { "name": "orders-refund", "title": "Refund order", "inputs": ["amount", "reason", "target", "envelope"] },
     "toolsForSomebodyElse": 0,
-    "held": {
-      "code": "needs_approval",
-      "policy": "large-refund",
-      "refs": ["care-lead"]
-    },
-    "approved": {
-      "state": "refunded",
-      "version": 2
-    }
+    "held": { "code": "needs_approval", "policy": "large-refund", "refs": ["care-lead"] },
+    "approved": { "state": "refunded", "version": 2 }
   },
   "api": {
     "path": "/o/juniper-and-pine/api/orders-refund",
     "status": 403,
-    "held": {
-      "code": "needs_approval",
-      "policy": "large-refund",
-      "refs": ["care-lead"]
-    }
+    "held": { "code": "needs_approval", "policy": "large-refund", "refs": ["care-lead"] }
   }
 }

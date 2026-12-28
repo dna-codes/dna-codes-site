@@ -1,0 +1,67 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Layers from '~/components/page-strand/Layers.astro';
+import PageStrand from '~/components/page-strand/PageStrand.astro';
+import CallToAction from '~/components/widgets/CallToAction.astro';
+import Hero from '~/components/widgets/Hero.astro';
+import ProductsHighlight from '~/components/widgets/ProductsHighlight.astro';
+import SocialProof from '~/components/widgets/SocialProof.astro';
+import { WAITLIST_HREF, WAITLIST_TEXT } from '~/navigation';
+
+// A prototype of the whole home page on one strand of DNA, for Tim to choose from. The hero, the
+// products, the partners and the last call are the ones of src/pages/index.astro today, with the same
+// words. New are the strand and the three layers. Nothing links to it, it is noindex, and
+// astro.config.ts keeps it out of the sitemap. Delete it when the choice is made.
+export const getStaticPaths = () => [{ params: { way: undefined } }, { params: { way: 'side' } }];
+const way = Astro.params.way === 'side' ? 'side' : 'weave';
+
+const metadata = {
+  title: `Prototype: One Strand, ${way}`,
+  description: 'A prototype of the home page on one strand of DNA, from the operating model to what runs it.',
+  robots: { index: false, follow: false },
+};
+---
+
+<Layout metadata={metadata}>
+  <PageStrand way={way}>
+    <div data-strand-hero>
+      <Hero
+        tagline="AI-native operations"
+        actions={[
+          { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
+          { text: 'Playground', href: '/playground/' },
+        ]}
+      >
+        <Fragment slot="title">
+          Your <span class="text-accent">living</span>&#32;<br />
+          operating model
+        </Fragment>
+        <Fragment slot="subtitle">
+          The future of work is humans + agents.&#32;<br />
+          DNA is the structure and engine behind it.
+        </Fragment>
+      </Hero>
+    </div>
+    <div data-strand-behind><ProductsHighlight /></div>
+    <Layers />
+    <div data-strand-by>
+      <SocialProof
+        note="Building at the intersection of operations and engineering. One shared model across disciplines."
+      />
+    </div>
+    <div data-strand-end>
+      <CallToAction
+        actions={[
+          { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
+          { text: 'Explore the products', href: '/operations/' },
+        ]}
+      >
+        <Fragment slot="title">
+          Bring order<br class="block sm:hidden" />
+          <span class="sm:whitespace-nowrap">&nbsp;to your ops.</span>
+        </Fragment>
+        <Fragment slot="subtitle">Encode your processes. Give your team a single source of truth.</Fragment>
+      </CallToAction>
+    </div>
+  </PageStrand>
+</Layout>
