@@ -1,5 +1,5 @@
 // Discovers Operational DNA (structure/v1 + behaviour/v1) from the core schema
-// tree. A new definition under definitions/{structure,behaviour}/*/v1 appears
+// tree. A new definition under schemas/{structure,behaviour}/*/v1 appears
 // on the next build without a hand-maintained import.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -65,9 +65,9 @@ const sortNames = (vocabulary: Vocabulary, names: string[]): string[] => {
 };
 
 const discoverNames = (root: string, vocabulary: Vocabulary): string[] => {
-  const dir = path.join(root, 'definitions', vocabulary);
+  const dir = path.join(root, 'schemas', vocabulary);
   if (!existsSync(dir)) {
-    throw new Error(`Core schemas at ${root} have no definitions/${vocabulary}.`);
+    throw new Error(`Core schemas at ${root} have no schemas/${vocabulary}.`);
   }
   const names = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -143,7 +143,7 @@ const corpusExample = (
 const loadVocabulary = (root: string, vocabulary: Vocabulary): DocumentedPrimitive[] => {
   const ledger = readJson(path.join(root, 'stability', `${vocabulary}.json`)) as StabilityLedger;
   return discoverNames(root, vocabulary).map((name) => {
-    const schemaPath = path.join(root, 'definitions', vocabulary, name, 'v1', 'schema.json');
+    const schemaPath = path.join(root, 'schemas', vocabulary, name, 'v1', 'schema.json');
     const parsed = readJson(schemaPath) as SchemaDoc;
     const status = ledger.definitions?.[name]?.status;
     const stability = requireStability(status, `${vocabulary}/${name}`);

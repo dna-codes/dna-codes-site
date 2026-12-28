@@ -4,7 +4,7 @@
 //
 // Order:
 //   1. DNA_CORE_SCHEMAS, when set (must be a core tree, or resolution fails)
-//   2. A published package that actually ships definitions/structure
+//   2. The published language package, @dna-codes/dna, when it is installed
 //   3. A sibling dna-codes-platform checkout
 //   4. vendor/core-schemas, the snapshot committed so a clean CI checkout can build
 
@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-const MARKER = path.join('definitions', 'structure', 'domain', 'v1', 'schema.json');
+const MARKER = path.join('schemas', 'structure', 'domain', 'v1', 'schema.json');
 
 export function isCoreSchemasRoot(dir: string): boolean {
   return existsSync(path.join(dir, MARKER));
@@ -30,14 +30,14 @@ export function resolveCoreSchemasRoot(fromDir = process.cwd()): string {
     );
   }
 
-  const published = path.join(siteRoot, 'node_modules', '@dna-codes', 'dna-schemas');
+  const published = path.join(siteRoot, 'node_modules', '@dna-codes', 'dna');
   if (isCoreSchemasRoot(published)) return published;
 
   const siblings = [
-    path.resolve(siteRoot, '..', 'dna-codes-platform', 'packages', 'schemas'),
-    path.resolve(siteRoot, '..', '..', 'dna-codes-platform', 'packages', 'schemas'),
-    path.resolve(siteRoot, '..', '..', '..', 'dna-codes-platform', 'packages', 'schemas'),
-    path.join(homedir(), 'Apps', 'dna-codes', 'dna-codes-platform', 'packages', 'schemas'),
+    path.resolve(siteRoot, '..', 'dna-codes-platform', 'packages', 'dna'),
+    path.resolve(siteRoot, '..', '..', 'dna-codes-platform', 'packages', 'dna'),
+    path.resolve(siteRoot, '..', '..', '..', 'dna-codes-platform', 'packages', 'dna'),
+    path.join(homedir(), 'Apps', 'dna-codes', 'dna-codes-platform', 'packages', 'dna'),
   ];
   for (const dir of siblings) {
     if (isCoreSchemasRoot(dir)) return dir;
@@ -48,7 +48,7 @@ export function resolveCoreSchemasRoot(fromDir = process.cwd()): string {
 
   throw new Error(
     'Core structure and behaviour schemas were not found. Set DNA_CORE_SCHEMAS to a platform ' +
-      'packages/schemas tree, publish definitions/structure in the schema package, or keep ' +
+      'packages/dna tree, install @dna-codes/dna, or keep ' +
       'vendor/core-schemas. Refusing to document the legacy operational/ Person/Resource schemas.'
   );
 }

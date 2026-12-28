@@ -6,7 +6,7 @@ import { loadOperationalGroups } from '~/utils/core-schemas';
 import { slugify, vocabularyAnchor } from '~/utils/schema-doc';
 // Alias canary: proves ~core-schemas resolves a structure definition, not the
 // legacy operational/person.json tree. The sections below are discovered.
-import domainProbe from '~core-schemas/definitions/structure/domain/v1/schema.json';
+import domainProbe from '~core-schemas/schemas/structure/domain/v1/schema.json';
 
 const probe = domainProbe as { $id?: string; title?: string };
 if (probe.$id !== 'https://dna.codes/schemas/structure/domain/v1' || probe.title !== 'Domain') {
@@ -67,7 +67,7 @@ const relatedFor = (groupLabel: string, title: string) => {
 
   <p>
     Every section below is generated from the core schemas and the stability ledgers. A definition added under&#32;
-    <code>definitions/structure</code> or <code>definitions/behaviour</code> shows up on the next build.
+    <code>schemas/structure</code> or <code>schemas/behaviour</code> shows up on the next build.
   </p>
 
   <StabilityLegend />
