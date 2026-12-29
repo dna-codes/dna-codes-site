@@ -74,8 +74,10 @@ This release covers structure and behaviour: `attribute` is stable, `entity` is 
 - `POST https://agents.dna.codes/o/{org}/approvals/{id}/approve` (bearer): A person approves a paused act; completes the original Operation without the agent resending
 - `POST https://agents.dna.codes/o/{org}/approvals/{id}/decide` (bearer): Decide a paused act: approve performs it once, decline closes it; the policy's performer decides who may
 - `GET https://agents.dna.codes/o/{org}/workspaces` (bearer): The organization's workspaces the caller may read, each with its id and name
+- `GET https://agents.dna.codes/o/{org}/studio/pages/positions` (bearer): Who does the work: each role of the model with the people who fill it, each position, and the people by name
+- `POST https://agents.dna.codes/o/{org}/studio/design/{action}` (bearer): Whoever administers the organization sets permissions with one of add-position, assign-people, change-position and remove-position. The body has the Action's input, and the record it is about. An agent is refused with person_required, and anybody else with rule_failed
 - `GET https://agents.dna.codes/o/{org}/fleet` (bearer): The organization's fleet document and its version: which roles agents perform and which people perform
-- `PUT https://agents.dna.codes/o/{org}/fleet` (bearer): A person saves the fleet document as its next version. An agent is refused with person_required
+- `PUT https://agents.dna.codes/o/{org}/fleet` (bearer): Whoever administers the organization saves the fleet document as its next version: who performs each role, and who holds each position. An agent is refused with person_required, and anybody else with rule_failed
 - `POST https://agents.dna.codes/o/{org}/fleet/workflow-executions` (bearer): Start a workflow execution of a behaviour's workflow; its agent work runs and its human work waits in the queue
 - `GET https://agents.dna.codes/o/{org}/fleet/activity` (bearer): Each role's status and recent operation executions, and the queue of available work
 - `POST https://agents.dna.codes/o/{org}/fleet/queue/perform` (bearer): A person performs queued work routed to their Position. An agent is refused with person_required
@@ -138,7 +140,7 @@ Each worked example is a folder you can copy: DNA documents, `.mcp.json`, an `AG
 - [Checkout example](https://github.com/dna-codes/dna/tree/main/examples/checkout): cart, order, payment authorization, refund approval
 - [Lending example](https://github.com/dna-codes/dna/tree/main/examples/lending): application, underwriting, approval authority, disbursement
 - [M&A diligence example](https://github.com/dna-codes/dna/tree/main/examples/ma-diligence): diligence request, finding, risk rating, sign-off authority
-- [dna-codes/skills](https://github.com/dna-codes/skills): agent skills dna-operational and dna-sync, installed with npx skills add dna-codes/skills
+- [dna-codes/skills](https://github.com/dna-codes/skills): agent skills dna-map, dna-operational and dna-sync, installed with npx skills add dna-codes/skills
 
 ## Guides
 
@@ -228,6 +230,7 @@ Source: https://dna.codes/agents/discovery.json
         "2025-03-26"
       ],
       "skills": [
+        "dna-map",
         "dna-operational",
         "dna-sync",
         "get-started"
@@ -526,6 +529,20 @@ Source: https://dna.codes/agents/discovery.json
       "auth": "bearer",
       "summary": "The organization's workspaces the caller may read, each with its id and name"
     },
+    "permissions-read": {
+      "method": "GET",
+      "path": "/o/{org}/studio/pages/positions",
+      "href": "https://agents.dna.codes/o/{org}/studio/pages/positions",
+      "auth": "bearer",
+      "summary": "Who does the work: each role of the model with the people who fill it, each position, and the people by name"
+    },
+    "permissions-change": {
+      "method": "POST",
+      "path": "/o/{org}/studio/design/{action}",
+      "href": "https://agents.dna.codes/o/{org}/studio/design/{action}",
+      "auth": "bearer",
+      "summary": "Whoever administers the organization sets permissions with one of add-position, assign-people, change-position and remove-position. The body has the Action's input, and the record it is about. An agent is refused with person_required, and anybody else with rule_failed"
+    },
     "fleet-read": {
       "method": "GET",
       "path": "/o/{org}/fleet",
@@ -538,7 +555,7 @@ Source: https://dna.codes/agents/discovery.json
       "path": "/o/{org}/fleet",
       "href": "https://agents.dna.codes/o/{org}/fleet",
       "auth": "bearer",
-      "summary": "A person saves the fleet document as its next version. An agent is refused with person_required"
+      "summary": "Whoever administers the organization saves the fleet document as its next version: who performs each role, and who holds each position. An agent is refused with person_required, and anybody else with rule_failed"
     },
     "fleet-start": {
       "method": "POST",
@@ -821,6 +838,8 @@ An unclaimed sandbox may perform at most 100 governed acts per day: performed ac
 | POST | `https://agents.dna.codes/o/{org}/approvals/{id}/approve` | bearer |
 | POST | `https://agents.dna.codes/o/{org}/approvals/{id}/decide` | bearer |
 | GET | `https://agents.dna.codes/o/{org}/workspaces` | bearer |
+| GET | `https://agents.dna.codes/o/{org}/studio/pages/positions` | bearer |
+| POST | `https://agents.dna.codes/o/{org}/studio/design/{action}` | bearer |
 | GET | `https://agents.dna.codes/o/{org}/fleet` | bearer |
 | PUT | `https://agents.dna.codes/o/{org}/fleet` | bearer |
 | POST | `https://agents.dna.codes/o/{org}/fleet/workflow-executions` | bearer |
@@ -854,7 +873,7 @@ The agent host's base URL, `{base}`, is `https://agents.dna.codes`. Take it from
 
 ## Transports
 
-MCP over Streamable HTTP at `https://agents.dna.codes/o/{org}/mcp`: one JSON-RPC message per `POST`, answered with `application/json`, with no session. Protocol versions: `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`. Under protocol 2026-07-28 it publishes skills through `skills/list`: `dna-operational`, `dna-sync`, `get-started`.
+MCP over Streamable HTTP at `https://agents.dna.codes/o/{org}/mcp`: one JSON-RPC message per `POST`, answered with `application/json`, with no session. Protocol versions: `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`. Under protocol 2026-07-28 it publishes skills through `skills/list`: `dna-map`, `dna-operational`, `dna-sync`, `get-started`.
 A person's own client may use the one MCP URL, `https://agents.dna.codes/mcp`, instead: its token names the one organization the person picked when signing in. A token issued for `https://agents.dna.codes/o/{org}/mcp` is refused there.
 A2A JSON-RPC at `https://agents.dna.codes/o/{org}/a2a`: `SendMessage` with a data part `{ name, arguments }` invokes the same Action as MCP `tools/call`. Agent Card at `https://agents.dna.codes/o/{org}/a2a/agent-card`: skills are the caller's Actions.
 
@@ -999,8 +1018,10 @@ Every endpoint is under the agent host's base, `https://agents.dna.codes`. `{org
 | `approval-approve` | POST | `https://agents.dna.codes/o/{org}/approvals/{id}/approve` | bearer | A person approves a paused act; completes the original Operation without the agent resending |
 | `approval-decide` | POST | `https://agents.dna.codes/o/{org}/approvals/{id}/decide` | bearer | Decide a paused act: approve performs it once, decline closes it; the policy's performer decides who may |
 | `org-workspaces` | GET | `https://agents.dna.codes/o/{org}/workspaces` | bearer | The organization's workspaces the caller may read, each with its id and name |
+| `permissions-read` | GET | `https://agents.dna.codes/o/{org}/studio/pages/positions` | bearer | Who does the work: each role of the model with the people who fill it, each position, and the people by name |
+| `permissions-change` | POST | `https://agents.dna.codes/o/{org}/studio/design/{action}` | bearer | Whoever administers the organization sets permissions with one of add-position, assign-people, change-position and remove-position. The body has the Action's input, and the record it is about. An agent is refused with person_required, and anybody else with rule_failed |
 | `fleet-read` | GET | `https://agents.dna.codes/o/{org}/fleet` | bearer | The organization's fleet document and its version: which roles agents perform and which people perform |
-| `fleet-save` | PUT | `https://agents.dna.codes/o/{org}/fleet` | bearer | A person saves the fleet document as its next version. An agent is refused with person_required |
+| `fleet-save` | PUT | `https://agents.dna.codes/o/{org}/fleet` | bearer | Whoever administers the organization saves the fleet document as its next version: who performs each role, and who holds each position. An agent is refused with person_required, and anybody else with rule_failed |
 | `fleet-start` | POST | `https://agents.dna.codes/o/{org}/fleet/workflow-executions` | bearer | Start a workflow execution of a behaviour's workflow; its agent work runs and its human work waits in the queue |
 | `fleet-activity` | GET | `https://agents.dna.codes/o/{org}/fleet/activity` | bearer | Each role's status and recent operation executions, and the queue of available work |
 | `fleet-perform` | POST | `https://agents.dna.codes/o/{org}/fleet/queue/perform` | bearer | A person performs queued work routed to their Position. An agent is refused with person_required |
@@ -3227,6 +3248,28 @@ Output:
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "units": {
+                    "type": "object",
+                    "description": "The unit of each key attribute that has one: a simple unit, share for a part of one (0.31 is 31%), or the attribute that holds the currency of the amount. Absent when none has one.",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "attribute"
+                          ],
+                          "properties": {
+                            "attribute": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               },
@@ -3655,6 +3698,28 @@ Output:
                 "description": "The attributes a card shows, by name, at most three in declaration order: the ones the entity marks key, else its required attributes. Never the state attribute.",
                 "items": {
                   "type": "string"
+                }
+              },
+              "units": {
+                "type": "object",
+                "description": "The unit of each key attribute that has one: a simple unit, share for a part of one (0.31 is 31%), or the attribute that holds the currency of the amount. Absent when none has one.",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "attribute"
+                      ],
+                      "properties": {
+                        "attribute": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -5419,7 +5484,7 @@ What a business is made of: domains, their entities and attributes, and the rela
 
 `https://dna.codes/schemas/structure/attribute/v1`, schema: [schemas/structure/attribute/v1.json](https://dna.codes/agents/schemas/structure/attribute/v1.json)
 
-One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.
+One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in; the amount's unit names the currency attribute. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.
 
 ### `entity` (stable)
 

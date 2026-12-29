@@ -74,8 +74,10 @@ This release covers structure and behaviour: `attribute` is stable, `entity` is 
 - `POST https://agents.dna.codes/o/{org}/approvals/{id}/approve` (bearer): A person approves a paused act; completes the original Operation without the agent resending
 - `POST https://agents.dna.codes/o/{org}/approvals/{id}/decide` (bearer): Decide a paused act: approve performs it once, decline closes it; the policy's performer decides who may
 - `GET https://agents.dna.codes/o/{org}/workspaces` (bearer): The organization's workspaces the caller may read, each with its id and name
+- `GET https://agents.dna.codes/o/{org}/studio/pages/positions` (bearer): Who does the work: each role of the model with the people who fill it, each position, and the people by name
+- `POST https://agents.dna.codes/o/{org}/studio/design/{action}` (bearer): Whoever administers the organization sets permissions with one of add-position, assign-people, change-position and remove-position. The body has the Action's input, and the record it is about. An agent is refused with person_required, and anybody else with rule_failed
 - `GET https://agents.dna.codes/o/{org}/fleet` (bearer): The organization's fleet document and its version: which roles agents perform and which people perform
-- `PUT https://agents.dna.codes/o/{org}/fleet` (bearer): A person saves the fleet document as its next version. An agent is refused with person_required
+- `PUT https://agents.dna.codes/o/{org}/fleet` (bearer): Whoever administers the organization saves the fleet document as its next version: who performs each role, and who holds each position. An agent is refused with person_required, and anybody else with rule_failed
 - `POST https://agents.dna.codes/o/{org}/fleet/workflow-executions` (bearer): Start a workflow execution of a behaviour's workflow; its agent work runs and its human work waits in the queue
 - `GET https://agents.dna.codes/o/{org}/fleet/activity` (bearer): Each role's status and recent operation executions, and the queue of available work
 - `POST https://agents.dna.codes/o/{org}/fleet/queue/perform` (bearer): A person performs queued work routed to their Position. An agent is refused with person_required
@@ -138,7 +140,7 @@ Each worked example is a folder you can copy: DNA documents, `.mcp.json`, an `AG
 - [Checkout example](https://github.com/dna-codes/dna/tree/main/examples/checkout): cart, order, payment authorization, refund approval
 - [Lending example](https://github.com/dna-codes/dna/tree/main/examples/lending): application, underwriting, approval authority, disbursement
 - [M&A diligence example](https://github.com/dna-codes/dna/tree/main/examples/ma-diligence): diligence request, finding, risk rating, sign-off authority
-- [dna-codes/skills](https://github.com/dna-codes/skills): agent skills dna-operational and dna-sync, installed with npx skills add dna-codes/skills
+- [dna-codes/skills](https://github.com/dna-codes/skills): agent skills dna-map, dna-operational and dna-sync, installed with npx skills add dna-codes/skills
 
 ## Guides
 

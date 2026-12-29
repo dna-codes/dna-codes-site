@@ -103,6 +103,8 @@ An unclaimed sandbox may perform at most 100 governed acts per day: performed ac
 | POST | `https://agents.dna.codes/o/{org}/approvals/{id}/approve` | bearer |
 | POST | `https://agents.dna.codes/o/{org}/approvals/{id}/decide` | bearer |
 | GET | `https://agents.dna.codes/o/{org}/workspaces` | bearer |
+| GET | `https://agents.dna.codes/o/{org}/studio/pages/positions` | bearer |
+| POST | `https://agents.dna.codes/o/{org}/studio/design/{action}` | bearer |
 | GET | `https://agents.dna.codes/o/{org}/fleet` | bearer |
 | PUT | `https://agents.dna.codes/o/{org}/fleet` | bearer |
 | POST | `https://agents.dna.codes/o/{org}/fleet/workflow-executions` | bearer |

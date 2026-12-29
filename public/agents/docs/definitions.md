@@ -12,7 +12,7 @@ What a business is made of: domains, their entities and attributes, and the rela
 
 `https://dna.codes/schemas/structure/attribute/v1`, schema: [schemas/structure/attribute/v1.json](https://dna.codes/agents/schemas/structure/attribute/v1.json)
 
-One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.
+One fact an entity can hold. Money is two attributes, an amount and a currency, never one attribute with a unit folded in; the amount's unit names the currency attribute. A confidentiality tier is an enum. A deadline is a datetime. A state attribute names the states an entity can be in; movement between those states is behavior and is not part of this schema. A reference names the entity it points at. An enum lists its values.
 
 ### `entity` (stable)
 

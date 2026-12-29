@@ -2207,6 +2207,28 @@ Output:
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "units": {
+                    "type": "object",
+                    "description": "The unit of each key attribute that has one: a simple unit, share for a part of one (0.31 is 31%), or the attribute that holds the currency of the amount. Absent when none has one.",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "attribute"
+                          ],
+                          "properties": {
+                            "attribute": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               },
@@ -2635,6 +2657,28 @@ Output:
                 "description": "The attributes a card shows, by name, at most three in declaration order: the ones the entity marks key, else its required attributes. Never the state attribute.",
                 "items": {
                   "type": "string"
+                }
+              },
+              "units": {
+                "type": "object",
+                "description": "The unit of each key attribute that has one: a simple unit, share for a part of one (0.31 is 31%), or the attribute that holds the currency of the amount. Absent when none has one.",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "attribute"
+                      ],
+                      "properties": {
+                        "attribute": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }

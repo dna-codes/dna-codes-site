@@ -73,6 +73,7 @@
         "2025-03-26"
       ],
       "skills": [
+        "dna-map",
         "dna-operational",
         "dna-sync",
         "get-started"
@@ -371,6 +372,20 @@
       "auth": "bearer",
       "summary": "The organization's workspaces the caller may read, each with its id and name"
     },
+    "permissions-read": {
+      "method": "GET",
+      "path": "/o/{org}/studio/pages/positions",
+      "href": "https://agents.dna.codes/o/{org}/studio/pages/positions",
+      "auth": "bearer",
+      "summary": "Who does the work: each role of the model with the people who fill it, each position, and the people by name"
+    },
+    "permissions-change": {
+      "method": "POST",
+      "path": "/o/{org}/studio/design/{action}",
+      "href": "https://agents.dna.codes/o/{org}/studio/design/{action}",
+      "auth": "bearer",
+      "summary": "Whoever administers the organization sets permissions with one of add-position, assign-people, change-position and remove-position. The body has the Action's input, and the record it is about. An agent is refused with person_required, and anybody else with rule_failed"
+    },
     "fleet-read": {
       "method": "GET",
       "path": "/o/{org}/fleet",
@@ -383,7 +398,7 @@
       "path": "/o/{org}/fleet",
       "href": "https://agents.dna.codes/o/{org}/fleet",
       "auth": "bearer",
-      "summary": "A person saves the fleet document as its next version. An agent is refused with person_required"
+      "summary": "Whoever administers the organization saves the fleet document as its next version: who performs each role, and who holds each position. An agent is refused with person_required, and anybody else with rule_failed"
     },
     "fleet-start": {
       "method": "POST",
