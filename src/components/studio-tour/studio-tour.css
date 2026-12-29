@@ -16,6 +16,9 @@
      width. These are plain lengths, and not container queries, because the browser lays them out once. */
   --st-font: 13.5px;
   --st-in: calc(100vw - 3.75rem - 2px - 1.8 * var(--st-font));
+  /* How high a cell is, and how large the picture of a step is: 10 wide and 8.7 high of this. */
+  --st-hex: calc((var(--st-in) - 1.4 * var(--st-font)) / 3.75 * 0.866);
+  --st-pic: calc(0.45 * var(--st-font));
   --st-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   position: relative;
 }
@@ -157,6 +160,15 @@
 }
 .st-side a[aria-current] {
   background: rgb(45 212 191 / 12%);
+  color: var(--st-teal);
+}
+/* The layers before this one are still there. */
+.st[data-at='1'] .st-side a:nth-of-type(1),
+.st[data-at='2'] .st-side a:nth-of-type(-n + 2) {
+  color: var(--st-text);
+}
+.st[data-at='1'] .st-side a:nth-of-type(1) svg,
+.st[data-at='2'] .st-side a:nth-of-type(-n + 2) svg {
   color: var(--st-teal);
 }
 .st-side svg {
@@ -331,23 +343,24 @@
   left: 3em;
   height: 1.1em;
   border-left: 2px solid rgb(45 212 191 / 55%);
+  opacity: var(--st-fore, 1);
 }
 .st-step {
   position: relative;
   display: grid;
-  grid-template: 1fr auto auto auto 1fr / 5.8em 1fr;
+  grid-template: 1fr auto auto auto 1fr / auto 1fr;
   column-gap: 0.95em;
   padding: 0.5em;
-  overflow: hidden;
-  border: 1px solid var(--st-line);
+  border: 1px solid rgb(from var(--st-line) r g b / var(--st-fore, 1));
   border-radius: 11px;
-  background: var(--st-card);
+  background: rgb(from var(--st-card) r g b / var(--st-fore, 1));
   transition:
     border-color 0.35s,
     box-shadow 0.35s;
 }
 .st-step strong {
   grid-row: 2;
+  justify-self: start;
   font-size: 1.1em;
   font-weight: 600;
 }
@@ -359,9 +372,28 @@
   grid-row: 4;
   color: var(--st-teal);
 }
-[data-now] .st-step {
-  border-color: var(--st-teal);
-  box-shadow: 0 0 0 1px var(--st-teal);
+.st-step :is(.st-who, .st-ruled, .st-off) {
+  opacity: var(--st-fore, 1);
+}
+[data-now] .st-step,
+[data-chip][data-now] {
+  --ring: rgb(45 212 191 / var(--st-fore, 1));
+
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+[data-chip][data-now='no'] {
+  --ring: rgb(251 191 36 / var(--st-fore, 1));
+}
+[data-inner][data-now] .st-pic {
+  outline: 2px solid var(--st-teal);
+  outline-offset: 2px;
+}
+[data-inner][data-now='no'] .st-pic {
+  outline-color: var(--st-warn);
+}
+[data-now='no'] .st-pic-play b {
+  background: var(--st-warn);
 }
 .st-pic {
   position: relative;
@@ -370,22 +402,32 @@
   grid-auto-flow: column;
   place-content: center;
   place-items: center;
-  gap: 0.35em;
-  height: 3.9em;
+  gap: 0.45em;
+  width: 10em;
+  height: 8.7em;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 0.6em;
   background: linear-gradient(165deg, #2a1a5c, #120a2b);
   color: #fff;
+  font-size: var(--st-pic);
+  line-height: 1.35;
+}
+.st-pic,
+.st :is(.st-step, [data-chip]) strong {
+  transform-origin: 0 0;
+}
+.st-pic > :is(i, b) {
+  font-size: 1.28em;
 }
 .st-pic-pick {
-  gap: 0.25em;
+  gap: 0.32em;
 }
 .st-pic-pick > * {
   position: relative;
   width: 1.35em;
   height: 2em;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 0.14em;
   background: linear-gradient(150deg, #5fbf85, #1f4a4f);
 }
 .st-pic-pick > i:last-child {
@@ -394,8 +436,8 @@
 .st-pic-pick > b {
   width: 1.75em;
   height: 2.6em;
-  outline: 2px solid var(--st-teal);
-  outline-offset: 1px;
+  outline: 0.1em solid var(--st-teal);
+  outline-offset: 0.05em;
 }
 .st-pic-pick .sf-planet {
   right: -45%;
@@ -407,8 +449,8 @@
   place-items: center;
   width: 0.95em;
   height: 1.25em;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 3px;
+  border: 0.05em solid rgb(255 255 255 / 45%);
+  border-radius: 0.14em;
   background: rgb(255 255 255 / 8%);
 }
 .st-pic-enter-pin i::after {
@@ -426,7 +468,6 @@
   border-radius: 99px;
   background: var(--st-teal);
   color: var(--st-ink);
-  font-size: 0.9em;
   font-weight: 700;
 }
 .st-pic-play svg {
@@ -443,6 +484,7 @@
   left: 8%;
   display: block;
   width: auto;
+  height: 0.2em;
 }
 /* A step that a setting can turn on stands in its place, and the work goes past it. */
 .st-off {
@@ -450,8 +492,9 @@
 }
 @media (scripting: enabled) {
   .st[data-pin='off'] {
-    [data-extra] .st-step {
-      border: 1px dashed #4b555e;
+    [data-extra] .st-step,
+    [data-chip][data-extra] {
+      border: 1px dashed rgb(75 85 94 / var(--st-fore, 1));
       background: none;
     }
     [data-extra] strong {
@@ -479,8 +522,8 @@
       display: none;
     }
     /* The two arrows beside it. */
-    .st-flow li:is([data-extra], :has(+ [data-extra]))::before,
-    .st-flow li:is([data-extra], :has(+ [data-extra]))::after {
+    li:is([data-extra], :has(+ [data-extra]))::before,
+    li:is([data-extra], :has(+ [data-extra]))::after {
       border-style: dashed;
       border-color: #4b555e;
     }
@@ -508,7 +551,41 @@
   color: var(--st-teal);
 }
 
-/* --- Application: the places ------------------------------------------------------------------ */
+/* --- Application: the steps get small, and the places come under them --------------------------- */
+
+.st-strip {
+  position: sticky;
+  top: calc(4.5rem + 6.35em + 9px);
+  z-index: 2;
+  display: flex;
+  gap: 0.95em;
+  margin: 0;
+  padding: 0.4em 0.75em;
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-raised);
+}
+.st-strip li {
+  position: relative;
+  margin: 0;
+  border-radius: 7px;
+  transition: box-shadow 0.25s;
+}
+.st-strip .st-pic {
+  --st-pic: calc(0.21 * var(--st-font));
+}
+/* On to the next one. */
+.st-strip li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.2em);
+  right: -0.6em;
+  width: 0.35em;
+  height: 0.35em;
+  border: solid var(--st-teal);
+  border-width: 1.5px 1.5px 0 0;
+  opacity: var(--st-fore, 1);
+  rotate: 45deg;
+}
 
 .st-places {
   display: grid;
@@ -1242,115 +1319,96 @@
   width: 1.2em;
   height: 1.2em;
 }
+/* A cell for each step, in the column of the step. The one for Play goes around two of them. */
 .st-cells {
+  --st-pic: calc(0.6 * var(--st-hex) / 8.7);
+
   display: grid;
-  gap: 1.5em;
-  margin: 0;
-  /* The line for the presses is at the left. */
-  padding-left: 0.6em;
-}
-.st-cells li {
-  display: grid;
-  grid-template: 1fr auto auto 1fr / 7.4em minmax(0, 1fr);
-  column-gap: 1em;
+  grid-template-columns: 1fr 1.75fr 1fr;
+  gap: 0.7em;
   margin: 0;
 }
-.st-for {
-  display: flex;
-  grid-row: 2;
-  grid-column: 2;
-  align-items: center;
+.st-cells > li {
+  position: relative;
+  display: grid;
+  align-items: end;
+  margin: 0;
+}
+.st-shell {
+  display: grid;
   gap: 0.5em;
-  font-weight: 600;
+  text-align: center;
 }
-.st-for b {
+.st-cap {
   display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.55em;
-  height: 1.55em;
-  border-radius: 99px;
-  background: rgb(45 212 191 / 16%);
-  color: var(--st-teal);
-  font-size: 0.9em;
+  line-height: 1.3;
+}
+.st-cap small {
+  color: var(--st-quiet);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
 }
 .st-does {
-  grid-row: 3;
-  grid-column: 2;
+  display: none;
   color: var(--st-quiet);
 }
-.st-hex {
-  position: relative;
-  grid-row: 1 / 5;
-  grid-column: 1;
-}
-/* The work goes from one to the next. */
-.st-cells li:not(:last-child) .st-hex::after {
-  content: '';
-  position: absolute;
-  top: calc(100% + 0.25em);
-  left: 50%;
-  height: 1em;
-  border-left: 2px solid rgb(45 212 191 / 55%);
+.st-cell,
+.st-cell::before {
+  --slant: calc(var(--st-hex) * 0.2887);
+
+  clip-path: polygon(
+    var(--slant) 0,
+    calc(100% - var(--slant)) 0,
+    100% 50%,
+    calc(100% - var(--slant)) 100%,
+    var(--slant) 100%,
+    0 50%
+  );
 }
 .st-cell {
   position: relative;
-  display: grid;
-  grid-template-rows: 54% auto auto;
-  justify-items: center;
-  width: 100%;
-  aspect-ratio: 1.155;
-  overflow: hidden;
-  isolation: isolate;
+  height: var(--st-hex);
   background: var(--st-edge);
-  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-  text-align: center;
   transition: background-color 0.4s;
-}
-.st-cell::before,
-.st-cell .st-pic {
-  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 }
 .st-cell::before {
   content: '';
   position: absolute;
   inset: var(--rim, 1.5px);
-  z-index: -2;
   background: var(--st-card);
   transition: background-color 0.4s;
 }
-/* The picture of the step fills the upper half of its cell. */
-.st-cell .st-pic {
+.st-in {
   position: absolute;
-  inset: var(--rim, 1.5px);
-  z-index: -1;
-  height: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  place-items: center;
+  height: var(--st-hex);
   margin: 0;
-  padding-bottom: 38%;
-  border-radius: 0;
-  background: linear-gradient(#2a1a5c, #150c33 56%, transparent 57%);
-  aspect-ratio: auto;
+  padding: 0 0.9em;
 }
-.st-cell .st-pic > .sf-film {
-  bottom: 44%;
+.st-cells > li:nth-child(odd) .st-in {
+  padding: 0;
 }
-.st-cell .st-pic > .sf-line {
-  display: none;
+.st-in li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  margin: 0;
 }
-.st-cell strong {
-  grid-row: 2;
-  padding-top: 0.35em;
-  font-size: 1.05em;
-  line-height: 1.2;
-}
-.st-cell small {
-  display: none;
-  grid-row: 3;
-  color: var(--st-quiet);
-  font-size: 0.86em;
-}
-.st-cells [data-state='waiting'] .st-pic {
-  filter: grayscale(0.8) brightness(0.6);
+/* The names of the steps are for wide screens. A phone has the pictures. */
+.st-in strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .st-cells [data-state='starting'] .st-cell {
   background: var(--st-warn);
@@ -1362,9 +1420,9 @@
   background: #0a1c1c;
 }
 .st-cells [data-busy] .st-cell {
-  --rim: 4px;
+  --rim: 3.5px;
 }
-.st-cells [data-busy] .st-cell small {
+.st-cells [data-busy] .st-cap small {
   color: var(--st-text);
 }
 .st-cells [data-busy='no'] .st-cell {
@@ -1372,27 +1430,20 @@
 }
 .st-ends {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.75em 0.55em;
-  margin: 0;
-}
-.st-runs .st-ends {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3em;
   /* Room for the films on their way. */
-  margin-top: 2.2em;
+  margin: 2.6em 0 0;
 }
 .st-ends li {
-  grid-column: span 2;
   margin: 0;
-}
-.st-ends li:nth-child(n + 4) {
-  grid-column: span 3;
 }
 .st-end {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 0.1em;
-  padding: 0.55em 0.4em;
+  padding: 0.55em 0.1em;
   border: 1px solid var(--st-line);
   border-radius: 10px;
   background: var(--st-raised);
@@ -1409,10 +1460,10 @@
 .st-end button::after {
   content: '';
   position: absolute;
-  right: 0.6em;
-  bottom: 0.75em;
-  width: 0.65em;
-  height: 0.75em;
+  top: 0.4em;
+  right: 0.4em;
+  width: 0.5em;
+  height: 0.6em;
   background: var(--st-quiet);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
@@ -1426,16 +1477,6 @@
   height: 0.65em;
   background: var(--st-teal);
   clip-path: none;
-}
-.st-end strong {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-}
-.st-end strong svg {
-  width: 1.2em;
-  height: 1.2em;
-  color: var(--st-teal);
 }
 .st-end [data-rate] {
   color: var(--st-quiet);
@@ -1462,6 +1503,7 @@
   width: 5.6em;
   height: 3.5em;
   margin-bottom: 0.25em;
+  font-size: 0.64em;
 }
 .st-mini .dv-tv {
   --w: 5.4em;
@@ -1528,8 +1570,13 @@
   .st-place:is(.st-voice, .st-agent) .st-heard {
     min-height: 2.7em;
   }
-  .st-more {
+  .st-more,
+  .st-strip :is(strong, .st-ruled) {
     display: none;
+  }
+  /* These are too small for more than their ring. */
+  .st .st-strip .st-pic * {
+    animation: none;
   }
   .st-place[data-form] {
     padding: 0.65em;
@@ -1545,31 +1592,34 @@
   }
 }
 
-/* No room beside the setting, so the seats hang under it while the places are there. */
+/* No room beside the setting, so the seats are under it, in the row of the steps. */
 @media (max-width: 639px) {
   .st-slots {
     position: absolute;
     top: 100%;
-    left: 6.6em;
-    padding: 0.4em 0.55em;
-    border: 1px solid var(--st-edge);
-    border-top: 0;
-    border-radius: 0 0 11px 11px;
+    right: 0;
+    gap: 0.28em;
+    height: calc(2.63em + 1px);
+    padding-right: 0.75em;
     background: var(--st-raised);
-    box-shadow: 0 10px 20px -8px rgb(0 0 0 / 80%);
     visibility: hidden;
-    clip-path: inset(0 -1em 100%);
+    opacity: 0;
     transition:
-      clip-path 0.3s,
+      opacity 0.3s,
       visibility 0.3s;
+  }
+  .st-slots i {
+    width: 1.75em;
+    height: 1.75em;
   }
   .st[data-seated][data-at='1'] .st-slots {
     visibility: visible;
-    clip-path: inset(0 -1em -1.5em);
+    opacity: 1;
   }
 }
 
 @media (max-width: 384px) {
+  .st-strip,
   .st-settings {
     gap: 0.4em;
     padding-inline: 0.55em;
@@ -1590,6 +1640,13 @@
   .st {
     --st-in: calc(min(72rem, 100vw) - 3rem - 4px - 16.3 * var(--st-font));
     --st-high: calc(37.8 * var(--st-font));
+    /* A step has the same column in every layer. */
+    --st-gap: calc(2.1 * var(--st-font));
+    --st-col: calc((var(--st-in) + 2.6 * var(--st-font) - 3 * var(--st-gap)) / 4);
+    --st-hex: min(var(--st-col) * 0.866, var(--st-high) - 20.6 * var(--st-font));
+    --st-pic: min((var(--st-col) - 1.2 * var(--st-font) - 2px) / 10, (var(--st-high) - 14 * var(--st-font)) / 8.7);
+    /* What the row of steps takes from the places. */
+    --st-row: 0px;
   }
   .st-stage {
     padding: 3rem 1.5rem 0;
@@ -1650,7 +1707,6 @@
   .st-work {
     align-content: center;
     gap: 2em;
-    padding-inline: 1.6em;
   }
   .st-flow {
     display: flex;
@@ -1659,7 +1715,7 @@
     box-sizing: content-box;
     flex: 1 1 0;
     min-width: 0;
-    padding: 0 2.1em 0 0;
+    padding: 0 var(--st-gap) 0 0;
   }
   .st-flow li:last-child {
     padding: 0;
@@ -1683,6 +1739,7 @@
     height: 0.5em;
     border: solid var(--st-teal);
     border-width: 2px 2px 0 0;
+    opacity: var(--st-fore, 1);
     rotate: 45deg;
   }
   .st-step {
@@ -1692,15 +1749,15 @@
     padding: 0.6em 0.6em 0.8em;
   }
   .st-step > :is(strong, .st-who, .st-ruled) {
-    padding-inline: 0.25em;
+    margin-inline: 0.25em;
   }
-  .st-pic {
+  .st-step .st-pic {
     grid-row: 1;
-    height: 9.6em;
-    margin-bottom: 0.7em;
+    justify-self: center;
+    margin-bottom: 0.65em;
   }
-  .st-flow .st-pic > :is(i, b) {
-    font-size: 1.35em;
+  .st-step strong {
+    grid-row: 2;
   }
   .st-code > div {
     grid-template-columns: auto 1fr 1.1fr;
@@ -1709,6 +1766,66 @@
   }
   .st-code .st-label {
     align-self: start;
+  }
+
+  .st-strip {
+    top: calc(5rem + 2.9em + 7px);
+    gap: var(--st-gap);
+    padding: 0.6em 1.1em;
+  }
+  .st-strip li {
+    display: grid;
+    flex: 1 1 0;
+    grid-template: auto auto / auto minmax(0, 1fr);
+    column-gap: 0.7em;
+    align-items: center;
+    min-width: 0;
+    padding: 0.35em 0.45em;
+    border: 1px solid rgb(from var(--st-edge) r g b / var(--st-fore, 1));
+    border-radius: 10px;
+    background: rgb(from var(--st-card) r g b / var(--st-fore, 1));
+  }
+  .st-strip .st-pic {
+    --st-pic: calc(0.29 * var(--st-font));
+
+    grid-row: 1 / 3;
+  }
+  .st-strip strong {
+    grid-row: 1 / 3;
+    justify-self: start;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .st-strip [data-step='play'] strong {
+    grid-row: 1;
+    align-self: end;
+  }
+  .st-strip .st-ruled {
+    grid-row: 2;
+    align-self: start;
+    overflow: hidden;
+    font-size: 0.84em;
+    line-height: 1.25;
+    opacity: var(--st-fore, 1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .st-strip li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1px);
+    left: calc(100% + 0.45em);
+    width: 1.2em;
+    border-top: 2px solid rgb(45 212 191 / 55%);
+    opacity: var(--st-fore, 1);
+  }
+  .st-strip li:not(:last-child)::after {
+    top: calc(50% - 0.25em);
+    right: calc(-1.65em - 1px);
+    width: 0.5em;
+    height: 0.5em;
+    border-width: 2px 2px 0 0;
   }
 
   .st-places {
@@ -1750,10 +1867,10 @@
   }
   /* Each of them is as large as its place allows, and keeps its shape. */
   .st-tv {
-    --w: min(var(--st-in) * 0.43, (var(--st-high) * 0.5 - 2.6 * var(--st-font)) * 1.555);
+    --w: min(var(--st-in) * 0.43, ((var(--st-high) - var(--st-row)) * 0.5 - 2.6 * var(--st-font)) * 1.555);
   }
   .st-phone {
-    --w: min(var(--st-in) * 0.262, (var(--st-high) - 2.2 * var(--st-font)) * 0.483);
+    --w: min(var(--st-in) * 0.262, (var(--st-high) - var(--st-row) - 2.2 * var(--st-font)) * 0.483);
   }
   .st-fit .dv-web {
     width: 100%;
@@ -1764,120 +1881,109 @@
     font-size: 0.95em;
   }
 
+  /* The steps and their cells above, the players under them, as in the layer before. */
   .st-runs {
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 13.6em;
-    gap: 0.9em 3.8em;
-  }
-  .st-ship,
-  .st-tale {
-    grid-column: 1;
+    grid-template: auto auto minmax(3.2em, 1fr) auto auto / minmax(0, 1fr);
+    gap: 0.75em;
   }
   .st-cells {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-content: center;
-    gap: 2.4em;
-    padding: 0 0 1.6em;
+    --st-pic: calc(0.46 * var(--st-hex) / 8.7);
+
+    grid-template-columns: var(--st-col) minmax(0, 1fr) var(--st-col);
+    gap: var(--st-gap);
+    padding-top: 0.4em;
   }
-  .st-cells li {
-    grid-template: auto auto auto / minmax(0, 1fr);
-    gap: 0.35em;
-  }
-  .st-cells li > * {
-    grid-column: 1;
-  }
-  .st-for {
-    grid-row: 1;
+  .st-cap {
+    display: flex;
+    align-items: baseline;
     justify-content: center;
+    gap: 0.6em;
+  }
+  .st-cap strong {
     font-size: 1.1em;
   }
   .st-does {
-    grid-row: 2;
-    min-height: 2.7em;
-    margin-bottom: 0.35em;
-    text-align: center;
-    text-wrap: balance;
+    display: block;
+    margin-top: -0.4em;
   }
-  .st-hex {
-    grid-row: 3;
-  }
-  .st-cells li:not(:last-child) .st-hex::after {
-    top: 50%;
-    left: calc(100% + 0.4em);
-    width: 1.6em;
-    height: 0;
-    border-top: 2px solid rgb(45 212 191 / 55%);
-    border-left: 0;
-  }
-  .st-cells li:not(:last-child) .st-hex::before {
+  .st-cells > li:not(:last-child)::before,
+  .st-in li:not(:last-child)::before {
     content: '';
     position: absolute;
-    top: calc(50% - 0.25em + 1px);
-    left: calc(100% + 1.45em);
+    bottom: calc(var(--st-hex) / 2 - 1px);
+    left: calc(100% + 0.45em);
+    width: 1.2em;
+    border-top: 2px solid rgb(45 212 191 / 55%);
+  }
+  .st-cells > li:not(:last-child)::after,
+  .st-in li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--st-hex) / 2 - 0.25em);
+    left: calc(100% + 1.15em);
     width: 0.5em;
     height: 0.5em;
     border: solid var(--st-teal);
     border-width: 2px 2px 0 0;
     rotate: 45deg;
   }
-  .st-cell {
-    max-width: 13.5em;
-    margin-inline: auto;
-    grid-template-rows: 58% auto auto;
+  .st-in {
+    column-gap: var(--st-gap);
+    padding: 0;
   }
-  .st-cell strong {
-    padding-top: 0.15em;
-    font-size: 1.15em;
-  }
-  .st-cell small {
-    display: block;
-  }
-  .st-cell .st-pic {
-    padding-bottom: 34%;
-  }
-  .st-cell .st-pic > :is(i, b) {
-    font-size: 1.25em;
-  }
-  .st-runs .st-ends {
-    grid-row: 1 / 4;
-    grid-column: 2;
-    grid-template-columns: 1fr;
+  .st-in li {
+    width: 100%;
+    height: 100%;
     align-content: center;
-    gap: 0.6em;
-    margin-top: 0;
-    padding-top: 1.9em;
   }
-  .st-ends li:nth-child(n) {
-    position: relative;
-    grid-column: 1;
+  /* The colour of the cell, so that a contrast checker sees what the eye sees. */
+  .st-in strong {
+    background: var(--st-card);
   }
-  .st-ends li:first-child::before {
-    content: 'Players';
-    position: absolute;
-    bottom: calc(100% + 0.5em);
-    left: 0.1em;
-    color: var(--st-quiet);
+  .st-cells [data-state='running'] .st-in strong {
+    background: #0a1c1c;
+  }
+  .st-in strong {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
     font-weight: 600;
+    line-height: 1.25;
+  }
+  .st-ends {
+    grid-row: 4;
+    gap: 0.7em;
+    margin: 0;
   }
   .st-end {
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
     align-items: center;
-    column-gap: 0.75em;
+    column-gap: 0.6em;
     padding: 0.5em 0.6em;
   }
   .st-end button::after {
-    right: 0.85em;
+    top: auto;
+    right: 0.7em;
     bottom: calc(50% - 0.35em);
+    width: 0.65em;
+    height: 0.75em;
   }
   .st-mini {
     grid-row: 1 / 3;
     margin: 0;
+    font-size: 0.8em;
   }
   .st-end strong {
     align-self: end;
   }
   .st-end [data-rate] {
     align-self: start;
+  }
+  .st-tale {
+    grid-row: 5;
   }
   .st-tale p {
     min-height: 2.9em;
@@ -1902,6 +2008,20 @@
   .st-place:is([data-form], .st-phone) .st-name span {
     display: none;
   }
+  .st-mini {
+    font-size: 0.68em;
+  }
+  .st-end button::after {
+    right: 0.35em;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px), (min-width: 900px) and (max-height: 800px) {
+  .st-agent .st-tool {
+    display: none;
+  }
+  .st-agent .st-talk {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
 }
 /* On a low screen the TV gets more of the room, and what is small gets smaller. */
 @media (min-width: 900px) and (max-height: 760px) {
@@ -1909,16 +2029,13 @@
     grid-template-rows: minmax(0, 1.27fr) minmax(0, 1fr);
   }
   .st-tv {
-    --w: min(var(--st-in) * 0.43, (var(--st-high) * 0.559 - 2.7 * var(--st-font)) * 1.555);
+    --w: min(var(--st-in) * 0.43, ((var(--st-high) - var(--st-row)) * 0.559 - 2.7 * var(--st-font)) * 1.555);
   }
   .st-mini {
     font-size: 0.74em;
   }
-  .st-agent .st-tool {
-    display: none;
-  }
-  .st-agent .st-talk {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+  .st-strip .st-pic {
+    --st-pic: calc(0.24 * var(--st-font));
   }
   .st-agent .st-answer {
     padding: 0.35em 0.5em;
@@ -1935,7 +2052,7 @@
   }
 
   [data-state='on'] .sf-stars,
-  .st-pic-stream .sf-stars {
+  .st-step .st-pic-stream .sf-stars {
     animation: sf-drift 24s linear infinite;
   }
   [data-state='on'] .sf-planet {
@@ -1997,9 +2114,6 @@
   .st-place[data-state='pin'] [data-do] {
     animation: st-tap 0.65s ease-out;
   }
-  .st-cells [data-busy] .st-pic > :is(b, i) {
-    animation: st-press 0.7s ease-in-out infinite;
-  }
 
   /* The work goes through the steps, once. */
   [data-now] .st-pic-pick > b,
@@ -2018,12 +2132,21 @@
   .st:not(.is-still) {
     --st-top: 76px;
     --st-tall: 46rem;
-    --st-room: max(0px, (100svh - var(--st-top) - 8rem - var(--st-tall)) / 2);
+    /* The room for the words above the window. */
+    --st-head: 8rem;
+    --st-room: max(0px, (100svh - var(--st-top) - var(--st-head) - var(--st-tall)) / 2);
     --st-font: clamp(12px, 1.72svh, 17px);
     --st-in: calc(min(68rem, 100vw - 9rem) - 4px - 16.3 * var(--st-font));
     --st-high: calc(
-      min(var(--st-tall), 100svh - var(--st-top) - var(--st-room) - 9.25rem) - 10px - 8.1 * var(--st-font)
+      min(var(--st-tall), 100svh - var(--st-top) - var(--st-room) - var(--st-head) - 1.25rem) - 10px - 8.1 *
+        var(--st-font)
     );
+    --st-row: calc(4.25 * var(--st-font));
+
+    @media (min-width: 1200px) and (max-height: 760px) {
+      --st-head: 6.6rem;
+      --st-row: calc(3.7 * var(--st-font));
+    }
 
     /* The header takes two lines here. */
     @media (max-width: 1099px) {
@@ -2048,7 +2171,7 @@
       max-width: none;
       height: 100svh;
       margin-inline: max(1.5rem, (100% - 68rem) / 2) auto;
-      padding: calc(var(--st-top) + var(--st-room) + 8rem) 0 1.25rem;
+      padding: calc(var(--st-top) + var(--st-room) + var(--st-head)) 0 1.25rem;
     }
     .st-stop {
       display: contents;
@@ -2098,6 +2221,22 @@
     .st-places {
       z-index: 1;
       height: auto;
+      padding-top: calc(1.1em + var(--st-row));
+    }
+    /* The steps are above all of it, on their way from one layer to the next. */
+    .st-strip {
+      position: relative;
+      top: 0;
+      grid-area: 1 / 1;
+      align-self: start;
+      margin: 1.1em 1.1em 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      pointer-events: none;
+    }
+    .st-strip:not([data-on]) {
+      visibility: hidden;
     }
   }
 }

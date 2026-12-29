@@ -12,8 +12,9 @@ import Screen from './Screen.astro';
 import './studio-tour.css';
 
 // A tour of DNA Studio on the home page, with a made-up streaming service. The window is open from the
-// start, and the strand beside it fills it in: first the steps of the work, then the places where
-// people meet it, then the cells that run it, one for each step. The bar with the settings stays, and works everywhere.
+// start, and the strand beside it fills it in, one layer after the other: the steps of the work, the places
+// where people meet it, and the cells that run it. It is one picture. No layer leaves when the next one
+// comes: it gets small, and keeps its place. The bar with the settings stays, and works everywhere.
 //
 // The DNA in src/data/starflix/ is valid in the platform with every change that a visitor can make
 // here, and recorded.json holds what the platform's rule engine answers to each press.
@@ -21,7 +22,7 @@ import './studio-tour.css';
 //
 // It is one window with two layouts, chosen by CSS alone. By default the three stops stand under each
 // other in it, whole, and can be pressed. With room for it, and unless the reader asked for less motion,
-// the window stays in place and the stops take turns: tour.ts moves them and demo.ts plays them.
+// the window stays in place, and the layers come into it: tour.ts moves them and demo.ts plays them.
 
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).replaceAll('-', ' ');
 const roles = new Map(behaviour.roles.map(({ id, name }) => [id, name]));
@@ -64,22 +65,24 @@ const stops = [
     id: 'technical',
     name: 'Technical',
     icon: 'tabler:hexagon',
-    says: 'What runs it: one small cell for each step. Press Play on any player, and follow it through.',
+    says: 'What runs it: small cells around the same steps. Press Play on any player, and follow it through.',
   },
 ];
-/** The cell that runs each step, in the order of the work. */
+/** The cells, each around the steps that it runs. The one for Play checks the PIN too. */
 const cells = [
-  { id: 'titles', action: 'pick', says: 'Shows the films on every player.', holds: '6 films' },
-  { id: 'play', action: 'play', says: '', holds: '2 of 2 playing' },
-  { id: 'video', action: 'stream', says: 'Sends the film to whoever may play.', holds: '2 films out' },
+  { id: 'titles', runs: ['pick'], says: 'Shows the films.', holds: '6 films' },
+  { id: 'play', runs: [pinned.action, 'play'], says: '', holds: '2 of 2 playing' },
+  { id: 'video', runs: ['stream'], says: 'Sends the film.', holds: '2 films out' },
 ].map((cell) => {
   if (!platform.components.some(({ id }) => id === cell.id)) throw new Error(`No cell ${cell.id} in the platform`);
-  return { ...cell, step: steps.find(({ action }) => action === cell.action)!.name };
+  return { ...cell, steps: cell.runs.map((run) => steps.find(({ action }) => action === run)!) };
 });
+const extra = (action: string) => (action === pinned.action ? '' : undefined);
+/** From left to right, as they stand in both layers. */
 const places = [
   { id: 'tv', name: 'TV', called: 'the TV', where: 'Living room', icon: 'tabler:device-tv' },
-  { id: 'phone', name: 'Phone', called: 'the phone', where: 'On the go', icon: 'tabler:device-mobile' },
   { id: 'web', name: 'Web', called: 'the web page', where: 'At the desk', icon: 'tabler:world' },
+  { id: 'phone', name: 'Phone', called: 'the phone', where: 'On the go', icon: 'tabler:device-mobile' },
   { id: 'voice', name: 'Voice', called: 'the speaker', where: 'Bedroom', icon: 'tabler:microphone' },
   { id: 'agent', name: 'Agent', called: 'the agent', where: 'Over MCP', icon: 'tabler:robot' },
 ];
@@ -101,7 +104,7 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
           <em>Preview</em>
         </div>
         <nav class="st-side" aria-label="The three kinds of DNA" data-markdown-omit>
-          <p aria-hidden="true">Design</p>
+          <p aria-hidden="true">Layers</p>
           {
             stops.map(({ id, name, icon }, index) => (
               <a href={`#studio-${id}`} aria-current={index === 0 ? 'step' : undefined}>
@@ -155,7 +158,7 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
                   <div class="st-view st-work" data-view data-on data-markdown-omit>
                     <ol class="st-flow">
                       {steps.map(({ action, name, who }) => (
-                        <li data-part data-step={action} data-extra={action === pinned.action ? '' : undefined}>
+                        <li data-part data-step={action} data-extra={extra(action)}>
                           <div class="st-step" data-form>
                             <Picture action={action} />
                             <strong>{name}</strong>
@@ -182,6 +185,22 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
                   </div>
                 )}
 
+                {/* The steps stay in sight above the places, and light up at each press. */}
+                {index === 1 && (
+                  <ol class="st-strip" data-strip aria-hidden="true" data-markdown-omit>
+                    {steps.map(({ action, name }) => (
+                      <li data-chip data-step={action} data-extra={extra(action)}>
+                        <Picture action={action} />
+                        <strong>{name}</strong>
+                        {action === 'play' && (
+                          <span class="st-ruled">
+                            <span data-count="few">Two at once</span>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
                 {index === 1 && (
                   <div class="st-view st-places" data-view data-markdown-omit>
                     {places.map(({ id, name, called, where, icon }) => {
@@ -255,30 +274,34 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
                       </div>
                     </div>
                     <ol class="st-cells">
-                      {cells.map(({ id, action, step, says, holds }, at) => (
-                        <li data-part data-cell={id} data-state="running">
-                          <p class="st-for">
-                            <b aria-hidden="true">{at + 1}</b> {step}
-                          </p>
-                          <p class="st-does">
-                            {says || (
-                              <>
-                                Checks <span class="st-pin-code">the PIN and&#32;</span>the limit, every time.
-                              </>
-                            )}
-                          </p>
-                          <div class="st-hex">
-                            <div class="st-cell" data-form="hex">
-                              <Picture action={action} />
-                              <strong>{title(id)}</strong>
-                              <small data-status>{holds}</small>
-                            </div>
+                      {cells.map(({ id, steps, says, holds }) => (
+                        <li data-cell={id} data-state="running">
+                          <div class="st-shell" data-part>
+                            <p class="st-cap">
+                              <strong>{title(id)}</strong>&#32;<small data-status>{holds}</small>
+                            </p>
+                            <p class="st-does">
+                              {says || (
+                                <>
+                                  Checks <span class="st-pin-code">the PIN and&#32;</span>the limit, every time.
+                                </>
+                              )}
+                            </p>
+                            <div class="st-cell" data-form="hex" />
                           </div>
+                          <ul class="st-in" aria-label="Runs">
+                            {steps.map(({ action, name }) => (
+                              <li data-inner data-step={action} data-extra={extra(action)}>
+                                <Picture action={action} />
+                                <strong>{name}</strong>
+                              </li>
+                            ))}
+                          </ul>
                         </li>
                       ))}
                     </ol>
                     <ul class="st-ends" aria-label="Players">
-                      {places.map(({ id, name, called, icon }) => (
+                      {places.map(({ id, name, called }) => (
                         <li data-part data-end={id} data-state={still[id] ?? 'ready'}>
                           <div class="st-end" data-form>
                             <span class="st-mini" aria-hidden="true">
@@ -286,9 +309,7 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
                                 <Film />
                               </Device>
                             </span>
-                            <strong>
-                              <Icon name={icon} /> {name}
-                            </strong>
+                            <strong>{name}</strong>
                             <span data-rate>{badge[still[id]] ?? 'Off'}</span>
                             <button
                               type="button"

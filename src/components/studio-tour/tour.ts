@@ -5,10 +5,10 @@ import { demo, RATE, SHELF } from './demo';
 // in: a rung leaves the strand, gets as long as the thing it becomes, and opens into its outline. Then
 // the real thing stands there, and the drawing goes away.
 //
-// With room, the window stays in place and the three stops take turns in it. What one stop ends with, the
-// next one begins with: the step "Press Play" closes into a rung, which becomes five, one for each place
-// where somebody can press it. Then the places themselves get small and go to where the films arrive, and
-// the strand brings a cell for each step. A press goes from a player to the cells, and the film comes back. All of it follows the scroll, forwards and backwards.
+// With room, the window stays in place, and it is one picture from the first layer to the last. The steps
+// keep their columns: they get small and go up, to make room for the places, and then come down again into
+// their cells. The places get small under them, where the films arrive. Only what is new comes from the strand:
+// the steps, the places, and the cells around the steps. All of it follows the scroll, forwards and backwards.
 //
 // On a phone, or on a low screen, the stops stand under each other in the window, and a part opens when it
 // comes up the screen.
@@ -25,10 +25,13 @@ const CALM = '(prefers-reduced-motion: reduce)';
 const FILLS = -0.42;
 const SPLIT = 0.98; // From Operational to Application.
 const SHRINK = 2.85; // From Application to Technical.
+const PLACES = SPLIT + 0.22;
 const CELLS = SHRINK + 0.2;
 const FLIGHT = 0.36;
 /** Where each stop is whole. The menu goes there. */
 const RESTS = [0.4, 2.05, 4.03];
+/** How long the steps are on their way from one layer to the next. */
+const MOVE = 0.34;
 /** When each beat of the tour comes. The first refusal stays until somebody scrolls on. */
 const BEAT_AT = [0.5, 1.8, 1.8, 1.8, 2.3, 2.3, 2.3, 3.59];
 
@@ -55,17 +58,31 @@ interface Part {
   back: number;
   was: string;
 }
-/** A place that is large in one stop and small in the next. */
-interface Place {
-  large: Part;
-  small: Part;
-  object: HTMLElement;
-  mini: HTMLElement;
-  button: HTMLElement;
-  /** How it gets from the one to the other. It is measured when it starts. */
+/** What stands in two layers, and moves from the one to the other. */
+interface Pair {
+  from: HTMLElement;
+  to: HTMLElement;
+  /** How it gets there. It is measured when it starts. */
   way?: { x: number; y: number; w: number; h: number };
 }
+interface Move {
+  large: Part;
+  small: Part;
+  pairs: Pair[];
+}
+/** A place that is large in one layer and small in the next. */
+interface Place extends Move {
+  button: HTMLElement;
+}
+/** A step, which goes from the desk to the row above the places, and from there into its cell. */
+interface Step {
+  up: Move;
+  down: Move;
+  cell: Part;
+}
 
+/** How far the corner of a cell is from its side, for each pixel of its height. */
+const SLANT = 0.2887;
 /** The upper half of an outline, from its left end to its right end, and how far along it each corner is. */
 function upper(w: number, h: number, hex: boolean, round: number) {
   const [x, y] = [w / 2, h / 2];
@@ -78,8 +95,8 @@ function upper(w: number, h: number, hex: boolean, round: number) {
   const dots: Dot[] = hex
     ? [
         [-x, 0],
-        [-x / 2, -y],
-        [x / 2, -y],
+        [-x + SLANT * h, -y],
+        [x - SLANT * h, -y],
         [x, 0],
       ]
     : [[-x, 0], ...turn(-x + r, Math.PI), ...turn(x - r, -Math.PI / 2), [x, 0]];
@@ -118,10 +135,26 @@ export function mount(root: HTMLElement) {
       };
     })
   );
-  const steps = parts.filter(({ stop }) => stop === 0);
-  const play = steps.find(({ el }) => el.dataset.step === 'play')!;
-  const pill = one('.st-pic b', play.el);
-  const leaving = steps.filter((part) => part !== play).reverse();
+  const works = parts.filter(({ stop }) => stop === 0);
+  const strip = one('[data-strip]');
+  const pill = one('[data-step="play"] .st-pic b', strip);
+  /** The same step in the next layer. It is no part of its own, and comes and goes with the others. */
+  const copy = (el: HTMLElement): Part => ({ ...parts[0], el, form: el, was: '' });
+  const pairs = (from: HTMLElement, to: HTMLElement): Pair[] =>
+    ['.st-pic', 'strong'].map((query) => ({ from: one(query, from), to: one(query, to) }));
+  const steps: Step[] = works
+    .filter(({ el }) => el.dataset.step)
+    .map((large) => {
+      const chip = copy(one(`[data-step="${large.el.dataset.step}"]`, strip));
+      const last = copy(one(`[data-inner][data-step="${large.el.dataset.step}"]`));
+      return {
+        up: { large, small: chip, pairs: pairs(large.el, chip.el) },
+        down: { large: chip, small: last, pairs: pairs(chip.el, last.el) },
+        cell: parts.find(({ hex, el }) => hex && el.parentElement!.contains(last.el))!,
+      };
+    });
+  /** The DNA in words goes back when the places come. */
+  const code = works.find(({ el }) => !el.dataset.step)!;
   const cells = parts.filter(({ stop, el }) => stop === 2 && el.dataset.end === undefined);
   const places: Place[] = parts
     .filter(({ stop }) => stop === 1)
@@ -130,11 +163,12 @@ export function mount(root: HTMLElement) {
       return {
         large,
         small,
-        object: one('[data-object]', large.el),
-        mini: one('[data-object]', small.el),
+        pairs: [{ from: one('[data-object]', large.el), to: one('[data-object]', small.el) }],
         button: one('[data-do]', large.el),
       };
     });
+
+  const moves: Move[] = [...places, ...steps.flatMap(({ up, down }) => [up, down])];
 
   let staged = false;
   let [width, height, tall] = [0, 0, 0];
@@ -161,8 +195,10 @@ export function mount(root: HTMLElement) {
     seen.clear();
     for (const el of [track, page, canvas, pill, ...views]) boxOf(el);
     for (const { form } of parts) boxOf(form);
-    for (const { button, object, mini, way } of places)
-      for (const el of way ? [button] : [button, object, mini]) boxOf(el);
+    for (const { button } of places) boxOf(button);
+    if (!staged) return;
+    for (const { up } of steps) boxOf(up.small.el);
+    for (const { pairs } of moves) for (const { from, to, way } of pairs) if (!way) [from, to].forEach(boxOf);
   }
 
   const show = demo(root, () => ask());
@@ -188,9 +224,8 @@ export function mount(root: HTMLElement) {
       const box = part.form.getBoundingClientRect();
       part.round = parseFloat(getComputedStyle(part.form.querySelector('.dv-screen') ?? part.form).borderTopLeftRadius);
       const beside = (when: number) => nearest(top + (when + 0.28 + part.order * 0.055) * height);
-      part.rung = staged
-        ? beside(part.stop === 0 ? fills + part.order * 0.055 : CELLS + part.order * 0.035)
-        : nearest(box.top - above + Math.min(box.height / 2, 90));
+      const from = [fills + part.order * 0.055, PLACES + part.order * 0.04, CELLS + part.order * 0.035][part.stop];
+      part.rung = staged ? beside(from) : nearest(box.top - above + Math.min(box.height / 2, 90));
       part.back = beside(SPLIT + 0.2);
     }
     p = NaN;
@@ -212,8 +247,11 @@ export function mount(root: HTMLElement) {
     dots.forEach(({ y }, i) => ctx.lineTo(xs[i], at.y + y * open));
     for (let i = dots.length - 1; i >= 0; i--) ctx.lineTo(xs[i], at.y - dots[i].y * open);
     ctx.closePath();
-    ctx.fillStyle = `rgba(10,16,20,${(0.92 * open * alpha).toFixed(3)})`;
-    ctx.fill();
+    // A cell opens around steps that are there already.
+    if (!part.hex) {
+      ctx.fillStyle = `rgba(10,16,20,${(0.92 * open * alpha).toFixed(3)})`;
+      ctx.fill();
+    }
     ctx.strokeStyle = `rgba(${TEAL},${(mix(0.95, 0.75, open) * alpha).toFixed(3)})`;
     ctx.lineWidth = 1.8;
     ctx.stroke();
@@ -256,45 +294,31 @@ export function mount(root: HTMLElement) {
     ink(blend(from, flat(box), ease(t / 0.62)), box, part, ease((t - 0.34) / 0.46), alpha * (1 - over));
   }
 
-  /** One of the five rungs that "Press Play" becomes. They stand where the step was, as a short strand. */
-  function slot(order: number, step: Box): Rung {
-    const pitch = Math.min(34, step.height / (places.length - 1));
-    const angle = p * 7 + order * 0.62;
-    return {
-      x: step.left + step.width / 2,
-      y: step.top + step.height / 2 + (order - (places.length - 1) / 2) * pitch,
-      reach: Math.cos(angle) * step.width * 0.42,
-      near: Math.sin(angle),
-    };
+  /** The button of the step goes to every place, and the step keeps its own. */
+  function press(to: DOMRect, t: number) {
+    if (t <= 0 || t >= 1) return;
+    const [from, far] = [boxOf(pill), ease(t / 0.8)];
+    const [w, h] = [mix(from.width, to.width, far), mix(from.height, to.height, far)];
+    const [x, y] = [from, to].map(({ left, width }) => left + width / 2);
+    const [above, under] = [from, to].map(({ top, height }) => top + height / 2);
+    button('Play', mix(x, y, far), mix(above, under, far), w, h, Math.min(1, t * 9) * (1 - ease((t - 0.8) / 0.2)));
   }
-
-  /** The two rails of that short strand. */
-  function rails(coil: { rung: Rung; alpha: number }[], wideness: number) {
-    for (let i = 1; i < coil.length; i++) {
-      const [a, b] = [coil[i - 1], coil[i]];
-      const alpha = Math.min(a.alpha, b.alpha);
-      if (alpha < 0.02) continue;
-      const [from, to] = [a, b].map(({ rung }) => Math.atan2(rung.near, rung.reach / wideness));
-      const turn = ((to - from + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      for (const way of [1, -1]) {
-        ctx.beginPath();
-        for (let k = 0; k <= 8; k++)
-          ctx.lineTo(a.rung.x + way * wideness * Math.cos(from + (turn * k) / 8), mix(a.rung.y, b.rung.y, k / 8));
-        ctx.strokeStyle = `rgba(${TEAL},${(alpha * (0.5 + 0.25 * way * Math.sin(from))).toFixed(3)})`;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
-      inked = true;
-    }
-  }
-
-  /** The button of the step, on its way to a place: it stays in sight while everything around it changes. */
-  function press({ x, y }: Rung, to: DOMRect, t: number, alpha: number) {
-    if (alpha <= 0.01) return;
-    const from = boxOf(pill);
-    const [w, h] = [mix(from.width, to.width, t), mix(from.height, to.height, t)];
-    const [cx, cy] = [mix(x, to.left + to.width / 2, t), mix(y, to.top + to.height / 2, t)];
-    button('Play', cx, cy, w, h, alpha);
+  /** The frame of a step on its way to being the frame of a smaller one. */
+  function edge(a: Box, b: Box, t: number) {
+    if (t <= 0 || t >= 1) return;
+    const m = ease(t);
+    ctx.beginPath();
+    ctx.roundRect(
+      mix(a.left, b.left, m),
+      mix(a.top, b.top, m),
+      mix(a.width, b.width, m),
+      mix(a.height, b.height, m),
+      11
+    );
+    ctx.strokeStyle = `rgba(${TEAL},${(0.6 * Math.min(1, t * 7, (1 - t) * 7)).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    inked = true;
   }
   function button(text: string, x: number, y: number, w: number, h: number, alpha = 1, color = TEAL) {
     ctx.globalAlpha = alpha;
@@ -311,31 +335,34 @@ export function mount(root: HTMLElement) {
     inked = true;
   }
 
-  /** Moves a place from where it is large to where it is small. */
-  function carry(place: Place, t: number) {
-    const { large, small, object, mini } = place;
+  /** Moves something from where it is large to where it is small. */
+  function carry({ large, small, pairs }: Move, t: number) {
     if (t <= 0 || t >= 1) {
-      if (place.way) {
-        object.style.transform = '';
+      for (const pair of pairs) {
+        if (!pair.way) continue;
+        pair.from.style.transform = '';
+        pair.to.style.opacity = '';
         large.el.style.removeProperty('--st-fore');
-        mini.style.opacity = '';
-        place.way = undefined;
+        pair.way = undefined;
+        seen.delete(pair.from);
       }
       if (t <= 0) return fade(small, 0);
       fade(large, 0);
       return fade(small, 1);
     }
-    if (!place.way) {
-      const [a, b] = [boxOf(object), boxOf(mini)];
-      place.way = { x: b.left - a.left, y: b.top - a.top, w: b.width / a.width, h: b.height / a.height };
-    }
-    const { x, y, w, h } = place.way;
     const m = ease(t);
-    object.style.transform = `translate(${(x * m).toFixed(2)}px,${(y * m).toFixed(2)}px) scale(${mix(1, w, m).toFixed(4)},${mix(1, h, m).toFixed(4)})`;
+    for (const pair of pairs) {
+      if (!pair.way) {
+        const [a, b] = [boxOf(pair.from), boxOf(pair.to)];
+        pair.way = { x: b.left - a.left, y: b.top - a.top, w: b.width / a.width, h: b.height / a.height };
+      }
+      const { x, y, w, h } = pair.way;
+      pair.from.style.transform = `translate(${(x * m).toFixed(2)}px,${(y * m).toFixed(2)}px) scale(${mix(1, w, m).toFixed(4)},${mix(1, h, m).toFixed(4)})`;
+      pair.to.style.opacity = ease((t - 0.82) / 0.1).toFixed(3);
+    }
     large.el.style.setProperty('--st-fore', (1 - ease(t / 0.35)).toFixed(3));
     fade(large, 1 - ease((t - 0.9) / 0.1));
     fade(small, ease((t - 0.55) / 0.35));
-    mini.style.opacity = ease((t - 0.82) / 0.1).toFixed(3);
   }
 
   function stage(above: number, left: number) {
@@ -354,55 +381,43 @@ export function mount(root: HTMLElement) {
       if (view.inert !== (i !== active)) view.inert = i !== active;
     });
 
-    // The steps come out of the strand, and go back into it. Only "Press Play" stays.
-    if (open[0])
-      for (const part of steps) {
-        const comes = clamp((p - fills - part.order * 0.055) / FLIGHT);
-        const goes = part === play ? 0 : clamp((p - SPLIT - leaving.indexOf(part) * 0.03) / 0.3);
-        if (comes > 0) give(part.rung, comes * 3);
-        if (goes > 0) fly(part, source(part.back, left, above), 1 - goes);
-        else if (comes <= 0) fade(part, 0);
-        else if (comes < 1) fly(part, source(part.rung, left, above), comes);
-        else fade(part, 1);
-        // Its new place in the strand is free until it is there.
-        if (part !== play) give(part.back, 1 - ease((goes - 0.75) / 0.25));
-      }
-    else for (const part of steps) give(part.rung, 1);
-
-    // The step becomes five rungs, and each of them a place where somebody can press it.
-    if (open[1]) {
-      const step = boxOf(play.form);
-      const folds = clamp((p - SPLIT - 0.17) / 0.16);
-      if (open[0] && folds > 0) fly(play, flat(step), 1 - folds, 1 - ease((folds - 0.8) / 0.2));
-      const appears = ease((p - SPLIT - 0.25) / 0.06);
-      const coil = places.map(({ large }, order) => {
-        const from = slot(order, step);
-        const comes = clamp((p - SPLIT - 0.27 - order * 0.04) / FLIGHT);
-        if (comes < 1) fly(large, from, comes, appears);
-        else fade(large, 1);
-        return { rung: from, alpha: appears * (1 - ease(comes / 0.3)) };
-      });
-      rails(coil, step.width * 0.42);
-      // The button is there all the time: one in the step, then one on each rung, then one in each place.
-      if (folds > 0) {
-        const home = flat(boxOf(pill));
-        const apart = ease((p - SPLIT - 0.2) / 0.12);
-        places.forEach(({ button }, order) => {
-          const comes = clamp((p - SPLIT - 0.27 - order * 0.04) / FLIGHT);
-          press(blend(home, coil[order].rung, apart), boxOf(button), ease(comes / 0.78), 1 - ease((comes - 0.8) / 0.2));
-        });
-      }
-    }
-
-    // The places get small and go to where the films arrive, and the strand brings the cells.
-    places.forEach((place, order) => carry(place, clamp((p - SHRINK - order * 0.03) / 0.5)));
-    for (const part of cells) {
-      const comes = clamp((p - CELLS - part.order * 0.04) / FLIGHT);
-      if (comes > 0) give(part.rung, comes * 3);
-      if (comes <= 0) fade(part, 0);
-      else if (comes < 1) fly(part, source(part.rung, left, above), comes);
+    // Everything new comes out of the strand.
+    const comes = (part: Part, from: number) => {
+      const t = clamp((p - from) / FLIGHT);
+      if (t > 0) give(part.rung, t * 3);
+      if (t <= 0) fade(part, 0);
+      else if (t < 1) fly(part, source(part.rung, left, above), t);
       else fade(part, 1);
+    };
+    // The steps make room for the places, and come down again to their cells.
+    if (strip.hasAttribute('data-on') !== (p > SPLIT && p < SHRINK + 0.8)) strip.toggleAttribute('data-on');
+    steps.forEach(({ up, down }, order) => {
+      const [first, then] = [SPLIT, SHRINK].map((from) => clamp((p - from - order * 0.02) / MOVE));
+      if (first <= 0) comes(up.large, fills + up.large.order * 0.055);
+      else give(up.large.rung, 1);
+      if (then <= 0 || up.pairs[0].way) carry(up, first);
+      carry(down, then);
+      edge(boxOf(up.large.form), boxOf(up.small.el), first);
+    });
+    // The DNA in words goes back into the strand, and its place there is free until then.
+    const goes = clamp((p - SPLIT) / 0.3);
+    if (goes <= 0) comes(code, fills + code.order * 0.055);
+    else {
+      give(code.rung, 1);
+      if (open[0]) fly(code, source(code.back, left, above), 1 - goes);
     }
+    if (open[0]) give(code.back, 1 - ease((goes - 0.75) / 0.25));
+
+    // The places come, and each gets its button from the step. Later they get small, where the films arrive.
+    places.forEach((place, order) => {
+      const small = clamp((p - SHRINK - order * 0.03) / 0.5);
+      if (small <= 0) comes(place.large, PLACES + order * 0.04);
+      else give(place.large.rung, 1);
+      carry(place, small);
+      press(boxOf(place.button), clamp((p - SPLIT - 0.35 - order * 0.04) / 0.3));
+    });
+    // The cells open around the steps.
+    for (const part of cells) comes(part, CELLS + part.order * 0.04);
   }
 
   /** Which stop the menu shows. */
@@ -423,11 +438,13 @@ export function mount(root: HTMLElement) {
       const box = boxOf(part.form);
       const last = part.stop === 2 && part.order >= places[0].small.order;
       const y = last ? row + high / 2 : box.top + Math.min(box.height / 2, 90) + (part.order % 3) * 14;
-      const t = clamp((0.96 * height - y) / (0.27 * height));
+      const t = clamp((0.98 * height - y) / (0.21 * height));
       if (t > 0 && t < 1) fly(part, source(part.rung, left, above), t);
       else fade(part, t);
       if (t > 0 && y > -height) give(part.rung, t * 3);
     }
+    // The steps are in their cells, and come with them.
+    for (const { down, cell } of steps) fade(down.small, Number(cell.was || 1));
   }
 
   /** Which beats are over, from how far each stop has come up. */
@@ -439,10 +456,10 @@ export function mount(root: HTMLElement) {
     };
     const [first, second] = views.map(up);
     // The cells start when the players stand under them, and go on until those are far down again.
-    const { top: row } = boxOf(places[0].small.form);
-    runs = places.every(({ small }) => small.was === '') || (runs && row < 0.9 * height);
+    const { top: row, height: high } = boxOf(places[0].small.form);
+    runs = row + high / 2 <= 0.69 * height || (runs && row < 0.9 * height);
     if (runs) return 8;
-    return second > 0.8 ? 7 : second > 0.42 ? 4 : Number(first > 0.7);
+    return second > 0.8 ? 7 : second > 0.42 ? 4 : Number(first > 0.8);
   }
 
   /** What goes between the cells and the players: the films to pick from, each press, and each film. */
@@ -450,30 +467,21 @@ export function mount(root: HTMLElement) {
     const box = (mark: string, id: string) => boxOf(one(`[data-${mark}="${id}"] [data-form]`));
     const [titles, checks, video] = ['titles', 'play', 'video'].map((id) => box('cell', id));
     const ends = [...places].map(({ small }) => small.el.dataset.end!);
-    const beside = box('end', ends[0]).left > video.right;
     const calmly = calm.matches;
+    /** The way for the presses: under the cells, and over the players. */
+    const bus = mix(checks.bottom, box('end', ends[0]).top, 0.3);
+    /** In the cell for Play the first of the two steps is the PIN. */
+    const door = checks.left + checks.width * (show.pin() ? 0.25 : 0.75);
 
-    /** The line for the presses. It runs under the cells, or on a phone at their left, and to every player. */
+    /** The way from a player to a cell. */
     const line = (place: string, cell: DOMRect): Dot[] => {
       const end = box('end', place);
-      if (beside) {
-        const [y, x, low] = [end.top + end.height * 0.7, end.left - 20, checks.bottom + 24];
-        const middle = cell.left + cell.width / 2;
-        return [
-          [end.left, y],
-          [x, y],
-          [x, low],
-          [middle, low],
-          [middle, cell.bottom],
-        ];
-      }
-      const [x, y, side] = [end.left + end.width * 0.3, end.top - 5, checks.left - 6];
+      const [x, to] = [end.left + end.width * 0.28, cell === checks ? door : cell.left + cell.width / 2];
       return [
         [x, end.top],
-        [x, y],
-        [side, y],
-        [side, cell.top + cell.height / 2],
-        [cell.left, cell.top + cell.height / 2],
+        [x, bus],
+        [to, bus],
+        [to, cell.bottom],
       ];
     };
     const trace = (dots: Dot[]) => {
@@ -514,15 +522,13 @@ export function mount(root: HTMLElement) {
       const { left, top, width: w, height: h } = boxOf(form);
       if (!hex) ctx.rect(left, top, w, h);
       else {
+        const [right, bottom, slant] = [left + w, top + h, SLANT * h];
         ctx.moveTo(left, top + h / 2);
-        for (const [x, y] of [
-          [0.25, 0],
-          [0.75, 0],
-          [1, 0.5],
-          [0.75, 1],
-          [0.25, 1],
-        ])
-          ctx.lineTo(left + w * x, top + h * y);
+        ctx.lineTo(left + slant, top);
+        ctx.lineTo(right - slant, top);
+        ctx.lineTo(right, top + h / 2);
+        ctx.lineTo(right - slant, bottom);
+        ctx.lineTo(left + slant, bottom);
         ctx.closePath();
       }
     }
@@ -536,13 +542,11 @@ export function mount(root: HTMLElement) {
     for (const [place, since] of films) {
       const end = box('end', place);
       const grown = calmly ? 1 : clamp((now - since) / 700);
-      const a: Dot = beside
-        ? [video.right - 4, video.top + video.height / 2]
-        : [video.left + video.width / 2, video.bottom - 4];
-      const b: Dot = beside ? [end.left, end.top + end.height * 0.4] : [end.left + end.width * 0.6, end.top];
-      const far = beside ? (b[0] - a[0]) * 0.55 : (b[1] - a[1]) * 0.55;
-      const c: Dot = beside ? [a[0] + far, a[1]] : [a[0], a[1] + far];
-      const d: Dot = beside ? [b[0] - far, b[1]] : [b[0], b[1] - far];
+      const a: Dot = [video.left + video.width / 2, video.bottom - 4];
+      const b: Dot = [end.left + end.width * 0.62, end.top];
+      const far = (b[1] - a[1]) * 0.6;
+      const c: Dot = [a[0], a[1] + far];
+      const d: Dot = [b[0], b[1] - far];
       ctx.beginPath();
       ctx.moveTo(...a);
       ctx.bezierCurveTo(...c, ...d, ...b);
@@ -583,16 +587,7 @@ export function mount(root: HTMLElement) {
       const way = line(place, checks);
       if (leg === 'send') {
         // Play says yes to Video.
-        const [from, to]: Dot[] = beside
-          ? [
-              [checks.right, checks.top + checks.height / 2],
-              [video.left, video.top + video.height / 2],
-            ]
-          : [
-              [checks.left + checks.width / 2, checks.bottom],
-              [video.left + video.width / 2, video.top],
-            ];
-        const at: Dot = [mix(from[0], to[0], ease(t)), mix(from[1], to[1], ease(t))];
+        const at: Dot = [mix(checks.right, video.left, ease(t)), video.top + video.height / 2];
         dot(at, 9, `rgba(${TEAL},0.25)`);
         dot(at, 5, `rgb(${TEAL})`);
         continue;
@@ -639,7 +634,7 @@ export function mount(root: HTMLElement) {
       if (staged) stage(base.top, base.left);
       else flow(base.top, base.left);
       strand?.give(new Map(gone));
-      if (near && steps.every(({ was }) => was === '')) show.walk();
+      if (near && works.every(({ was }) => was === '')) show.walk();
     }
     // It all runs when the cells and the players stand.
     const there =
@@ -659,8 +654,8 @@ export function mount(root: HTMLElement) {
   const listening = new AbortController();
   const { signal } = listening;
   const again = () => {
-    for (const place of places) carry(place, 0);
-    for (const part of parts) fade(part, 1);
+    for (const move of moves) carry(move, 0);
+    for (const part of [...parts, ...moves.map(({ small }) => small)]) fade(part, 1);
     for (const el of words) el.style.cssText = '';
     said = [];
     for (const view of views) {

@@ -25,7 +25,8 @@ const NAMES: Record<string, string> = {
 const BADGE: Record<State, string> = { ready: 'Off', pin: 'PIN', on: 'Playing', refused: 'Refused' };
 /** What a place gets, in megabits a second. */
 export const RATE: Record<string, number> = { tv: 25, phone: 4, web: 8, voice: 1, agent: 8 };
-/** One cell for each step. */
+const STEPS = ['pick', 'enter-pin', 'play', 'stream'];
+/** One for each step, and the PIN step goes with Play. */
 const CELLS = ['titles', 'play', 'video'];
 const FILMS = 6;
 
@@ -44,7 +45,7 @@ const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** The scroll's part, in the order in which it happens. */
 const BEATS = ['pin', 'tv', 'phone', 'web', 'limit', 'voice', 'agent', 'deploy'] as const;
 /** How long each of them stays before the next one, so that somebody can see it happen. */
-const HOLDS = [500, 1100, 1100, 2600, 1500, 1100, 900, 0];
+const HOLDS = [500, 1600, 1600, 2600, 1700, 1600, 900, 0];
 /** The still picture: two of them play, and the next ones meet the rule. */
 const STILL = { limit: 2, pin: false, pressed: ['tv', 'phone', 'web', 'voice'], deployed: true };
 
@@ -84,19 +85,26 @@ export function demo(root: HTMLElement, changed: () => void) {
   const pressed = () => own.pressed ?? (['tv', 'phone', 'web', 'voice', 'agent'] as const).filter(over);
   const running = () => where === 'staging' || CELLS.every((id) => cells[id] === 'running');
 
+  /** Which steps the work is at now, in every layer that shows them, and if one of them says no. */
+  function light(...now: (string | false | undefined)[]) {
+    for (const step of all('[data-step]')) {
+      const at = now.find((action) => action && action.split(' ')[0] === step.dataset.step);
+      if (at) step.dataset.now = at.split(' ')[1] ?? '';
+      else delete step.dataset.now;
+    }
+  }
   /** The work goes through the steps, one after the other, and stops at the end. */
-  function walk(from = 0, wait = 0) {
+  function walk(steps = pin() ? STEPS : STEPS.filter((step) => step !== 'enter-pin'), ms = 850, first = 0) {
     walked = true;
-    const steps = all('[data-step]').filter((step) => pin() || step.dataset.extra === undefined);
-    const go = (now: number) => {
-      for (const step of all('[data-step]')) step.toggleAttribute('data-now', step === steps[now]);
-      if (now < steps.length) later(() => go(now + 1), 850);
-    };
-    const later = (then: () => void, ms: number) => {
-      clearTimeout(timers.get('walk'));
-      timers.set('walk', setTimeout(then, ms));
-    };
-    later(() => go(from), wait);
+    const [now, ...then] = steps;
+    wait(
+      'walk',
+      () => {
+        light(now);
+        if (now) walk(then, ms, ms);
+      },
+      first
+    );
   }
 
   /** Everybody who pressed Play, in turn, under the rule as it is now. */
@@ -130,6 +138,12 @@ export function demo(root: HTMLElement, changed: () => void) {
     for (const el of card.querySelectorAll('[data-says]')) el.textContent = says(place, state);
     for (const el of card.querySelectorAll('[data-tool]'))
       el.textContent = state === 'pin' ? 'movies-enter-pin' : 'movies-play';
+    // The same press goes through the steps above the places.
+    if (was !== state && !ran && !quick && !calm.matches) {
+      if (state === 'pin') walk(['enter-pin'], 1200);
+      if (state === 'on') walk(['play', 'stream'], 450);
+      if (state === 'refused') walk(['play no'], 1600);
+    }
     if (was !== state && ran) {
       leave(place);
       if (quick || calm.matches) settle(place);
@@ -200,6 +214,7 @@ export function demo(root: HTMLElement, changed: () => void) {
         brisk ? `Play checks ${who}, too: ${seats}.` : `Play checks ${pin() ? 'the PIN and ' : ''}the limit: ${seats}.`
       );
     }
+    if (leg === 'check') wait(`half ${place}`, ends, lasts * 0.45);
     if (leg === 'send' && !brisk) tell(`Yes. Video sends the film to ${who}.`);
     if (leg === 'back') {
       const several = [...trips.values()].filter(({ leg }) => leg === 'back').length > 1;
@@ -229,8 +244,9 @@ export function demo(root: HTMLElement, changed: () => void) {
   function open(quick: boolean) {
     if (running() === ran) return;
     ran = !ran;
-    for (const key of ['shelf', 'rest']) clearTimeout(timers.get(key));
+    for (const key of ['shelf', 'rest', 'walk']) clearTimeout(timers.get(key));
     shelf = 0;
+    light();
     for (const place of Object.keys(NAMES)) leave(place);
     if (!ran) return;
     const asked = pressed().filter((place) => shown[place] === 'on' || shown[place] === 'refused');
@@ -288,6 +304,14 @@ export function demo(root: HTMLElement, changed: () => void) {
       play: checks ? 'yes' : legs.includes('back') ? 'no' : undefined,
       video: legs.includes('send') ? 'yes' : undefined,
     };
+    if (ran) {
+      const early = checks && pin() && performance.now() - checks.since < checks.lasts * 0.4;
+      light(
+        busy.titles && 'pick',
+        checks && (early ? 'enter-pin' : shown[checks.place] === 'on' ? 'play' : 'play no'),
+        busy.video && 'stream'
+      );
+    }
     const holds: Record<string, string> = {
       titles: `${FILMS} films`,
       play: checks
@@ -311,8 +335,9 @@ export function demo(root: HTMLElement, changed: () => void) {
     for (const el of all('[data-limit]')) el.setAttribute('aria-pressed', String(Number(el.dataset.limit) === limit()));
     for (const el of all('[data-pin][role="switch"]')) el.setAttribute('aria-checked', String(pin()));
     for (const el of all('[data-count="players"]')) el.textContent = COUNT[limit()];
+    for (const el of all('[data-count="few"]')) el.textContent = COUNT[limit()].replace(/ players?/, '');
     for (const el of all('[data-count="limit"]')) el.textContent = String(limit());
-    if (walked && pin() !== hadPin && !quick) walk(pin() ? 1 : 0, 450);
+    if (walked && pin() !== hadPin && !quick) walk(pin() ? STEPS.slice(1) : undefined, 850, 450);
     hadPin = pin();
     again.hidden = own === STILL || Object.keys(own).length === 0;
     for (const place of Object.keys(NAMES)) {
@@ -395,7 +420,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     if (up < CELLS.length)
       tell(
         up || Object.values(cells).includes('starting')
-          ? 'Each step gets a cell of its own.'
+          ? 'Cells start around the steps.'
           : 'Press Deploy to start the cells.'
       );
     open(quick);
@@ -493,6 +518,7 @@ export function demo(root: HTMLElement, changed: () => void) {
       own = STILL;
       sync(true);
     },
+    pin,
     walk() {
       if (!walked) walk();
     },
