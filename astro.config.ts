@@ -54,8 +54,8 @@ export default defineConfig({
     // its three siblings. The old URL is public (the announcement bar, the homepage teaser
     // and anything anyone has bookmarked), so it keeps resolving.
     '/overlay': '/ui-operations/',
-    // Product and Technology left the live reference. The URLs stay reachable and
-    // land on the Coming soon note rather than a removed layer page.
+    // The Application layer (called Product before) and the Technical layer left the live
+    // reference. The URLs stay reachable and land on the Coming soon note rather than a removed layer page.
     '/docs/product': '/docs/#coming-soon',
     '/docs/technical': '/docs/#coming-soon',
     // Folded into Business Process Modeling with DNA before the management URL shipped.

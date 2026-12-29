@@ -62,8 +62,8 @@ ${SURFACES.map((s) => `- ${s.planned ? s.name : `[${s.name}](${url(s.href)})`}: 
 
 - [Getting started](${url('/docs/getting-started')}): Write Operational DNA as a structure document, then attach behaviour.
 - [Operational DNA](${url('/docs/operational')}): Structure and behaviour, generated from the core schemas.
-- [Coming soon](${url('/docs#coming-soon')}): Product and Technology, named on the docs landing and not yet documented.
-- [Lenses](${url('/docs/lenses')}): Named graph patterns over DNA that ship with dna-core. Product and Technical layer lenses are parked.
+- [Coming soon](${url('/docs#coming-soon')}): Application and Technical, named on the docs landing and not yet documented.
+- [Lenses](${url('/docs/lenses')}): Named graph patterns over DNA that ship with dna-core. Application and Technical layer lenses are parked.
 - [Examples](${url('/docs/examples')}): Checkout, origination, diligence, and agent registration.
 - [Framework comparisons](${url('/docs/frameworks')}): Mappings to DDD, BPMN, ArchiMate, C4, Event Storming and TOGAF.
 - [Source on GitHub](https://github.com/dna-codes/dna): The DNA language, schemas and adapters.

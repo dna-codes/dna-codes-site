@@ -41,7 +41,7 @@ const isActive = (href: string) => {
 const isInReference = currentPath === '/docs/operational' || currentPath.startsWith('/docs/operational/');
 
 // Group anchors by their optional `group` field so the reference pages can
-// surface People / Structures / Activities (Operational) or Core / API / UI (Product).
+// surface People / Structures / Activities (Operational) or Core / API / UI (Application).
 const groupedAnchors = anchors.reduce<Record<string, Anchor[]>>((acc, a) => {
   const key = a.group ?? '';
   if (!acc[key]) acc[key] = [];
