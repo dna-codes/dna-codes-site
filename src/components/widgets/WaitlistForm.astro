@@ -324,7 +324,7 @@ const questions = [
       // the visitor believes they are on a list they are not on.
       if (!action) {
         event.preventDefault();
-        fail('This form is not connected yet. Email tim@upgradesolutions.io and we will set you up.');
+        fail('This form is not connected yet. Please come back later.');
         return;
       }
 
@@ -349,7 +349,7 @@ const questions = [
         form.hidden = true;
         if (success) success.hidden = false;
       } catch {
-        fail('That did not go through. Try again, or email tim@upgradesolutions.io.');
+        fail('That did not go through. Please try again in a few minutes.');
         if (submit) {
           submit.disabled = false;
           submit.textContent = 'Join the waitlist';
