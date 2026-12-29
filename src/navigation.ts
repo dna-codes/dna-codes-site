@@ -31,9 +31,6 @@ export const headerData = {
         description,
       })),
     },
-    // Playground sits next to Products because it is the one place a visitor can operate the
-    // thing rather than read about it — the hero's second action lands here too.
-    { text: 'Playground', href: getPermalink('/playground') },
     { text: 'Pricing', href: getPermalink('/pricing') },
     // Use cases are the searches these pages answer. Building With AI stays in Learn: it is a
     // companion you work through, the same kind of thing as the docs and the blog.

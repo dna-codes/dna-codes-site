@@ -22,20 +22,13 @@ const metadata = {
 <Layout metadata={metadata}>
   <PageStrand>
     <div data-strand-hero>
-      <Hero
-        tagline="AI-native operations"
-        actions={[
-          { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
-          { text: 'See the Studio', href: '#studio' },
-        ]}
-      >
+      <Hero tagline="AI-native operations" actions={[{ variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF }]}>
         <Fragment slot="title">
           Your <span class="text-accent">living</span>&#32;<br />
           operating model
         </Fragment>
         <Fragment slot="subtitle">
-          The future of work is humans + agents.&#32;<br />
-          DNA is the structure and engine behind it.
+          <span class="block text-balance">The future of work runs on a company's DNA</span>
         </Fragment>
       </Hero>
     </div>

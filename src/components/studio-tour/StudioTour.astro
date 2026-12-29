@@ -88,7 +88,7 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
 const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
 ---
 
-<section class="st" id="studio" data-studio-tour data-pin="on" aria-label="A tour of DNA Studio">
+<section class="st" id="studio" data-studio-tour data-pin="off" aria-label="A tour of DNA Studio">
   <div class="st-track" data-track>
     <canvas class="st-forms" data-forms aria-hidden="true"></canvas>
     <div class="st-stage">
@@ -114,7 +114,7 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
         <div class="st-settings" role="group" aria-label="Settings" data-markdown-omit>
           <p class="st-label"><Icon name="tabler:adjustments-horizontal" /> Settings</p>
           <div class="st-field" role="group" aria-label="Players at once">
-            <span>Players<span class="st-more">&#32;at once</span></span>
+            <span>Players</span>
             <span class="st-pick">
               {
                 changes.limits.map((limit) => (
@@ -125,26 +125,20 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
               }
             </span>
           </div>
-          <div class="st-field">
-            <span><span class="st-more">Ask for a&#32;</span>PIN<span class="st-more">&#32;first</span></span>
-            <button
-              type="button"
-              class="st-switch"
-              role="switch"
-              aria-checked="true"
-              data-pin
-              aria-label="Ask for a PIN first"></button>
-          </div>
           <div class="st-slots" aria-hidden="true">
-            <span>Playing now</span>
             {
               places.map(({ id, icon }) => (
-                <i data-slot={id} hidden={still[id] !== 'on'}>
+                <i data-slot={id} hidden>
                   <Icon name={icon} />
                 </i>
               ))
             }
-            {[0, 1, 2, 3].map(() => <i data-free hidden />)}
+            {[0, 1, 2, 3].map((seat) => <i data-free hidden={seat > 1} />)}
+          </div>
+          <div class="st-field st-last">
+            <span><span class="st-more">Ask for&#32;</span>PIN</span>
+            <button type="button" class="st-switch" role="switch" aria-checked="false" data-pin aria-label="Ask for PIN"
+            ></button>
           </div>
         </div>
 
@@ -161,11 +155,12 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
                   <div class="st-view st-work" data-view data-on data-markdown-omit>
                     <ol class="st-flow">
                       {steps.map(({ action, name, who }) => (
-                        <li data-part data-step={action} data-late={action === pinned.action ? '' : undefined}>
+                        <li data-part data-step={action} data-extra={action === pinned.action ? '' : undefined}>
                           <div class="st-step" data-form>
                             <Picture action={action} />
                             <strong>{name}</strong>
                             <span class="st-who">{who}</span>
+                            {action === pinned.action && <em class="st-off">Off</em>}
                             {action === 'play' && (
                               <span class="st-ruled">
                                 <span data-count="players">Two players at once</span>

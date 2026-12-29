@@ -24,12 +24,13 @@ const CALM = '(prefers-reduced-motion: reduce)';
 // The timetable, in screens scrolled since the window stuck.
 const FILLS = -0.42;
 const SPLIT = 0.98; // From Operational to Application.
-const SHRINK = 2.62; // From Application to Technical.
+const SHRINK = 2.85; // From Application to Technical.
 const CELLS = SHRINK + 0.2;
 const FLIGHT = 0.36;
 /** Where each stop is whole. The menu goes there. */
-const RESTS = [0.6, 2.05, 3.8];
-const BEAT_AT = [0.62, 1.86, 1.86, 1.86, 1.86, 1.86, 3.36];
+const RESTS = [0.4, 2.05, 4.03];
+/** When each beat of the tour comes. The first refusal stays until somebody scrolls on. */
+const BEAT_AT = [0.5, 1.8, 1.8, 1.8, 2.3, 2.3, 2.3, 3.59];
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
@@ -52,8 +53,6 @@ interface Part {
   /** Its rung in the strand, and the one it goes back to. */
   rung: number;
   back: number;
-  /** A step that comes and goes with a switch, and not with the scroll. */
-  late: boolean;
   was: string;
 }
 /** A place that is large in one stop and small in the next. */
@@ -115,7 +114,6 @@ export function mount(root: HTMLElement) {
         round: 11,
         rung: 0,
         back: 0,
-        late: 'late' in el.dataset,
         was: '',
       };
     })
@@ -143,7 +141,6 @@ export function mount(root: HTMLElement) {
   let fills = FILLS; // When the first step comes. It is later on a page that starts with the window in sight.
   let p = NaN; // How far the tour is, in screens. It follows the scroll closely.
   let active = 0;
-  let pinned = 0; // How far the step with the switch is there.
   let before = 0;
   let frame = 0;
   let inked = false;
@@ -360,9 +357,8 @@ export function mount(root: HTMLElement) {
     // The steps come out of the strand, and go back into it. Only "Press Play" stays.
     if (open[0])
       for (const part of steps) {
-        const comes = part.late ? pinned : clamp((p - fills - part.order * 0.055) / FLIGHT);
+        const comes = clamp((p - fills - part.order * 0.055) / FLIGHT);
         const goes = part === play ? 0 : clamp((p - SPLIT - leaving.indexOf(part) * 0.03) / 0.3);
-        if (part.late && pinned === 0) continue;
         if (comes > 0) give(part.rung, comes * 3);
         if (goes > 0) fly(part, source(part.back, left, above), 1 - goes);
         else if (comes <= 0) fade(part, 0);
@@ -413,6 +409,7 @@ export function mount(root: HTMLElement) {
   function at(stop: number) {
     if (stop === active) return;
     active = stop;
+    root.dataset.at = String(stop);
     links.forEach((link, i) =>
       i === stop ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current')
     );
@@ -426,8 +423,7 @@ export function mount(root: HTMLElement) {
       const box = boxOf(part.form);
       const last = part.stop === 2 && part.order >= places[0].small.order;
       const y = last ? row + high / 2 : box.top + Math.min(box.height / 2, 90) + (part.order % 3) * 14;
-      const up = clamp((0.96 * height - y) / (0.27 * height));
-      const t = part.late ? Math.min(up, pinned) : up;
+      const t = clamp((0.96 * height - y) / (0.27 * height));
       if (t > 0 && t < 1) fly(part, source(part.rung, left, above), t);
       else fade(part, t);
       if (t > 0 && y > -height) give(part.rung, t * 3);
@@ -441,12 +437,12 @@ export function mount(root: HTMLElement) {
       const box = boxOf(view);
       return (0.72 * height - box.top) / box.height;
     };
-    const second = up(views[1]);
+    const [first, second] = views.map(up);
     // The cells start when the players stand under them, and go on until those are far down again.
     const { top: row } = boxOf(places[0].small.form);
     runs = places.every(({ small }) => small.was === '') || (runs && row < 0.9 * height);
-    // The PIN step is there from the start, so that nothing under it moves while somebody reads.
-    return 1 + 5 * Number(second > 0.42) + Number(runs);
+    if (runs) return 8;
+    return second > 0.8 ? 7 : second > 0.42 ? 4 : Number(first > 0.7);
   }
 
   /** What goes between the cells and the players: the films to pick from, each press, and each film. */
@@ -635,26 +631,15 @@ export function mount(root: HTMLElement) {
     ctx.save();
     ctx.translate(-box.left, -(staged ? boxOf(canvas).top : box.top + top));
 
-    let moves = p !== goal;
+    const moves = p !== goal;
     // The menu says which stop is under the settings.
     if (!staged) at(Math.max(0, views.filter((view) => boxOf(view).top < height * 0.5).length - 1));
     if (!calm.matches) {
       if (near) show.play(beats());
-      const want = Number(show.pin());
-      if (pinned !== want) {
-        // It leaves from the rung beside it, wherever the page is now.
-        const step = steps.find(({ late }) => late)!;
-        if (pinned === 0 || pinned === 1) {
-          const { top: y } = boxOf(step.form);
-          step.rung = strand?.nearest(y - base.top + 30) ?? 0;
-        }
-        pinned = near ? clamp(pinned + Math.sign(want - pinned) * (passed / 850)) : want;
-        moves = true;
-      }
       if (staged) stage(base.top, base.left);
       else flow(base.top, base.left);
       strand?.give(new Map(gone));
-      if (near && steps.every(({ late, was }) => late || was === '')) show.walk();
+      if (near && steps.every(({ was }) => was === '')) show.walk();
     }
     // It all runs when the cells and the players stand.
     const there =

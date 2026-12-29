@@ -42,9 +42,11 @@ export const SHELF = 1300;
 const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The scroll's part, in the order in which it happens. */
-const BEATS = ['pin', 'tv', 'phone', 'web', 'limit', 'voice', 'deploy'] as const;
+const BEATS = ['pin', 'tv', 'phone', 'web', 'limit', 'voice', 'agent', 'deploy'] as const;
 /** How long each of them stays before the next one, so that somebody can see it happen. */
-const HOLDS = [500, 900, 900, 2600, 1500, 900, 0];
+const HOLDS = [500, 1100, 1100, 2600, 1500, 1100, 900, 0];
+/** The still picture: two of them play, and the next ones meet the rule. */
+const STILL = { limit: 2, pin: false, pressed: ['tv', 'phone', 'web', 'voice'], deployed: true };
 
 export function demo(root: HTMLElement, changed: () => void) {
   const all = (query: string) => [...root.querySelectorAll<HTMLElement>(query)];
@@ -79,13 +81,13 @@ export function demo(root: HTMLElement, changed: () => void) {
   const over = (name: (typeof BEATS)[number]) => beat > BEATS.indexOf(name);
   const limit = () => own.limit ?? (over('limit') ? 4 : 2);
   const pin = () => own.pin ?? over('pin');
-  const pressed = () => own.pressed ?? (['tv', 'phone', 'web', 'voice'] as const).filter(over);
+  const pressed = () => own.pressed ?? (['tv', 'phone', 'web', 'voice', 'agent'] as const).filter(over);
   const running = () => where === 'staging' || CELLS.every((id) => cells[id] === 'running');
 
   /** The work goes through the steps, one after the other, and stops at the end. */
   function walk(from = 0, wait = 0) {
     walked = true;
-    const steps = all('[data-step]').filter((step) => pin() || step.dataset.late === undefined);
+    const steps = all('[data-step]').filter((step) => pin() || step.dataset.extra === undefined);
     const go = (now: number) => {
       for (const step of all('[data-step]')) step.toggleAttribute('data-now', step === steps[now]);
       if (now < steps.length) later(() => go(now + 1), 850);
@@ -312,7 +314,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     for (const el of all('[data-count="limit"]')) el.textContent = String(limit());
     if (walked && pin() !== hadPin && !quick) walk(pin() ? 1 : 0, 450);
     hadPin = pin();
-    again.hidden = Object.keys(own).length === 0;
+    again.hidden = own === STILL || Object.keys(own).length === 0;
     for (const place of Object.keys(NAMES)) {
       const next = result[place] ?? 'ready';
       if (next === (due.get(place) ?? shown[place])) {
@@ -346,18 +348,34 @@ export function demo(root: HTMLElement, changed: () => void) {
     return playing;
   }
 
-  /** Who plays now, beside the setting that says how many may. */
+  /** Who plays now, beside the setting that says how many may: a seat for each, and then those without one. */
   function slots() {
-    const on = pressed().filter((place) => shown[place] === 'on');
+    const asked = pressed();
+    const taken = asked.filter((place) => shown[place] === 'on' || shown[place] === 'pin').length;
     for (const el of all('[data-slot]')) {
-      const at = on.indexOf(el.dataset.slot!);
-      el.hidden = at < 0;
-      el.style.order = String(at);
+      const state = shown[el.dataset.slot!];
+      el.hidden = state === 'ready';
+      el.dataset.is = state;
+      el.style.order = String(asked.indexOf(el.dataset.slot!) + { on: 0, pin: 10, ready: 0, refused: 30 }[state]);
     }
     all('[data-free]').forEach((el, i) => {
-      el.hidden = i >= limit() - on.length;
-      el.style.order = '9';
+      el.hidden = i >= limit() - taken;
+      el.style.order = '20';
     });
+    root.toggleAttribute('data-seated', asked.length > 0);
+  }
+  /** The tour presses a setting itself, and shows which one. */
+  function tap(name: (typeof BEATS)[number]) {
+    const query =
+      name === 'pin' && own.pin === undefined
+        ? '[role="switch"]'
+        : name === 'limit' && own.limit === undefined
+          ? '[data-limit="4"]'
+          : undefined;
+    const el = query && root.querySelector(query);
+    if (!el) return;
+    el.setAttribute('data-tap', '');
+    wait('tap', () => el.removeAttribute('data-tap'), 900);
   }
 
   function cell(id: string, state: (typeof cells)[string], quick = false) {
@@ -408,6 +426,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     const button = (event.target as Element).closest<HTMLElement>('button');
     if (!button) return;
     const { do: place, limit: to, where: env } = button.dataset;
+    if (own === STILL) own = { ...STILL };
     if (place) {
       if (shown[place] === 'pin') return;
       const others = pressed().filter((id) => id !== place);
@@ -427,7 +446,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     } else if (button.getAttribute('role') === 'switch') {
       own.pin = !pin();
       sync();
-      voice.textContent = own.pin ? 'Enter the PIN is a step now.' : 'The PIN step is gone.';
+      voice.textContent = own.pin ? 'The PIN step is on.' : 'The PIN step is off.';
     } else if (env) {
       where = env;
       paint();
@@ -439,7 +458,7 @@ export function demo(root: HTMLElement, changed: () => void) {
       sync();
       voice.textContent = 'Three cells are starting in production.';
     } else if (button.dataset.again !== undefined) {
-      own = {};
+      own = calm.matches ? STILL : {};
       where = 'production';
       sync();
       voice.textContent = 'The tour is as it was.';
@@ -462,6 +481,7 @@ export function demo(root: HTMLElement, changed: () => void) {
       const step = () => {
         if (beat >= goal) return;
         beat++;
+        tap(BEATS[beat - 1]);
         sync();
         next = setTimeout(step, HOLDS[beat - 1]);
       };
@@ -470,11 +490,9 @@ export function demo(root: HTMLElement, changed: () => void) {
     /** The still picture: two of them play, the others meet the rule, and everything runs. */
     still() {
       beat = BEATS.length;
-      own = { limit: 2 };
+      own = STILL;
       sync(true);
-      again.hidden = true;
     },
-    pin,
     walk() {
       if (!walked) walk();
     },
