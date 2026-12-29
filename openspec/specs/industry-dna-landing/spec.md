@@ -32,8 +32,8 @@ composed of three sequential acts — industry selection, lens selection, and ge
 
 ### Requirement: The page is reachable from the site
 
-The Playground SHALL be linked from the site rather than reachable only by URL: from the footer,
-and as the homepage hero's secondary action. The primary navigation SHALL NOT list it.
+The Playground SHALL be linked from the site rather than reachable only by URL: from the footer. The
+primary navigation and the homepage hero SHALL NOT list it.
 
 #### Scenario: Reachable from the footer
 
@@ -42,11 +42,11 @@ and as the homepage hero's secondary action. The primary navigation SHALL NOT li
 - **AND** clicking it MUST navigate to `/playground`
 - **AND** neither the site header nor the mobile menu MAY show a "Playground" entry
 
-#### Scenario: Reachable from the homepage hero
+#### Scenario: The homepage hero has one action
 
 - **WHEN** the homepage renders
-- **THEN** the hero's secondary action MUST read "Playground" and MUST navigate to `/playground`
-- **AND** the hero's primary action MUST remain the waitlist
+- **THEN** the hero's only action MUST be the waitlist
+- **AND** the hero MUST NOT show a "Playground" action
 
 ### Requirement: The page uses the standard site header
 

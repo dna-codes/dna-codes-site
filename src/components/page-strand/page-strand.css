@@ -37,8 +37,9 @@
 
 /* The strand has a column of its own wherever the page has no margin for it. */
 @media (max-width: 1279px) {
-  .ps-over > :not([data-strand-hero], [data-studio-tour]) {
-    padding-right: 5.5rem;
+  .ps-over > :not([data-strand-hero]) {
+    /* A section that makes this room itself says so. */
+    padding-right: var(--ps-aside, 5.5rem);
   }
 }
 @media (max-width: 899px) {

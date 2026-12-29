@@ -15,7 +15,10 @@
   /* The room inside the window. The devices in it are as large as it allows, and all that is in them goes by their
      width. These are plain lengths, and not container queries, because the browser lays them out once. */
   --st-font: 13.5px;
-  --st-in: calc(100vw - 3.75rem - 2px - 1.8 * var(--st-font));
+  /* What the strand takes at the right, as in page-strand.css, and where the header of the site ends. */
+  --st-aside: 2.25rem;
+  --st-nav: 4.5rem;
+  --st-in: calc(100vw - var(--st-aside) - 1.5rem - 2px - 1.8 * var(--st-font));
   /* How high a cell is, and how large the picture of a step is: 10 wide and 8.7 high of this. */
   --st-hex: calc((var(--st-in) - 1.4 * var(--st-font)) / 3.75 * 0.866);
   --st-pic: calc(0.45 * var(--st-font));
@@ -130,7 +133,7 @@
 }
 .st-side {
   position: sticky;
-  top: 4.5rem;
+  top: var(--st-nav);
   z-index: 3;
   display: flex;
   gap: 0.25em;
@@ -179,7 +182,7 @@
 /* The settings stay while everything under them changes. */
 .st-settings {
   position: sticky;
-  top: calc(4.5rem + 3.4em + 1px);
+  top: calc(var(--st-nav) + 3.4em + 1px);
   z-index: 3;
   display: flex;
   align-items: center;
@@ -385,14 +388,15 @@
 [data-chip][data-now='no'] {
   --ring: rgb(251 191 36 / var(--st-fore, 1));
 }
-[data-inner][data-now] .st-pic {
+[data-state='running'] [data-inner][data-now] .st-pic {
   outline: 2px solid var(--st-teal);
   outline-offset: 2px;
 }
-[data-inner][data-now='no'] .st-pic {
+[data-state='running'] [data-inner][data-now='no'] .st-pic {
   outline-color: var(--st-warn);
 }
-[data-now='no'] .st-pic-play b {
+[data-chip][data-now='no'] .st-pic-play b,
+[data-state='running'] [data-inner][data-now='no'] .st-pic-play b {
   background: var(--st-warn);
 }
 .st-pic {
@@ -555,7 +559,7 @@
 
 .st-strip {
   position: sticky;
-  top: calc(4.5rem + 6.35em + 9px);
+  top: calc(var(--st-nav) + 6.35em + 9px);
   z-index: 2;
   display: flex;
   gap: 0.95em;
@@ -1565,7 +1569,7 @@
   color: var(--st-teal);
 }
 
-@media (max-width: 899px) {
+@media (max-width: 719px) {
   /* Room for two lines, so that an answer moves nothing. */
   .st-place:is(.st-voice, .st-agent) .st-heard {
     min-height: 2.7em;
@@ -1634,14 +1638,30 @@
   }
 }
 
-/* --- Wide --- */
-
 @media (min-width: 900px) {
   .st {
-    --st-in: calc(min(72rem, 100vw) - 3rem - 4px - 16.3 * var(--st-font));
-    --st-high: calc(37.8 * var(--st-font));
+    --st-aside: 5.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  .st {
+    --st-aside: 0px;
+  }
+}
+
+/* --- Side by side -----------------------------------------------------------------------------
+   From a tablet on, the steps, the places and the cells stand beside each other. */
+
+@media (min-width: 720px) {
+  .st {
+    --st-font: clamp(13.5px, 1.5vw, 15.5px);
+    --st-nav: 4.3rem;
+    /* The room without the two gaps between the places. */
+    --st-in: calc(100vw - var(--st-aside) - 2.25rem - 2px - 4.8 * var(--st-font));
+    /* As high as the widths of the devices ask for, or as the screen has room for. */
+    --st-high: min(0.553 * var(--st-in) + 7 * var(--st-font), max(30rem, 100svh - 15.5rem));
     /* A step has the same column in every layer. */
-    --st-gap: calc(2.1 * var(--st-font));
+    --st-gap: calc(1.8 * var(--st-font));
     --st-col: calc((var(--st-in) + 2.6 * var(--st-font) - 3 * var(--st-gap)) / 4);
     --st-hex: min(var(--st-col) * 0.866, var(--st-high) - 20.6 * var(--st-font));
     --st-pic: min((var(--st-col) - 1.2 * var(--st-font) - 2px) / 10, (var(--st-high) - 14 * var(--st-font)) / 8.7);
@@ -1649,53 +1669,7 @@
     --st-row: 0px;
   }
   .st-stage {
-    padding: 3rem 1.5rem 0;
-  }
-  .st-stop {
-    scroll-margin-top: 8rem;
-  }
-  .st-window {
-    grid-template: auto auto minmax(0, 1fr) / 11.5em minmax(0, 1fr);
-  }
-  .st-bar {
-    grid-column: 1 / -1;
-  }
-  .st-side {
-    top: 5rem;
-    grid-row: 2 / 4;
-    align-self: start;
-    flex-direction: column;
-    height: 100%;
-    max-height: 24em;
-    padding: 0.8em 0.6em;
-    border: 0;
-    background: none;
-  }
-  .st-side p {
-    display: block;
-    padding: 0 0.7em 0.3em;
-    color: var(--st-quiet);
-    font-size: 0.8em;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .st-side a {
-    flex: none;
-    justify-content: start;
-    padding-inline: 0.7em;
-  }
-  .st-settings {
-    top: 5rem;
-    gap: 1.6em;
-    padding-inline: 1.1em;
-    border-left: 1px solid var(--st-line);
-  }
-  .st-slots {
-    margin-left: -0.8em;
-  }
-  .st-stops {
-    border-left: 1px solid var(--st-line);
+    padding: 3rem 0.75rem 0 1.5rem;
   }
   .st-words {
     padding: 2rem 1.1rem 0.5rem;
@@ -1703,7 +1677,6 @@
   .st-view {
     padding: 1.1em;
   }
-
   .st-work {
     align-content: center;
     gap: 2em;
@@ -1767,9 +1740,7 @@
   .st-code .st-label {
     align-self: start;
   }
-
   .st-strip {
-    top: calc(5rem + 2.9em + 7px);
     gap: var(--st-gap);
     padding: 0.6em 1.1em;
   }
@@ -1827,13 +1798,12 @@
     height: 0.5em;
     border-width: 2px 2px 0 0;
   }
-
   .st-places {
     grid-template:
       'tv phone voice' minmax(0, 1fr)
       'web phone agent' minmax(0, 1fr) / 1.56fr 0.95fr 1.12fr;
     gap: 0.75em 1.3em;
-    height: 40em;
+    height: var(--st-high);
   }
   .st-place[data-form] {
     padding: 0.8em 0.95em;
@@ -1880,7 +1850,6 @@
   .st-web .sf {
     font-size: 0.95em;
   }
-
   /* The steps and their cells above, the players under them, as in the layer before. */
   .st-runs {
     grid-template: auto auto minmax(3.2em, 1fr) auto auto / minmax(0, 1fr);
@@ -1957,6 +1926,72 @@
     gap: 0.7em;
     margin: 0;
   }
+  .st-tale {
+    grid-row: 5;
+  }
+  .st-tale p {
+    min-height: 2.9em;
+  }
+}
+
+/* --- Wide: the layers in a menu at the left --- */
+
+@media (min-width: 1200px) {
+  .st {
+    --st-font: 13.5px;
+    --st-in: calc(min(72rem, 100vw - var(--st-aside)) - 3rem - 4px - 16.3 * var(--st-font));
+    --st-high: calc(37.8 * var(--st-font));
+    --st-gap: calc(2.1 * var(--st-font));
+  }
+  .st-stage {
+    padding: 3rem 1.5rem 0;
+  }
+  .st-stop {
+    scroll-margin-top: 8rem;
+  }
+  .st-window {
+    grid-template: auto auto minmax(0, 1fr) / 11.5em minmax(0, 1fr);
+  }
+  .st-bar {
+    grid-column: 1 / -1;
+  }
+  .st-side {
+    top: 5rem;
+    grid-row: 2 / 4;
+    align-self: start;
+    flex-direction: column;
+    height: 100%;
+    max-height: 24em;
+    padding: 0.8em 0.6em;
+    border: 0;
+    background: none;
+  }
+  .st-side p {
+    display: block;
+    padding: 0 0.7em 0.3em;
+    color: var(--st-quiet);
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .st-side a {
+    flex: none;
+    justify-content: start;
+    padding-inline: 0.7em;
+  }
+  .st-settings {
+    top: 5rem;
+    gap: 1.6em;
+    padding-inline: 1.1em;
+    border-left: 1px solid var(--st-line);
+  }
+  .st-slots {
+    margin-left: -0.8em;
+  }
+  .st-stops {
+    border-left: 1px solid var(--st-line);
+  }
   .st-end {
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
@@ -1982,16 +2017,13 @@
   .st-end [data-rate] {
     align-self: start;
   }
-  .st-tale {
-    grid-row: 5;
-  }
-  .st-tale p {
-    min-height: 2.9em;
+  .st-strip {
+    top: calc(5rem + 2.9em + 7px);
   }
 }
 
 /* A small screen shows less of the app, and not a smaller one. */
-@media (max-width: 899px), (max-height: 760px) {
+@media (max-width: 1199px), (max-height: 760px) {
   .sf-about,
   .sf-web .sf-brand {
     display: none;
@@ -2004,18 +2036,28 @@
     bottom: -2em;
   }
 }
-@media (min-width: 900px) and (max-width: 1199px) {
+@media (max-width: 1199px) {
   .st-place:is([data-form], .st-phone) .st-name span {
     display: none;
   }
-  .st-mini {
-    font-size: 0.68em;
-  }
-  .st-end button::after {
-    right: 0.35em;
+  /* The cells open one by one here, so what goes between them comes when they start. */
+  .st-cells > li[data-state='waiting']:not(:last-child)::before,
+  .st-cells > li[data-state='waiting']:not(:last-child)::after {
+    opacity: 0;
   }
 }
-@media (min-width: 900px) and (max-width: 1199px), (min-width: 900px) and (max-height: 800px) {
+/* A phone on its side has no room for three bars, so only the settings stay. */
+@media (max-width: 1199px) and (max-height: 499px) {
+  .st-side,
+  .st-strip {
+    position: relative;
+    top: auto;
+  }
+  .st-settings {
+    top: var(--st-nav);
+  }
+}
+@media (min-width: 720px) and (max-width: 1199px), (min-width: 1200px) and (max-height: 800px) {
   .st-agent .st-tool {
     display: none;
   }
@@ -2024,7 +2066,7 @@
   }
 }
 /* On a low screen the TV gets more of the room, and what is small gets smaller. */
-@media (min-width: 900px) and (max-height: 760px) {
+@media (min-width: 1200px) and (max-height: 760px) {
   .st-places {
     grid-template-rows: minmax(0, 1.27fr) minmax(0, 1fr);
   }
@@ -2128,14 +2170,16 @@
   }
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 620px) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 1200px) and (min-height: 620px) {
   .st:not(.is-still) {
     --st-top: 76px;
     --st-tall: 46rem;
     /* The room for the words above the window. */
     --st-head: 8rem;
     --st-room: max(0px, (100svh - var(--st-top) - var(--st-head) - var(--st-tall)) / 2);
-    --st-font: clamp(12px, 1.72svh, 17px);
+    /* The strand passes beside the stage, within it. */
+    --ps-aside: 0px;
+    --st-font: clamp(12px, min(1.72svh, 1.3vw), 17px);
     --st-in: calc(min(68rem, 100vw - 9rem) - 4px - 16.3 * var(--st-font));
     --st-high: calc(
       min(var(--st-tall), 100svh - var(--st-top) - var(--st-room) - var(--st-head) - 1.25rem) - 10px - 8.1 *
@@ -2143,14 +2187,9 @@
     );
     --st-row: calc(4.25 * var(--st-font));
 
-    @media (min-width: 1200px) and (max-height: 760px) {
+    @media (max-height: 760px) {
       --st-head: 6.6rem;
       --st-row: calc(3.7 * var(--st-font));
-    }
-
-    /* The header takes two lines here. */
-    @media (max-width: 1099px) {
-      --st-top: 92px;
     }
 
     .st-track {

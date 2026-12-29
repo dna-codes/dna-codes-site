@@ -18,7 +18,7 @@ const WARN = '251,191,36';
 /** The covers on the shelf, as in studio-tour.css. */
 const COVERS = ['#f2784b', '#b2386e', '#d98a2b', '#2f86ac', '#35895b', '#7a5cc2'];
 /** The same as in studio-tour.css. */
-const STAGE = '(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 620px)';
+const STAGE = '(prefers-reduced-motion: no-preference) and (min-width: 1200px) and (min-height: 620px)';
 const CALM = '(prefers-reduced-motion: reduce)';
 
 // The timetable, in screens scrolled since the window stuck.
@@ -457,7 +457,7 @@ export function mount(root: HTMLElement) {
     const [first, second] = views.map(up);
     // The cells start when the players stand under them, and go on until those are far down again.
     const { top: row, height: high } = boxOf(places[0].small.form);
-    runs = row + high / 2 <= 0.69 * height || (runs && row < 0.9 * height);
+    runs = row + high / 2 <= 0.76 * height || (runs && row < 0.9 * height);
     if (runs) return 8;
     return second > 0.8 ? 7 : second > 0.42 ? 4 : Number(first > 0.8);
   }

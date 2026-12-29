@@ -111,7 +111,7 @@ const section = PRODUCT_SECTIONS.find(({ path }) => isCurrent(path));
       </a>
       {
         section && (
-          <span class="hidden sm:inline-flex items-center gap-1.5 ml-3 self-center rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-primary whitespace-nowrap">
+          <span class="hidden sm:inline-flex md:hidden lg:inline-flex items-center gap-1.5 ml-3 self-center rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-primary whitespace-nowrap">
             <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
             {section.label}
           </span>
@@ -122,7 +122,7 @@ const section = PRODUCT_SECTIONS.find(({ path }) => isCurrent(path));
       </div>
     </div>
     <nav
-      class="items-center w-full md:w-auto hidden md:flex md:mx-5 text-default overflow-y-auto overflow-x-hidden md:overflow-visible md:justify-self-center"
+      class="items-center w-full md:w-auto hidden md:flex lg:mx-5 text-default overflow-y-auto overflow-x-hidden md:overflow-visible md:justify-self-center"
       aria-label="Main navigation"
     >
       <ul
@@ -136,7 +136,7 @@ const section = PRODUCT_SECTIONS.find(({ path }) => isCurrent(path));
                   <button
                     type="button"
                     class:list={[
-                      'hover:text-link dark:hover:text-white px-4 py-3 flex items-center whitespace-nowrap',
+                      'hover:text-link dark:hover:text-white px-4 md:px-2.5 lg:px-4 py-3 flex items-center whitespace-nowrap',
                       // A parent is "where you are" whenever one of its children is.
                       { 'aw-link-active': links.some(({ href: childHref }) => isCurrent(childHref)) },
                     ]}
@@ -173,7 +173,7 @@ const section = PRODUCT_SECTIONS.find(({ path }) => isCurrent(path));
               ) : (
                 <a
                   class:list={[
-                    'hover:text-link dark:hover:text-white px-4 py-3 flex items-center whitespace-nowrap',
+                    'hover:text-link dark:hover:text-white px-4 md:px-2.5 lg:px-4 py-3 flex items-center whitespace-nowrap',
                     { 'aw-link-active': isCurrent(href) },
                   ]}
                   href={href}
@@ -209,9 +209,12 @@ const section = PRODUCT_SECTIONS.find(({ path }) => isCurrent(path));
         </div>
         {
           actions?.length ? (
-            <span class="ml-4 rtl:ml-0 rtl:mr-4">
+            <span class="ml-4 md:ml-0 rtl:ml-0 rtl:mr-4 md:flex md:items-center whitespace-nowrap">
               {actions.map((btnProps) => (
-                <Button {...btnProps} class="ml-2 py-2.5 px-5.5 md:px-6 font-semibold shadow-none text-sm w-auto" />
+                <Button
+                  {...btnProps}
+                  class="ml-2 py-2.5 px-5.5 md:px-4.5 lg:px-6 font-semibold shadow-none text-sm w-auto"
+                />
               ))}
             </span>
           ) : (
