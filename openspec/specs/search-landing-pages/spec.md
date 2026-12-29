@@ -28,7 +28,7 @@ search title and description from it.
 ### Requirement: Landing pages teach with a real worked example
 
 Each landing page SHALL show at least one artifact derived from a validated genome under
-`src/data/genome/`, the same way `/playground` derives its artifacts, rather than illustrative copy
+`src/data/genome/`, the same way the company pages derive theirs, rather than illustrative copy
 alone.
 
 #### Scenario: The example is real
@@ -119,8 +119,8 @@ The four landing pages SHALL appear in the header Use Cases menu and in the site
 The site SHALL serve a statically rendered public page at `/operating-model-template` that lists
 every genome in the corpus as one card. Each card SHALL show the company name, industry,
 description, provenance, and counts of roles, processes, rules and systems, and SHALL link to
-`/playground/<key>/`. The page SHALL end on the shared waitlist form with the operations interest
-pre-selected.
+`/operating-model-template/<key>/`. The page SHALL end on the shared waitlist form with the
+operations interest pre-selected.
 
 #### Scenario: Every genome has a card
 
@@ -137,7 +137,7 @@ pre-selected.
 #### Scenario: A card opens its genome
 
 - **WHEN** the visitor activates a card
-- **THEN** the browser MUST navigate to `/playground/<key>/` for that genome
+- **THEN** the browser MUST navigate to `/operating-model-template/<key>/` for that genome
 
 #### Scenario: The page has its own share card
 

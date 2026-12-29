@@ -38,8 +38,6 @@ export interface Product {
   description: string;
   /** The suite verb. The tagline is "Model it. Govern it. Run it." */
   verb: string;
-  /** How far along it is, in the buyer's terms. Shown on /pricing and /operations, not on the home page. */
-  status: string;
   /** No page yet, so it is named on the hub and nowhere that would link to a 404. */
   planned?: boolean;
 }
@@ -53,12 +51,10 @@ export const CORE: Product = {
   icon: 'tabler:sitemap',
   description: 'The living operating model every surface runs on',
   verb: 'Model it',
-  status: 'Live demo',
 };
 
 // Order is the order a team meets them: the screen, then the endpoint behind it, then the
-// agent calling that endpoint, then the terminal. It is also roughly the build order, so
-// the status column reads as a ladder rather than a scatter.
+// agent calling that endpoint, then the terminal.
 export const SURFACES: Product[] = [
   {
     key: 'ui-operations',
@@ -67,7 +63,6 @@ export const SURFACES: Product[] = [
     icon: 'tabler:zoom-scan',
     description: 'Operational controls inside your running app',
     verb: 'Govern it',
-    status: 'Early access',
   },
   {
     key: 'api-operations',
@@ -76,7 +71,6 @@ export const SURFACES: Product[] = [
     icon: 'tabler:plug-connected',
     description: 'Who may call your endpoints, and what it records',
     verb: 'Govern it',
-    status: 'In design',
   },
   {
     key: 'agent-operations',
@@ -85,7 +79,6 @@ export const SURFACES: Product[] = [
     icon: 'tabler:robot',
     description: 'Your agents, under the rules you already wrote',
     verb: 'Run it',
-    status: 'In build',
   },
   {
     key: 'cli-operations',
@@ -94,12 +87,11 @@ export const SURFACES: Product[] = [
     icon: 'tabler:prompt',
     description: 'The commands your team runs, governed like everything else',
     verb: 'Govern it',
-    status: 'Planned',
     planned: true,
   },
 ];
 
-// Everything with a page: the core, then the shipping surfaces. This is what the nav, the
+// Everything with a page: the core, then the surfaces that have one. This is what the nav, the
 // footer, the homepage grid and the pricing pillars iterate — a planned surface is named on
 // the hub, where "Planned" is the whole point, and nowhere that would link to a 404.
 export const PRODUCTS: Product[] = [CORE, ...SURFACES.filter((s) => !s.planned)];

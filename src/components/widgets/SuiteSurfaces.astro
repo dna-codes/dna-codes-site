@@ -76,14 +76,11 @@ const bodies: Record<string, string> = {
             <div class="flex items-center gap-2.5 mb-4">
               <ProductMark icon={s.icon} size="sm" />
               <span class:list={['text-sm font-bold', s.planned ? 'text-slate-400' : 'text-white']}>{s.name}</span>
-              <span
-                class:list={[
-                  'ml-auto rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap',
-                  s.planned ? 'bg-white/5 text-slate-500' : 'bg-primary/15 text-primary',
-                ]}
-              >
-                {s.status}
-              </span>
+              {s.planned && (
+                <span class="ml-auto rounded-full bg-white/5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-slate-400">
+                  Planned
+                </span>
+              )}
             </div>
 
             <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">{s.verb}</p>

@@ -1,7 +1,7 @@
 ---
 // /operating-model-template: the Use Cases page for people searching for a template. One card per
 // genome in the corpus, built from the corpus alone, so a new genome adds its own card. Each card
-// opens that company's page in the Playground. The search title and description come from the
+// opens that company's own page. The search title and description come from the
 // keyword registry.
 import Layout from '~/layouts/PageLayout.astro';
 import WaitlistForm from '~/components/widgets/WaitlistForm.astro';
@@ -46,7 +46,7 @@ const COUNTS = [
         entries.map((e) => (
           <li class="flex">
             <a
-              href={`/playground/${e.key}/`}
+              href={`/operating-model-template/${e.key}/`}
               class="group flex w-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-primary dark:border-slate-700/60 dark:bg-slate-900"
               data-genome-card={e.key}
             >
@@ -90,8 +90,7 @@ const COUNTS = [
       <p>
         Each company page also gives you a prompt that starts an agent from that model, so you can draft your own in
         conversation. For the case behind a runnable model, read the&#32;
-        <a href="/operating-model/">target operating model</a> page. To compare companies lens by lens, open the&#32;
-        <a href="/playground/">Playground</a>.
+        <a href="/operating-model/">target operating model</a> page.
       </p>
     </div>
   </article>
