@@ -11,7 +11,7 @@ const metadata = {
     'DNA Codes builds a living operating model for teams of humans and agents, and DNA, the open description language it runs on.',
 };
 
-const detail = (s: Product) => `: ${s.description.toLowerCase()} (${s.status.toLowerCase()})`;
+const detail = (s: Product) => `: ${s.description.toLowerCase()}${s.planned ? ' (planned)' : ''}`;
 ---
 
 <Layout metadata={metadata}>

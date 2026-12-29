@@ -36,10 +36,8 @@ const descriptions: Record<string, string> = {
 const pillars = PRODUCTS.map((p) => ({
   name: p.name,
   verb: p.verb,
-  status: p.status,
   description: descriptions[p.key],
   icon: p.icon,
-  live: p.key === 'ui-operations',
 }));
 ---
 
@@ -130,31 +128,16 @@ const pillars = PRODUCTS.map((p) => ({
 
     {
       /* 2x2, the same shape the homepage grid uses, rather than one row of four: at four
-        across in this container the product names wrap to two lines and the status chip
-        wraps under itself, which reads as a rendering fault rather than a layout. It was a
-        three-column grid holding four cards before, which stranded the fourth on a row of
-        its own. */
+        across in this container the product names wrap to two lines. It was a three-column
+        grid holding four cards before, which stranded the fourth on a row of its own. */
     }
     <div class="grid gap-4 sm:grid-cols-2">
       {
         pillars.map((p) => (
-          <div
-            class:list={[
-              'rounded-2xl border p-5',
-              p.live ? 'border-primary/50 bg-primary/5' : 'border-white/10 bg-slate-900/40',
-            ]}
-          >
+          <div class="rounded-2xl border border-white/10 bg-slate-900/40 p-5">
             <div class="flex items-center gap-2.5 mb-3">
-              <Icon name={p.icon} class:list={['w-5 h-5', p.live ? 'text-primary' : 'text-slate-500']} />
+              <Icon name={p.icon} class="w-5 h-5 text-primary" />
               <span class="text-sm font-bold text-white">{p.name}</span>
-              <span
-                class:list={[
-                  'ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
-                  p.live ? 'bg-primary/20 text-primary' : 'bg-slate-700/60 text-slate-400',
-                ]}
-              >
-                {p.status}
-              </span>
             </div>
             <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1.5">{p.verb}</p>
             <p class="text-sm text-slate-400 leading-relaxed">{p.description}</p>

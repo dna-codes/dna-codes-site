@@ -14,7 +14,7 @@ The section SHALL consist of the following routes:
 - `/docs/examples` — reference-domain examples
 - `/docs/frameworks` — how DNA relates to existing modeling frameworks
 
-Product and Technology SHALL NOT appear as live reference routes. Former `/docs/product` and `/docs/technical` URLs SHALL resolve without a silent failure (redirect or soft landing that points readers at Coming soon / Operational).
+Application and Technical SHALL NOT appear as live reference routes. Former `/docs/product` and `/docs/technical` URLs SHALL resolve without a silent failure (redirect or soft landing that points readers at Coming soon / Operational).
 
 #### Scenario: Every docs route resolves
 
@@ -28,10 +28,10 @@ Product and Technology SHALL NOT appear as live reference routes. Former `/docs/
 - **THEN** the page MUST present a card for each live content bucket
 - **AND** each card MUST link to that bucket's page
 
-#### Scenario: Product and Technology are not live reference
+#### Scenario: Application and Technical are not live reference
 
 - **WHEN** a reader views the docs sidebar or landing cards
-- **THEN** Product and Technology MUST NOT appear as current reference destinations
+- **THEN** Application and Technical MUST NOT appear as current reference destinations
 - **AND** `/docs/product` and `/docs/technical` MUST NOT render as full layer reference pages
 
 ### Requirement: Hand-authored buckets carry the content schemas cannot generate
@@ -56,19 +56,19 @@ Getting Started, the landing Coming soon note, Examples framing, and Frameworks 
 
 ## ADDED Requirements
 
-### Requirement: Docs landing summarizes deferred Product and Technology
+### Requirement: Docs landing summarizes deferred Application and Technical
 
-The `/docs` landing page SHALL include a Coming soon section that briefly summarizes Product (what gets built from DNA) and Technology (how DNA is bound and deployed) as deferred documentation, without linking them as live reference.
+The `/docs` landing page SHALL include a Coming soon section that briefly summarizes Application (what gets built from DNA) and Technical (how DNA is bound and deployed) as deferred documentation, without linking them as live reference.
 
 #### Scenario: Coming soon is visible on the landing page
 
 - **WHEN** a reader loads `/docs`
-- **THEN** the page MUST include a Coming soon section naming Product and Technology
-- **AND** that section MUST NOT deep-link into removed Product or Technical reference pages as if they were current
+- **THEN** the page MUST include a Coming soon section naming Application and Technical
+- **AND** that section MUST NOT deep-link into removed Application or Technical reference pages as if they were current
 
 ### Requirement: Sidebar Reference presents Operational DNA with Structure and Behaviour
 
-The docs sidebar Reference bucket SHALL list Operational as the live layer reference. When the reader is on `/docs/operational`, the sidebar SHALL expand to show Structure and Behaviour as the vocabulary groups (or child links) inside Operational DNA — not Product or Technical as peer live layers.
+The docs sidebar Reference bucket SHALL list Operational as the live layer reference. When the reader is on `/docs/operational`, the sidebar SHALL expand to show Structure and Behaviour as the vocabulary groups (or child links) inside Operational DNA — not Application or Technical as peer live layers.
 
 #### Scenario: Operational expands to Structure and Behaviour
 
@@ -78,7 +78,7 @@ The docs sidebar Reference bucket SHALL list Operational as the live layer refer
 
 ### Requirement: Apex llms.txt points agents at live docs
 
-The site's apex `llms.txt` SHALL describe Operational DNA as structure and behaviour and SHALL link the live `/docs` Getting started, Operational, and Examples pages. It SHALL NOT present Product or Technical as live documentation destinations.
+The site's apex `llms.txt` SHALL describe Operational DNA as structure and behaviour and SHALL link the live `/docs` Getting started, Operational, and Examples pages. It SHALL NOT present Application or Technical as live documentation destinations.
 
 #### Scenario: Apex llms.txt names Operational docs
 

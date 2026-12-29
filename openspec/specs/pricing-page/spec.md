@@ -18,7 +18,7 @@ The pricing page SHALL present the suite's actual tiers. The AstroWind template 
 
 #### Scenario: Prices are stated as real and current
 
-- **WHEN** a visitor reads the page during early access
+- **WHEN** a visitor reads the page
 - **THEN** the page MUST state that the published prices are the real ones
 
 ### Requirement: One ladder for the whole suite

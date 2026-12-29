@@ -44,11 +44,12 @@ export default defineConfig({
     '/why-sops-go-out-of-date': '/blog/',
     '/blog/operational-dna-processes-like-source-code': '/blog/',
     '/blog/why-sops-go-out-of-date': '/blog/',
-    // /playground is a real page again — the industry genome generator, which shipped
-    // first as a campaign-only page at /whats-your-dna. Campaign links to the old URL
-    // keep working. (The name previously pointed at /operations, back when the
-    // Operations demo was called the Playground; that redirect is retired with it.)
-    '/whats-your-dna': '/playground/',
+    // The Playground generated an operating model per industry. The tour on the home page took
+    // its place, and its company pages moved under the template page that lists them. It shipped
+    // first as a campaign page at /whats-your-dna, so that address still leads somewhere too.
+    '/whats-your-dna': '/operating-model-template/',
+    '/playground': '/operating-model-template/',
+    '/playground/[key]': '/operating-model-template/[key]',
     // The Overlay stopped being a product and became the viewer every surface ships, so the
     // product that owns the React panel is now UI Operations — named for its surface, like
     // its three siblings. The old URL is public (the announcement bar, the homepage teaser

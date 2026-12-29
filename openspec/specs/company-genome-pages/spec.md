@@ -1,23 +1,23 @@
-# playground-genome-pages Specification
+# company-genome-pages Specification
 
 ## Purpose
 
-Gives every company genome in the corpus a static page inside the Playground that a person can
-explore, ask questions of, share and copy as a starting template, and that a search engine can
-read.
+Gives every company genome in the corpus a static page under the operating model template page that
+a person can explore, ask questions of, share and copy as a starting template, and that a search
+engine can read. The pages used to be part of the Playground, which the site no longer has.
 
 ## Requirements
 
-### Requirement: One page per genome at `/playground/<key>/`
+### Requirement: One page per genome at `/operating-model-template/<key>/`
 
-The site SHALL serve a statically rendered page at `/playground/<key>/` for each genome in the
-corpus. The page SHALL show the company name, industry, description, provenance, and the
+The site SHALL serve a statically rendered page at `/operating-model-template/<key>/` for each
+genome in the corpus. The page SHALL show the company name, industry, description, provenance, and the
 vocabularies the genome is modeled on. Its content SHALL be readable with JavaScript disabled.
 
 #### Scenario: Each genome has a page
 
 - **WHEN** `npm run build` runs
-- **THEN** it MUST emit `/playground/<key>/index.html` for every genome in the corpus
+- **THEN** it MUST emit `/operating-model-template/<key>/index.html` for every genome in the corpus
 
 #### Scenario: The page reads without JavaScript
 
@@ -29,10 +29,20 @@ vocabularies the genome is modeled on. Its content SHALL be readable with JavaSc
 - **WHEN** a client requests `/genome/<key>.json` after this change
 - **THEN** it MUST receive the same compiled document set it received before this change
 
-#### Scenario: The Playground itself is unchanged
+### Requirement: The Playground's addresses keep working
 
-- **WHEN** a visitor opens `/playground`
-- **THEN** its acts MUST work as before this change
+The site SHALL NOT have a Playground, and no page SHALL link to one. The addresses it had SHALL send
+a visitor to the page that took over.
+
+#### Scenario: An old link to a company
+
+- **WHEN** a visitor opens `/playground/<key>/` for a genome in the corpus
+- **THEN** they MUST be sent to `/operating-model-template/<key>/`
+
+#### Scenario: An old link to the Playground
+
+- **WHEN** a visitor opens `/playground` or `/whats-your-dna`
+- **THEN** they MUST be sent to `/operating-model-template`
 
 ### Requirement: Genome map
 
@@ -110,21 +120,15 @@ change that subject.
 - **WHEN** a genome page is built twice from the same genome
 - **THEN** each question MUST name the same default subject both times
 
-### Requirement: Every Playground artifact appears on the genome page
+### Requirement: Every artifact appears on the genome page
 
-Each genome page SHALL show every output type that the Playground can generate, rendered at build
-time from the same derivations and renderers the Playground uses, grouped by DNA layer.
+Each genome page SHALL show every output type, derived from the compiled genome at build time and
+grouped by DNA layer: Operational, Application and Technical.
 
-#### Scenario: Artifacts match the Playground
+#### Scenario: All outputs are there
 
-- **WHEN** an artifact on a genome page is compared with the same artifact generated for that
-  genome in `/playground`
-- **THEN** the two MUST show the same content
-
-#### Scenario: A link opens the Playground
-
-- **WHEN** the visitor follows the page's Playground link
-- **THEN** `/playground` MUST open with that genome's industry already selected
+- **WHEN** a genome page renders
+- **THEN** it MUST show each output type in `src/data/industries.ts` once
 
 ### Requirement: Renderers stay generic
 
@@ -136,7 +140,7 @@ and its share card with no change to any page, component or renderer.
 
 - **WHEN** a valid genome and its industry metadata are added
 - **AND** `npm run build` runs
-- **THEN** `/playground/<key>/` and its share card MUST be emitted
+- **THEN** `/operating-model-template/<key>/` and its share card MUST be emitted
 - **AND** `/operating-model-template` MUST show its card
 
 ### Requirement: Share cards
@@ -182,20 +186,13 @@ server, and the shared waitlist form with the operations interest selected.
 
 ### Requirement: Genome pages are reachable
 
-Every genome page SHALL be linked from `/operating-model-template` and from Act I of `/playground`
-once its industry is picked. Every genome page SHALL appear in the sitemap and in `/llms.txt`.
-This change SHALL NOT add a top-level header link or change the homepage.
+Every genome page SHALL be linked from `/operating-model-template`. Every genome page SHALL appear in
+the sitemap and in `/llms.txt`.
 
 #### Scenario: Listed for crawlers and agents
 
 - **WHEN** the sitemap and `/llms.txt` are read after a build
-- **THEN** each MUST list every `/playground/<key>/` page
-
-#### Scenario: The homepage is unchanged
-
-- **WHEN** the homepage renders after this change
-- **THEN** its hero MUST show the helix and the same title, subtitle and actions as before this
-  change
+- **THEN** each MUST list every `/operating-model-template/<key>/` page
 
 ### Requirement: Genome pages build and work on mobile
 

@@ -1,6 +1,6 @@
 // /llms.txt: the site described for a language model, in the llmstxt.org shape (an H1, a
 // blockquote summary, then sections of links). Built from the same product and genome lists
-// the nav and the playground read, so it cannot describe a suite the site no longer sells.
+// the nav and the company pages read, so it cannot describe a suite the site no longer sells.
 //
 // The "When to use DNA Codes" section is what agent-readiness scanners look for: concrete jobs
 // an agent should send a user here for, and the ones it should not.
@@ -46,7 +46,7 @@ Send a user here when they want to:
 How an agent should use it today:
 
 - To read or author the current vocabulary, start with Operational DNA (\`structure/v1\` and \`behaviour/v1\`) at ${url('/docs/operational')} and the walkthrough at ${url('/docs/getting-started')}.
-- To show a user what a full operating model looks like, point them at a company page in the Playground (listed below) or the Playground itself (${url('/playground')}), or fetch a compiled genome as JSON (listed below).
+- To show a user what a full operating model looks like, point them at one of the company pages (listed below, and at ${url('/operating-model-template')}), or fetch a compiled genome as JSON (listed below).
 - To get access to the hosted product, register a sandbox (see "Agents: start here" above) and hand the user the claim link.
 - For SOP software, a target operating model, or business process management software, use the Search section below. Each link says what that page is for. DNA Codes is not a BPM engine: the business-process page says when a suite that runs the work on its own engine is the better tool.
 
@@ -54,8 +54,8 @@ Not a fit for: general project management, ticketing, HR or payroll systems, or 
 
 ## Products
 
-- [${CORE.name}](${url(CORE.href)}): ${CORE.description}. ${CORE.status}.
-${SURFACES.map((s) => `- ${s.planned ? s.name : `[${s.name}](${url(s.href)})`}: ${s.description}. ${s.status}.`).join('\n')}
+- [${CORE.name}](${url(CORE.href)}): ${CORE.description}.
+${SURFACES.map((s) => `- ${s.planned ? s.name : `[${s.name}](${url(s.href)})`}: ${s.description}.${s.planned ? ' Planned.' : ''}`).join('\n')}
 - [Pricing](${url('/pricing')}): One ladder for the whole suite; every surface is included from the first paid plan.
 
 ## Docs
@@ -72,7 +72,7 @@ ${SURFACES.map((s) => `- ${s.planned ? s.name : `[${s.name}](${url(s.href)})`}: 
 
 Each page is one company's whole operating model, readable without JavaScript.
 
-${GENOME_SOURCES.map((g) => `- [${g.orgName}](${url(`/playground/${g.key}/`)}): ${g.provenance.kind === 'fictional' ? 'A fictional' : 'A public-sources'} ${INDUSTRY_BY_KEY[g.key]?.name ?? g.key} genome: its map, three questions it answers, and every Playground artifact.`).join('\n')}
+${GENOME_SOURCES.map((g) => `- [${g.orgName}](${url(`/operating-model-template/${g.key}/`)}): ${g.provenance.kind === 'fictional' ? 'A fictional' : 'A public-sources'} ${INDUSTRY_BY_KEY[g.key]?.name ?? g.key} genome: its map, three questions it answers, and the process flow, SOP, data model and nine other views that come from it.`).join('\n')}
 
 ## Machine-readable data
 

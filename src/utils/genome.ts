@@ -1,8 +1,8 @@
-// Derivation: compiled DNA → the twelve view-models the landing page renders.
+// Derivation: compiled DNA → the twelve view-models the company pages render.
 //
 // Every function here takes a CompiledGenome and returns a plain data structure. None of them
 // knows which industry it is looking at, and none of them may ever learn — that constraint is a
-// requirement in the industry-dna-landing spec, and it is the whole demonstration. The same
+// requirement in the company-genome-pages spec, and it is the whole demonstration. The same
 // twelve functions produce six industries' worth of artifacts because the difference between
 // those industries lives entirely in the genome.
 //
@@ -388,7 +388,7 @@ export function accessControl(g: CompiledGenome): AccessControlVm {
 // --- Gallery view-models ------------------------------------------------------
 //
 // The genome map and the questions live in ./genome-map so `node --test` can load them. They are
-// not Playground outputs, so they sit beside the registry, not in it.
+// not outputs, so they sit beside the registry, not in it.
 
 export { genomeMap, genomeQuestions } from '~/utils/genome-map';
 export type { GenomeMapVm, GenomeQuestionsVm, RoleReach } from '~/utils/genome-map';

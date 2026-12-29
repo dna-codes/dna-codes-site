@@ -452,7 +452,7 @@ Do not add these pages to `public/agents/`. `dna-codes-platform` generates that 
 
 ## Search crawl
 
-Moz crawls the live site. `npm run check:crawl` runs four crawl checks on `dist/` after `npm run build`, plus a genome-page check. Every compiled genome needs its `/playground/<key>/` page, its card on `/operating-model-template`, a 1200 × 628 share card, and a sitemap and `/llms.txt` entry. CI runs the same command. A page that fails a check is the same finding as the crawl export.
+Moz crawls the live site. `npm run check:crawl` runs four crawl checks on `dist/` after `npm run build`, plus a genome-page check. Every compiled genome needs its `/operating-model-template/<key>/` page, its card on `/operating-model-template`, a 1200 × 628 share card, and a sitemap and `/llms.txt` entry. The former addresses under `/playground/` must lead to those pages. CI runs the same command. A page that fails a check is the same finding as the crawl export.
 
 **Canonical.** Each indexable page needs `<link rel="canonical">`. `Metadata.astro` adds the link for a page that uses the layout. A file in `public/` is copied as written. Add the link in that file. `/building-with-ai/` shipped without one.
 

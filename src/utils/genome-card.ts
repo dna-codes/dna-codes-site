@@ -114,7 +114,7 @@ export function genomeCardSvg(input: GenomeCardInput): string {
   ${text(right, top, 13, 700, MUTED, clip(`PROCESS · ${(process?.label ?? '').toUpperCase()}`, 52), ' letter-spacing="3"')}
   ${stepSvg}
   ${moreSteps > 0 ? text(right + 42, top + 34 + shownSteps.length * 40, 15, 500, MUTED, `+ ${moreSteps} more ${moreSteps === 1 ? 'step' : 'steps'}`) : ''}
-  ${text(CARD_WIDTH - 72, 96, 15, 500, MUTED, `dna.codes/playground/${input.key}`, ' text-anchor="end"')}
+  ${text(CARD_WIDTH - 72, 96, 15, 500, MUTED, `dna.codes/operating-model-template/${input.key}`, ' text-anchor="end"')}
 `);
 }
 

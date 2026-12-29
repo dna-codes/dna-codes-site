@@ -3,7 +3,7 @@ title: 'Privacy Policy'
 layout: '~/layouts/MarkdownLayout.astro'
 ---
 
-_Last updated_: November 19, 2026
+_Last updated_: December 29, 2026
 
 DNA Codes operates this site, [dna.codes](https://dna.codes), and the DNA service at `agents.dna.codes`, which people and their agents reach over MCP, HTTP and A2A, including through the ChatGPT, Claude and Cursor plugins and connectors. This page describes what we collect when you read the site, use the service or write to us, why, who receives it, how long we keep it, and what you can control. The way to reach us is the [contact form](/contact/).
 
@@ -15,7 +15,7 @@ We measure how the site is used with [Cloudflare Web Analytics](https://develope
 
 The site is hosted on GitHub Pages and proxied by Cloudflare. Both see connection data, including IP address, user agent, and the address you requested, because that is how a page is delivered and how abuse is resisted. Those operational logs are separate from the analytics above.
 
-Text you paste into the Playground, including an OpenAPI document, is processed in your browser. It is not sent to us.
+An OpenAPI document you paste into the reader on this site is processed in your browser. It is not sent to us.
 
 ## Using the DNA service
 

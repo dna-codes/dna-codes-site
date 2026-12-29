@@ -7,10 +7,9 @@ import { AGENTS_HREF, AGENTS_TEXT } from './utils/agent-front-door';
 export const WAITLIST_HREF = getPermalink('/waitlist');
 export const WAITLIST_TEXT = 'Join the waitlist';
 
-// There was an APP_HREF here, pointing at `https://app.dna.codes` for the Playground's two
-// campaign buttons. Both are gone: the app is not open, so it resolved to the waitlist, which the
-// header already offers on every page. Reintroduce it the day the app opens and there is somewhere
-// different to send people.
+// There was an APP_HREF here, pointing at `https://app.dna.codes`. It is gone: the app is not open,
+// so it resolved to the waitlist, which the header already offers on every page. Reintroduce it the
+// day the app opens and there is somewhere different to send people.
 
 export const headerData = {
   links: [
@@ -102,7 +101,6 @@ export const footerData = {
       title: 'Operations',
       links: [
         ...PRODUCTS.map(({ name, href }) => ({ text: name, href: getPermalink(href) })),
-        { text: 'Playground', href: getPermalink('/playground') },
         { text: 'Pricing', href: getPermalink('/pricing') },
       ],
     },
