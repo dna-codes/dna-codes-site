@@ -1,0 +1,43 @@
+---
+import { Icon } from 'astro-icon/components';
+import Film from './Film.astro';
+
+// What a step looks like. The same picture stands on the step in every layer: large, in the row above the
+// places, and in the cell that runs it. All of it goes by its own font size, so it can move between them.
+export interface Props {
+  action: string;
+}
+const { action } = Astro.props;
+---
+
+<span class={`st-pic st-pic-${action}`} aria-hidden="true">
+  {
+    action === 'pick' && (
+      <>
+        <i />
+        <b>
+          <Film />
+        </b>
+        <i />
+      </>
+    )
+  }
+  {action === 'enter-pin' && [0, 1, 2, 3].map(() => <i />)}
+  {
+    action === 'play' && (
+      <b>
+        <Icon name="tabler:player-play-filled" /> Play
+      </b>
+    )
+  }
+  {
+    action === 'stream' && (
+      <>
+        <Film />
+        <span class="sf-line">
+          <i />
+        </span>
+      </>
+    )
+  }
+</span>

@@ -15,8 +15,11 @@ offers a price for each Action, and Actions are not for sale.
 
 - **Four plans in place of five tiers:** Free, Team, Business and Enterprise. Each paid plan shows
   its price a month when paid yearly and when paid monthly.
-- **No seats.** A plan limits users, workspaces and definitions. The roles are owner, designer,
-  operator and viewer. Viewers and agents are free on every plan and do not count as users.
+- **No seats.** A plan has one price and holds a number of users: 1 on Free, 5 on Team, 50 on
+  Business, and agreed on Enterprise. The roles are owner, designer, operator and viewer. Viewers
+  and agents are free on every plan and do not count as users.
+- **AI credits.** Each plan shows its credits a month for the Studio's own AI. Modeling with the
+  customer's own Claude or ChatGPT uses none.
 - **A plan pays for the Studio.** The page offers no price for an Action. The fair-use limit on
   hosted Actions is in the small print, with what an Action is.
 - **The comparison holds only what the plan document holds.** The rows for applications, history,

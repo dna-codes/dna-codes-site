@@ -58,7 +58,7 @@ const {
   (function () {
     // Must stay inline: this component is often rendered into a slot that
     // Hero.astro re-emits via Astro.slots.render + set:html, which strips
-    // bundled <script> tags. See src/utils/dnaHelix.ts for the SVG variant.
+    // bundled <script> tags.
     //
     // data-astro-rerun: ClientRouter soft navigation (blog post → home)
     // swaps in a fresh document without ever re-running this script, so the

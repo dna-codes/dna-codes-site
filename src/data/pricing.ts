@@ -11,8 +11,8 @@ export type PlanKey = 'free' | 'team' | 'business' | 'enterprise';
 export type PlanFeature =
   'required-review' | 'single-sign-on' | 'audit-log' | 'directory-sync' | 'audit-streaming' | 'private-hosting';
 
-/** A number, or null when the plan has no limit. */
-export type Limit = number | null;
+/** A number, null when the plan has no limit, or 'agreed' when it is agreed with the customer. */
+export type Limit = number | null | 'agreed';
 
 export interface Plan {
   key: PlanKey;
@@ -25,6 +25,8 @@ export interface Plan {
   monthlyPrice: number | null;
   /** Owners, designers and operators together. Viewers and agents do not count. */
   users: Limit;
+  /** Credits a month for the Studio's own AI. A customer's own Claude or ChatGPT uses none. */
+  aiCredits: Limit;
   workspaces: Limit;
   /** DNA documents. */
   definitions: Limit;
@@ -39,10 +41,11 @@ export const PLANS: Plan[] = [
   {
     key: 'free',
     name: 'Free',
-    description: 'A few people trying it.',
+    description: 'One person trying it.',
     yearlyPrice: 0,
     monthlyPrice: 0,
-    users: 3,
+    users: 1,
+    aiCredits: 100,
     workspaces: 1,
     definitions: 8,
     actionsPerMonth: 500,
@@ -54,7 +57,8 @@ export const PLANS: Plan[] = [
     description: 'A team that keeps one model of its work and its software.',
     yearlyPrice: 99,
     monthlyPrice: 119,
-    users: null,
+    users: 5,
+    aiCredits: 1_000,
     workspaces: null,
     definitions: null,
     actionsPerMonth: 10_000,
@@ -66,7 +70,8 @@ export const PLANS: Plan[] = [
     description: 'Several workspaces, with rules on who changes what.',
     yearlyPrice: 399,
     monthlyPrice: 479,
-    users: null,
+    users: 50,
+    aiCredits: 5_000,
     workspaces: null,
     definitions: null,
     actionsPerMonth: 100_000,
@@ -79,7 +84,9 @@ export const PLANS: Plan[] = [
     description: 'Priced with you.',
     yearlyPrice: null,
     monthlyPrice: null,
-    users: null,
+    // The plan document leaves both out. They are agreed, not unlimited.
+    users: 'agreed',
+    aiCredits: 'agreed',
     workspaces: null,
     definitions: null,
     actionsPerMonth: null,
@@ -107,12 +114,26 @@ export const FEATURES: { key: PlanFeature; label: string; note?: string }[] = [
   { key: 'private-hosting', label: 'Private hosting' },
 ];
 
-export const LIMITS: { key: 'users' | 'workspaces' | 'definitions'; one: string; many: string; note: string }[] = [
+export const LIMITS: {
+  key: 'users' | 'aiCredits' | 'workspaces' | 'definitions';
+  one: string;
+  many: string;
+  /** Set when the limit starts again each month. */
+  per?: string;
+  note: string;
+}[] = [
   {
     key: 'users',
     one: 'user',
     many: 'users',
     note: 'Owners, designers and operators. Viewers and agents do not count.',
+  },
+  {
+    key: 'aiCredits',
+    one: 'AI credit',
+    many: 'AI credits',
+    per: 'a month',
+    note: 'For the Studio’s own AI. Your own Claude or ChatGPT uses none.',
   },
   { key: 'workspaces', one: 'workspace', many: 'workspaces', note: 'Where a team works.' },
   { key: 'definitions', one: 'definition', many: 'definitions', note: 'The DNA documents you keep.' },
@@ -141,12 +162,20 @@ const number = new Intl.NumberFormat('en-US');
 /** A price in dollars. A null price is agreed with the customer. */
 export const priceLabel = (price: number | null) => (price === null ? 'Agreed' : `$${number.format(price)}`);
 
-/** A limit on its own, for a table cell: "3" or "No limit". */
-export const limitLabel = (limit: Limit) => (limit === null ? 'No limit' : number.format(limit));
+/** A limit on its own, for a table cell: "5", "No limit" or "Contact us". */
+export const limitLabel = (limit: Limit) => {
+  if (limit === 'agreed') return 'Contact us';
+  return limit === null ? 'No limit' : number.format(limit);
+};
 
-/** A limit with its noun, for a card: "3 users" or "No limit on users". */
-export const limitPhrase = (limit: Limit, one: string, many: string) =>
-  limit === null ? `No limit on ${many}` : `${number.format(limit)} ${limit === 1 ? one : many}`;
+/** A limit with its noun, for a card: "5 users", "No limit on workspaces" or "Users as agreed". */
+export const limitPhrase = (limit: Limit, { one, many, per }: (typeof LIMITS)[number]) => {
+  if (limit === 'agreed') return `${sentenceCase(many)} as agreed`;
+  if (limit === null) return `No limit on ${many}`;
+  return [number.format(limit), limit === 1 ? one : many, per].filter(Boolean).join(' ');
+};
+
+export const sentenceCase = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 export const actionsLabel = (actions: number | null) => (actions === null ? 'Agreed' : number.format(actions));
 

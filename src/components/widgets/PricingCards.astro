@@ -27,7 +27,7 @@ import { LIMITS, PLANS, PRICING_CTA, addedFeatures, limitPhrase, priceLabel } fr
             {LIMITS.map((l) => (
               <li class="flex items-start gap-2.5 text-sm text-slate-300 leading-snug">
                 <Icon name="tabler:check" class="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                <span>{limitPhrase(plan[l.key], l.one, l.many)}</span>
+                <span>{limitPhrase(plan[l.key], l)}</span>
               </li>
             ))}
           </ul>

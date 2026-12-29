@@ -6,7 +6,7 @@ import { loadOperationalGroups } from '~/utils/core-schemas';
 import { slugify, vocabularyAnchor } from '~/utils/schema-doc';
 // Alias canary: proves ~core-schemas resolves a structure definition, not the
 // legacy operational/person.json tree. The sections below are discovered.
-import domainProbe from '~core-schemas/definitions/structure/domain/v1/schema.json';
+import domainProbe from '~core-schemas/schemas/structure/domain/v1/schema.json';
 
 const probe = domainProbe as { $id?: string; title?: string };
 if (probe.$id !== 'https://dna.codes/schemas/structure/domain/v1' || probe.title !== 'Domain') {
@@ -46,7 +46,7 @@ const relatedFor = (groupLabel: string, title: string) => {
   anchors={anchors}
 >
   <p>
-    Operational DNA describes <strong>what an organization is and what it does</strong>, independent of the product
+    Operational DNA describes <strong>what an organization is and what it does</strong>, independent of the application
     built on it and the technology it runs on. It is one layer, written in two vocabularies.
   </p>
 
@@ -61,13 +61,13 @@ const relatedFor = (groupLabel: string, title: string) => {
   </ul>
 
   <p>
-    Product and Technology are the layers that follow. Their reference is not published yet.&#32;
+    Application and Technical are the layers that follow. Their reference is not published yet.&#32;
     <a href="/docs/#coming-soon">Coming soon</a> on the docs landing says what each one is.
   </p>
 
   <p>
     Every section below is generated from the core schemas and the stability ledgers. A definition added under&#32;
-    <code>definitions/structure</code> or <code>definitions/behaviour</code> shows up on the next build.
+    <code>schemas/structure</code> or <code>schemas/behaviour</code> shows up on the next build.
   </p>
 
   <StabilityLegend />

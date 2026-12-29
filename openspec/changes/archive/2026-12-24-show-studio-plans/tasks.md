@@ -18,13 +18,19 @@
 - [x] 3.2 Build the pricing line in `/llms.txt` from `PLANS`.
 - [x] 3.3 Failing test, then the change: the structured data offers no price for an Action.
 
-## 4. Checks
+## 4. The plans of 2026-12-29
 
-- [x] 4.1 Run `npm test`, `npm run check` and `npm run build`. Make sure that each passes.
-- [x] 4.2 Run `check:agentic`, `check:ax`, `check:keywords` and `check:crawl`. Make sure that each
+- [x] 4.1 Merge `main`: the Playground and the status labels are gone, so the page names neither.
+- [x] 4.2 Set the users of each plan, and add AI credits to the cards, the comparison and the
+      questions.
+
+## 5. Checks
+
+- [x] 5.1 Run `npm test`, `npm run check` and `npm run build`. Make sure that each passes.
+- [x] 5.2 Run `check:agentic`, `check:ax`, `check:keywords` and `check:crawl`. Make sure that each
       passes.
-- [x] 4.3 Set a user limit on Team in a scratch build. Make sure that the card and the comparison
+- [x] 5.3 Set a user limit on Team in a scratch build. Make sure that the card and the comparison
       both change. Restore the value.
-- [x] 4.4 Check `/pricing` in dark mode at 1440 and 390 pixels wide. Make sure that the page does
+- [x] 5.4 Check `/pricing` in dark mode at 1440 and 390 pixels wide. Make sure that the page does
       not scroll sideways.
-- [x] 4.5 Run `openspec validate show-studio-plans --strict`. Make sure that it passes.
+- [x] 5.5 Run `openspec validate show-studio-plans --strict`. Make sure that it passes.

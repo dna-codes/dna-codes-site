@@ -244,7 +244,7 @@ const ghBase = 'https://github.com/dna-codes/dna/blob/main';
     <tbody>
       <tr><td>Motivation, Strategy</td><td>Out of scope — supplementary docs</td></tr>
       <tr><td>Business</td><td>Operational</td></tr>
-      <tr><td>Application</td><td>Product (Core, API, UI)</td></tr>
+      <tr><td>Application</td><td>Application (Core, API, UI)</td></tr>
       <tr><td>Technology</td><td>Technical (Cell, Construct, Provider, Environment)</td></tr>
       <tr><td>Physical, Implementation &amp; Migration</td><td>Out of scope</td></tr>
     </tbody>
@@ -289,9 +289,8 @@ const ghBase = 'https://github.com/dna-codes/dna/blob/main';
         ></tr
       >
       <tr
-        ><td>Contract</td><td><code>Rule</code> (access + condition); Signal payload schemas at Product layer</td><td
-          >DNA formalizes the access/condition side as named, reusable Rules.</td
-        ></tr
+        ><td>Contract</td><td><code>Rule</code> (access + condition); Signal payload schemas at Application layer</td
+        ><td>DNA formalizes the access/condition side as named, reusable Rules.</td></tr
       >
     </tbody>
   </table>
@@ -412,7 +411,7 @@ const ghBase = 'https://github.com/dna-codes/dna/blob/main';
       >
       <tr
         ><td>🟩 Light green</td><td>Read Model / Information</td><td
-          >Not in Operational DNA — surface at Product UI Page or Product API Endpoint.</td
+          >Not in Operational DNA — surface at Application UI Page or Application API Endpoint.</td
         ></tr
       >
       <tr><td>🟫 Tan / Brown</td><td>Aggregate</td><td><code>Resource</code> with attributes and actions.</td></tr>
@@ -474,7 +473,7 @@ const ghBase = 'https://github.com/dna-codes/dna/blob/main';
       <tr
         ><td>C. Information Systems Architecture (Data + Application)</td><td
           >Data side: <code>Resource</code> + <code>Attribute</code> + <code>Relationship</code>. Application side: DNA <code
-            >Product</code
+            >Application</code
           > documents.</td
         ></tr
       >
@@ -499,7 +498,7 @@ const ghBase = 'https://github.com/dna-codes/dna/blob/main';
           >Operational (<code>Resource</code> + <code>Attribute</code> + <code>Relationship</code>)</td
         ></tr
       >
-      <tr><td>Application Architecture</td><td>Product (Core, API, UI)</td></tr>
+      <tr><td>Application Architecture</td><td>Application (Core, API, UI)</td></tr>
       <tr><td>Technology Architecture</td><td>Technical</td></tr>
     </tbody>
   </table>
@@ -511,8 +510,8 @@ const ghBase = 'https://github.com/dna-codes/dna/blob/main';
       <em>will</em> exist and is the input to code generation.
     </li>
     <li>
-      <strong>Cross-layer enforcement.</strong> A Product Resource must reference a real Operational Resource; an API Endpoint
-      must reference a real Operation.
+      <strong>Cross-layer enforcement.</strong> An Application Resource must reference a real Operational Resource; an API
+      Endpoint must reference a real Operation.
     </li>
     <li>
       <strong>Tighter actor model.</strong> TOGAF Actor/Role is loose; DNA's Memberships and <code>Role.scope</code> capture

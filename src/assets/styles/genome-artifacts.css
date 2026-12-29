@@ -1,5 +1,5 @@
-/* Styles for the HTML the twelve renderers in src/utils/genome-render.ts emit. Shared by the
-   Playground (GenomeGenerator.astro) and the genome gallery pages. */
+/* Styles for the HTML the twelve renderers in src/utils/genome-render.ts emit, for the company
+   pages at /operating-model-template/<key>/. */
 
 /* Shared artifact primitives --------------------------------------------- */
 .gx-lede {

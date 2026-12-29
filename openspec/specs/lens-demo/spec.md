@@ -4,7 +4,7 @@
 
 Defines the lens demo: an interactive section that renders one sample DNA document through four views (org chart, process flow, runbook, job description), auto-cycling to make the "one model, many views" thesis visible.
 
-It ran on the homepage until that page's job became naming the two products. The thesis needs a spec on screen before it means anything, so the demo now runs on `/operations`, under the demo that produces one.
+It ran on the homepage until that page's job became naming the products. The thesis needs a spec on screen before it means anything, so the demo now runs on `/operations`, under the demo that produces one.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ It ran on the homepage until that page's job became naming the two products. The
 
 - **WHEN** the homepage is viewed
 - **THEN** the lens demo MUST NOT be present
-- **AND** the hero MUST be followed directly by the two-product section
+- **AND** the hero MUST be followed directly by the tour of DNA Studio, and the tour by the product cards
 
 #### Scenario: Demo requires no network call to function
 
@@ -113,11 +113,11 @@ While the products are pre-GA, the waitlist is the only conversion available, so
 #### Scenario: Products remain reachable without the primary button
 
 - **WHEN** the homepage is viewed
-- **THEN** both products MUST be reachable from the page without using a primary action
+- **THEN** every product with a page MUST be reachable from the page without using a primary action
 
 ### Requirement: The Collect → Structure narrative lives with its product
 
-The Collect → Structure narrative SHALL be preserved, on `/operations` below that page's own demo rather than on the homepage. The homepage's job below the hero is to name the two products, not to explain either one; the walkthrough is read by somebody who has already chosen to care about Operations.
+The Collect → Structure narrative SHALL be preserved, on `/operations` below that page's own demo rather than on the homepage. The homepage's job below the hero is to show the three layers of DNA in a preview of the Studio, and then to name the products, not to explain how a spec is built; the walkthrough is read by somebody who has already chosen to care about Operations.
 
 #### Scenario: The build narrative still reads end-to-end
 
@@ -129,7 +129,7 @@ The Collect → Structure narrative SHALL be preserved, on `/operations` below t
 
 - **WHEN** the homepage is viewed
 - **THEN** the Operations walkthrough MUST NOT be present
-- **AND** the section below the hero MUST instead present the two products side by side
+- **AND** the product cards below the tour MUST present the products side by side
 
 ### Requirement: Build and checks remain green
 

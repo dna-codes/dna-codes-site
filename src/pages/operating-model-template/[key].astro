@@ -1,7 +1,6 @@
 ---
-// /playground/<key>/: one company genome, open to read. The Playground generates its artifacts in
-// the browser, so a search engine sees none of them; this page carries them all in its HTML. Statically rendered, and complete with
-// JavaScript off: the map, the three questions and every Playground artifact are in the HTML.
+// /operating-model-template/<key>/: one company genome, open to read. Statically rendered, and
+// complete with JavaScript off: the map, the three questions and every artifact are in the HTML.
 // The script only adds role selection, subject pickers and the copy button.
 //
 // Nothing on this page may branch on which genome it renders. A new genome gets this page from
@@ -52,7 +51,13 @@ const metadata = {
   title: `${orgName} Operating Model`,
   description: fitDescription(`${provenanceLabel}. ${description}`),
   openGraph: {
-    images: [{ url: String(getCanonical(`/playground/${key}.png`)).replace(/\/$/, ''), width: 1200, height: 628 }],
+    images: [
+      {
+        url: String(getCanonical(`/operating-model-template/${key}.png`)).replace(/\/$/, ''),
+        width: 1200,
+        height: 628,
+      },
+    ],
   },
 };
 ---
@@ -63,7 +68,7 @@ const metadata = {
   <article class="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
     <header class="mx-auto max-w-3xl">
       <p class="text-sm font-semibold tracking-wide text-primary">
-        <a class="hover:underline" href="/playground/">Playground</a>
+        <a class="hover:underline" href="/operating-model-template/">Operating Model Template</a>
         <span aria-hidden="true"> / </span>{industry}
       </p>
       <h1 class="mt-2 font-heading text-4xl font-bold tracking-tight sm:text-5xl dark:text-gray-100">{orgName}</h1>
@@ -180,9 +185,8 @@ const metadata = {
           Every artifact from one genome
         </h2>
         <p class="mt-2 text-muted dark:text-slate-400">
-          The same derivations and renderers the Playground runs, here for {orgName} at build time.&#32;
-          <a class="text-primary hover:underline" href={`/playground/?industry=${key}`}>Open it in the Playground</a> to pick
-          your own set.
+          Each one is read off the {orgName} genome, not written by hand. Change a role or a rule there, and every view that
+          shows it changes too.
         </p>
       </div>
       {

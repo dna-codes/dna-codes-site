@@ -9,12 +9,13 @@ copies the values.
 
 ### D1. One copy, in the shape of the plan document
 
-`PLANS` in `src/data/pricing.ts` has the fields of the document: two prices, `users`,
+`PLANS` in `src/data/pricing.ts` has the fields of the document: two prices, `users`, `aiCredits`,
 `workspaces`, `definitions`, `actionsPerMonth` and `features`. The cards, the comparison, the
 small print and `/llms.txt` derive every label from it.
 
-A limit is a number or `null`. `null` reads "No limit". To add a limit to a plan is to change one
-value.
+A limit is a number, `null` or `'agreed'`. `null` reads "No limit". `'agreed'` reads "Contact us" in
+the comparison. The document leaves out both an unlimited value and an agreed one, so the site says
+which it is. To change a limit is to change one value.
 
 ### D2. Both prices are on the card
 

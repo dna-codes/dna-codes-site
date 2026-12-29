@@ -20,7 +20,7 @@ import FAQs from '~/components/widgets/FAQs.astro';
 //   4. ApiOpsExplorer visual ◀ │ ▶ prose    execute as an actor — and no, we are not Swagger
 //   Close                                   FAQ, then the waitlist
 //
-// The page is shipped at "In design", ahead of the middleware, on one argument: rung zero is real.
+// The page is shipped ahead of the middleware, on one argument: rung zero is real.
 // The demo genuinely resolves the visitor's own document in their own browser, so the main artifact
 // on the page is a working thing rather than a promise. Everything below it describes what is
 // designed and not yet built, and the FAQ says so in those words.
@@ -40,7 +40,7 @@ const metadata = {
 
 <Layout metadata={metadata}>
   <!-- ── Hero + demo ──────────────────────────────────────────────────── -->
-  <Hero tagline="API Operations · In design">
+  <Hero tagline="API Operations">
     <DnaHelix
       slot="bg"
       orientation="horizontal"
@@ -142,7 +142,7 @@ const metadata = {
       {
         title: 'Is this ready for production?',
         description:
-          'It is <strong>in design</strong>, which is a weaker claim than Agent Operations’ in build, and deliberately so. What works today is what is on this page: the reader is real and runs in your browser on your own document. The publish step, the middleware and the explorer are designed and not yet built, in that order. We are setting up a small number of design partners by hand and telling each of them exactly which half they are getting.',
+          'Not yet. What works today is what is on this page: the reader is real and runs in your browser on your own document. The publish step, the middleware and the explorer are designed and not yet built, in that order. We are setting up a small number of design partners by hand and telling each of them exactly which half they are getting.',
       },
     ]}
   />

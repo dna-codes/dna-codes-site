@@ -25,7 +25,7 @@ const groups: Group[] = [
   {
     label: 'Layer lenses',
     description:
-      'A layer lens groups the resource types of one DNA layer, nodes and no edges. Product and Technical lenses are parked until those layers are documented.',
+      'A layer lens groups the resource types of one DNA layer, nodes and no edges. Application and Technical lenses are parked until those layers are documented.',
     lenses: [{ lens: operational }],
   },
   {
@@ -98,8 +98,8 @@ const anchors = groups.flatMap((g) =>
   <p>
     The lenses below ship with <code>@dna-codes/dna-core</code> and fall into two shapes: <strong>layer lenses</strong>,
     which group a layer's resource types with no edges, and <strong>subgraph &amp; traversal lenses</strong>, which wire
-    a few slots together along named relationships. The Product and Technical layer lenses are parked: those layers are
-    not in the live reference yet, so this page no longer presents them as current.
+    a few slots together along named relationships. The Application and Technical layer lenses are parked: those layers
+    are not in the live reference yet, so this page no longer presents them as current.
   </p>
 
   {

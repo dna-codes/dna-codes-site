@@ -1,6 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { FEATURES, LIMITS, PLANS, limitLabel, priceLabel } from '~/data/pricing';
+import { FEATURES, LIMITS, PLANS, limitLabel, priceLabel, sentenceCase } from '~/data/pricing';
 
 const groups = [
   {
@@ -13,7 +13,7 @@ const groups = [
   {
     label: 'Limits',
     rows: LIMITS.map((l) => ({
-      label: l.many[0].toUpperCase() + l.many.slice(1),
+      label: [sentenceCase(l.many), l.per].filter(Boolean).join(' '),
       note: l.note,
       cells: PLANS.map((p) => limitLabel(p[l.key])),
     })),

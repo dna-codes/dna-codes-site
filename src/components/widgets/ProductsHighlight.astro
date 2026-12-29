@@ -1,200 +1,842 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { Image } from 'astro:assets';
 import ProductMark from '~/components/ui/ProductMark.astro';
-import AgentCoveragePanel from '~/components/widgets/AgentCoveragePanel.astro';
-import ApiCoveragePanel from '~/components/widgets/ApiCoveragePanel.astro';
-import { operationsShot, overlayShot, productShotSizes, productShotWidths } from '~/data/product-shots';
-import { PRODUCT } from '~/data/products';
+import Film from '~/components/studio-tour/Film.astro';
+import Logo from '~/components/studio-tour/Logo.astro';
+import { CORE, PRODUCTS } from '~/data/products';
 
-// The core and the three surfaces you can read about today, two sentences each, side by
-// side. This is the first thing below the hero, so its job is to make a visitor understand
-// in one glance that there is one core and a surface per place their software meets
-// somebody, and which of them is theirs. Everything else is on the product page.
+// The core, and under it the surfaces that you can read about today. The tour above has just shown one
+// core that reaches every player. This says the next thing: it goes on software you have already. So each
+// surface shows the same rule of the same made-up company, at the place where that surface meets it.
 //
-// Each card leads with a real shot of the thing rather than an icon: the Overlay panel
-// docked into a running host app, and the core's output panel mid-run. Both are taken
-// from the product pages they link to, so what the card promises is what the click gives.
-// They are screenshots of our own UI, which means they go stale silently — retake them in
-// any change that alters the panel chrome on either page.
+// A visitor sees it happen once, when it scrolls into view: the setting changes in the core, and every
+// surface answers with it. Then it rests. It plays again for the card under the pointer or the focus. All of
+// it is CSS, and what the page says without a script, or with less motion, is how it ends.
 //
-// Agent Operations and API Operations each carry a live render of their coverage panel rather
-// than a screenshot,
-// because there is nothing to photograph yet and a stock image would be the one dishonest
-// thing on the page. It is the same component the product page opens on, so the card still
-// promises exactly what the click gives. Replace it with a capture of the demo's first beat
-// once that exists — the frame is already the right aspect.
-//
-// Deliberately parallel in shape: same card, same number of lines, same verb ending in a
-// link. Asymmetry here would read as one product mattering more than the others. The order
-// is the suite order, Model → Govern → Run. CLI
-// Operations is named in the line under the grid rather than given a fifth card: a card is a
-// promise you can click, and there is nothing there yet.
-const products = [
-  {
-    name: PRODUCT.operations.name,
-    verb: PRODUCT.operations.verb,
-    icon: PRODUCT.operations.icon,
-    headline: 'Knowledge in. Operating model out.',
-    body: 'Meeting notes, docs and tribal knowledge compile into a living spec, and the runbooks, SOPs and agents your team actually runs on. Every surface below runs on it.',
-    href: PRODUCT.operations.href,
-    cta: 'Try the demo',
-    status: PRODUCT.operations.status,
-    image: operationsShot,
-    // First of the two shots, and the usual LCP element. Fetched ahead of the other.
-    imageLoading: 'priority' as const,
-    alt: 'The Operational DNA output panel showing a generated process flow: welcome email sent, intro call booked, product walkthrough and a 30-day check-in, each with its owning team and timing.',
-  },
-  {
-    name: PRODUCT['ui-operations'].name,
-    verb: PRODUCT['ui-operations'].verb,
-    icon: PRODUCT['ui-operations'].icon,
-    headline: 'Operational controls, in your app.',
-    body: 'The same model, reaching into your product. Every button carries the operation it performs, so who may press it, whether it is on, and everything it has done are answered on the control itself.',
-    href: PRODUCT['ui-operations'].href,
-    cta: 'Open the Overlay',
-    status: PRODUCT['ui-operations'].status,
-    image: overlayShot,
-    // Beside the first shot from the md breakpoint up, so it is sometimes the LCP
-    // element itself. Eager, but not high priority, so it does not queue ahead of it.
-    imageLoading: 'eager' as const,
-    alt: 'The Overlay panel docked beside a running application, answering for a refund button with its address, the operation it performs, who may press it, and a note that every refund is now recorded.',
-  },
-  {
-    name: PRODUCT['api-operations'].name,
-    verb: PRODUCT['api-operations'].verb,
-    icon: PRODUCT['api-operations'].icon,
-    headline: 'Add operational controls to your API.',
-    body: 'The same model, at your API edge. Every endpoint carries the operation it performs, so who may call it, whether it is on, and what it recorded are answered from your own OpenAPI document.',
-    href: PRODUCT['api-operations'].href,
-    cta: 'Read your own spec',
-    status: PRODUCT['api-operations'].status,
-    image: null,
-    panel: 'api',
-    alt: '',
-  },
-  {
-    name: PRODUCT['agent-operations'].name,
-    verb: PRODUCT['agent-operations'].verb,
-    icon: PRODUCT['agent-operations'].icon,
-    headline: 'An agent is an actor. Govern it like one.',
-    body: 'The same model, handed to your agents. Each holds the operations you granted it, under the policies you already wrote — and what it may not do, it hands to a person instead.',
-    href: PRODUCT['agent-operations'].href,
-    cta: 'See it run',
-    status: PRODUCT['agent-operations'].status,
-    image: null,
-    panel: 'agent',
-    alt: '',
-  },
-];
+// Name, mark and line come from ~/data/products, in the order of the suite. A planned surface has no page,
+// so it has no card. /operations names it. No card says how far along it is.
+const surfaces = PRODUCTS.filter(({ key }) => key !== CORE.key);
 ---
 
-<section class="py-14 sm:py-20">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6">
-    {
-      /* Pill, then one line. The cards say the rest, and the shots say it faster than a
-        paragraph would — but the heading alone floated without a section label above it.
-        Same pill as the Operations Layer section, so the site reads as one system. */
-    }
+<section class="ph py-14 sm:py-20">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6">
     <div class="text-center mb-10">
       <p
         class="inline-flex items-center px-5 py-2 rounded-full border-2 border-primary bg-primary/10 text-sm font-semibold text-primary uppercase tracking-[0.2em] mb-5"
       >
-        Operations
+        Operational surfaces
       </p>
-      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">One core. Every surface it reaches.</h2>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-balance">
+        Bring it to the software you already have.
+      </h2>
     </div>
 
-    {
-      /* Two up from md, and it stays two up. Three across a 13" laptop already made each 4:3
-        frame small enough that the screenshots stopped being readable; four would be worse,
-        and a card whose picture cannot be read is a card with a decoration on it. A 2x2 also
-        pairs the products the way the suite does — the two you can look at today on the top
-        row, the two under Govern it and Run it below. */
-    }
-    <div class="grid gap-5 md:grid-cols-2">
+    <a href={CORE.href} class="ph-card ph-core group" data-live>
+      <div class="ph-text">
+        <ProductMark icon={CORE.icon} />
+        <h3>{CORE.name}</h3>
+        <p>{CORE.description}</p>
+        <span class="ph-go">Go</span>
+      </div>
+      <div class="ph-pic ph-rule" aria-hidden="true" data-markdown-omit>
+        <p class="ph-step">
+          <i><b><Icon name="tabler:player-play-filled" /> Play</b></i>
+          <span><strong>Press Play</strong> Viewer</span>
+        </p>
+        <p class="ph-set">
+          Players&#32;
+          <span class="ph-pick"><i></i><b>1</b><b>2</b><b>4</b></span>
+        </p>
+        <p class="ph-code">
+          <span>when playing ≥ <b class="ph-turn"><i>2</i><i>4</i></b></span>
+          <span>then deny</span>
+        </p>
+      </div>
+    </a>
+
+    <div class="ph-wires" aria-hidden="true" data-live><i></i><i></i><i></i></div>
+
+    <div class="ph-surfaces">
       {
-        products.map(({ name, verb, icon, headline, body, href, cta, status, image, imageLoading, panel, alt }) => (
-          <a
-            href={href}
-            class="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/50 transition-colors duration-200 hover:border-primary/50 hover:bg-slate-900/80"
-          >
-            {/* Name and claim first, picture second. A shot of a panel is only legible once
-                you know which product it belongs to — led with, it asks a visitor to decode
-                a screenshot before they have been told what they are looking at. Reading
-                order is now the order the card is understood: whose it is, what it claims,
-                then the proof. */}
-            <div class="p-6 sm:p-7 pb-5">
-              <div class="flex items-center gap-2.5 mb-4">
-                <ProductMark icon={icon} />
-                <span class="text-base font-bold text-white">{name}</span>
-                <span class="ml-auto rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary whitespace-nowrap">
-                  {status}
-                </span>
-              </div>
-
-              <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">{verb}</p>
-              <h3 class="text-xl font-bold text-white mb-2.5 leading-snug">{headline}</h3>
-              <p class="text-sm text-muted leading-relaxed">{body}</p>
-            </div>
-
-            {/* Both sources are captured at 4:3, so they fill this frame edge to edge with
-                nothing letterboxed and nothing cropped at render time. The core's panel is
-                captured with room to spare; the Overlay shot takes its crop out of the host
-                app's left side so the whole docked panel survives.
-
-                mt-auto pushes the frame down to sit on the CTA, so the two cards in a row
-                line their pictures up even when one has a line more copy than the other.
-                Top-aligned images did that for free; with the text above them it has to be
-                asked for. */}
-            <div class="mt-auto border-y border-white/10 bg-page">
-              {image ? (
-                <Image
-                  src={image}
-                  alt={alt}
-                  widths={productShotWidths}
-                  sizes={productShotSizes}
-                  class="aspect-[4/3] w-full object-cover"
-                  {...(imageLoading === 'priority'
-                    ? { priority: true }
-                    : { loading: 'eager' as const, decoding: 'sync' as const })}
-                />
-              ) : (
-                <div class="aspect-[4/3] w-full p-3 flex">
-                  {panel === 'api' ? (
-                    <ApiCoveragePanel variant="card" class="w-full" />
-                  ) : (
-                    <AgentCoveragePanel variant="card" class="w-full" />
-                  )}
-                </div>
+        surfaces.map(({ key, name, href, icon, description }) => (
+          <a href={href} class="ph-card group" data-live>
+            <div class={`ph-pic ph-${key}`} aria-hidden="true" data-markdown-omit>
+              {key === 'ui-operations' && (
+                <>
+                  <p class="ph-bar">
+                    <i />
+                    <i />
+                    <i />
+                    <span>starflix.example</span>
+                  </p>
+                  <div class="ph-page">
+                    <Film />
+                    <p class="ph-brand">
+                      <Logo /> Starflix
+                    </p>
+                    <p class="ph-front">
+                      <strong>The Long Orbit</strong>
+                      <b>
+                        <Icon name="tabler:player-play-filled" /> Play&#32;
+                        <i class="ph-aim" />
+                      </b>
+                    </p>
+                    <div class="ph-panel">
+                      <p>
+                        <Icon name={icon} />
+                        <strong>Press Play</strong>
+                      </p>
+                      <p>
+                        Who <span>Viewer</span>
+                      </p>
+                      <p>
+                        Players&#32;
+                        <span class="ph-pick">
+                          <i />
+                          <b>1</b>
+                          <b>2</b>
+                          <b>4</b>
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+              {key === 'api-operations' && (
+                <>
+                  <p class="ph-call">
+                    <b>POST</b> /plays
+                  </p>
+                  <p class="ph-sent">
+                    {'{ '}"title": <em>"the-long-orbit"</em>
+                    {' }'}
+                  </p>
+                  <p class="ph-got">
+                    <b>403</b>
+                    <span>
+                      Only four players at once.
+                      <small>players-at-once</small>
+                    </span>
+                  </p>
+                </>
+              )}
+              {key === 'agent-operations' && (
+                <>
+                  <p class="ph-ask">Play The Long Orbit.</p>
+                  <p class="ph-tool">
+                    <Icon name={icon} />
+                    <span>
+                      movies-play <small>Refused</small>
+                    </span>
+                  </p>
+                  <p class="ph-reply">Only four players at once. Shall I stop one?</p>
+                </>
               )}
             </div>
-
-            {/* A button rather than a text link. Outlined rather than filled: the filled
-                green is the waitlist everywhere else on the site, and two greens competing in
-                one viewport would make neither mean anything. It fills on hover, so the
-                affordance is obvious. */}
-            <div class="p-6 sm:p-7 pt-5">
-              <span class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary transition-colors duration-200 group-hover:bg-primary group-hover:border-primary group-hover:text-white">
-                {cta}
-                <Icon
-                  name="tabler:arrow-right"
-                  class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </span>
+            <div class="ph-text">
+              <ProductMark icon={icon} />
+              <h3>{name}</h3>
+              <p>{description}</p>
+              <span class="ph-go">Go</span>
             </div>
           </a>
         ))
       }
     </div>
-
-    {
-      /* The fourth surface, stated rather than sold. Naming it here is the cheapest way to
-        show the shape of the suite — one product per place your software meets somebody —
-        without a card that promises a page we have not built. */
-    }
-    <p class="mt-6 text-center text-sm text-slate-500">
-      CLI Operations — the same controls around the commands your team runs — is planned.
-    </p>
   </div>
 </section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const live = document.querySelectorAll<HTMLElement>('.ph [data-live]');
+    if (!live.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const left = new AbortController();
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          target.setAttribute('data-run', '');
+          seen.unobserve(target);
+        }
+      },
+      { threshold: 0.6 }
+    );
+    // Once more for the card that is looked at, without the wait for the cards before it.
+    const again = ({ currentTarget }: Event) => {
+      const card = currentTarget as HTMLElement;
+      const moves = card.getAnimations({ subtree: true }).filter((move) => 'animationName' in move);
+      if (!moves.length || moves.some(({ playState }) => playState !== 'finished')) return;
+      const wait = parseFloat(getComputedStyle(card).getPropertyValue('--at')) * 1000;
+      for (const move of moves) {
+        move.currentTime = wait;
+        move.play();
+      }
+    };
+    for (const card of live) {
+      seen.observe(card);
+      card.addEventListener('mouseenter', again, { signal: left.signal });
+      card.addEventListener('focus', again, { signal: left.signal });
+    }
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        left.abort();
+        seen.disconnect();
+      },
+      { once: true }
+    );
+  });
+</script>
+
+<style>
+  .ph {
+    --teal: #2dd4bf;
+    --ink: #042f2a;
+    --back: #050709;
+    --raised: #11151a;
+    --line: #1c2126;
+    --edge: #333b42;
+    --quiet: #a1a1aa;
+    --warn: #fbbf24;
+    /* The colours of the film and the sign, which come from the tour. */
+    --st-teal: var(--teal);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* --- The cards --- */
+
+  .ph-card {
+    /* When a card begins. In a row they go one after the other. */
+    --at: 0s;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 1rem;
+    background: rgb(13 20 38);
+    transition: border-color 0.2s;
+  }
+  .ph-card:is(:hover, :focus-visible) {
+    border-color: var(--teal);
+  }
+  .ph-text {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 0.1rem 0.85rem;
+    padding: 0.95rem 1.1rem 1.05rem;
+  }
+  .ph-text > :global(:first-child),
+  .ph-go {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .ph-text h3 {
+    color: #fff;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .ph-text p {
+    grid-column: 2;
+    color: var(--aw-color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .ph-go {
+    grid-column: 3;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--teal);
+    border-radius: 99px;
+    color: var(--teal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .ph-card:is(:hover, :focus-visible) .ph-go {
+    background: var(--teal);
+    color: var(--ink);
+  }
+
+  /* --- The pictures --- */
+
+  .ph-pic {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px) 0 0 / 18px 18px,
+      var(--back);
+    color: #f4f4f5;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .ph-pic p {
+    margin: 0;
+  }
+  .ph-pic :global(svg) {
+    flex: none;
+  }
+  .ph-pick {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(3, 1.9em);
+    padding: 0.2em;
+    border: 1px solid var(--edge);
+    border-radius: 0.6em;
+    background: var(--back);
+    text-align: center;
+  }
+  .ph-pick > i {
+    position: absolute;
+    top: 0.2em;
+    bottom: 0.2em;
+    left: 0.2em;
+    width: 1.9em;
+    border-radius: 0.4em;
+    background: var(--teal);
+    translate: 200% 0;
+  }
+  .ph-pick > b {
+    position: relative;
+    padding-block: 0.12em;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .ph-pick > b:last-child {
+    color: var(--ink);
+  }
+
+  .ph-rule {
+    display: grid;
+    grid-template: auto auto / auto auto;
+    place-content: center;
+    align-items: center;
+    gap: 0.9em clamp(0.8em, 3vw, 1.5em);
+    padding: 1.2em 0.9em;
+  }
+  .ph-step {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.4em 0.9em 0.4em 0.4em;
+    border: 1.5px solid var(--teal);
+    border-radius: 0.8em;
+    background: #0a0d10;
+  }
+  .ph-step > i {
+    padding: 0.75em 0.8em;
+    border-radius: 0.5em;
+    background: linear-gradient(170deg, #1d1147, #2a1650);
+    font-style: normal;
+  }
+  .ph-step b,
+  .ph-front > b {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    border-radius: 99px;
+    background: var(--teal);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .ph-step b {
+    padding: 0.25em 0.8em;
+  }
+  .ph-step :global(svg),
+  .ph-front :global(svg) {
+    width: 0.95em;
+    height: 0.95em;
+  }
+  .ph-step > span {
+    display: grid;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .ph-step strong {
+    color: #fff;
+  }
+  .ph-set {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    color: var(--quiet);
+  }
+  .ph-code {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 0 0.7em;
+    color: #d4d4d8;
+    font-family: var(--mono);
+  }
+  .ph-turn {
+    display: inline-grid;
+    overflow: hidden;
+    vertical-align: bottom;
+    color: var(--teal);
+  }
+  .ph-turn i {
+    grid-area: 1 / 1;
+    font-style: normal;
+  }
+  .ph-turn i:first-child {
+    visibility: hidden;
+  }
+
+  .ph-surfaces .ph-pic {
+    height: 12.5em;
+    border-bottom: 1px solid rgb(255 255 255 / 10%);
+  }
+
+  /* The app that you have, and what the panel says about the thing under the pointer. */
+  .ph-ui-operations {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ph-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.4em 0.8em;
+    background: #1a1f25;
+    color: #c4c4cc;
+    font-size: 0.85em;
+  }
+  .ph-bar i {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 9px;
+    background: #f87171;
+  }
+  .ph-bar i:nth-child(2) {
+    background: #fbbf24;
+  }
+  .ph-bar i:nth-child(3) {
+    background: #34d399;
+  }
+  .ph-bar span {
+    margin-left: 0.8em;
+  }
+  .ph-page {
+    position: relative;
+    overflow: hidden;
+  }
+  .ph-brand {
+    position: absolute;
+    top: 0.7em;
+    left: 1em;
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    font-weight: 700;
+  }
+  .ph-front {
+    position: absolute;
+    bottom: 1.15em;
+    left: 1em;
+    display: grid;
+    justify-items: start;
+    gap: 0.6em;
+  }
+  .ph-front strong {
+    color: #fff;
+    font-size: 1.25em;
+  }
+  .ph-front > b {
+    padding: 0.35em 1.1em;
+  }
+  .ph-aim {
+    position: absolute;
+    inset: -0.4em;
+    border: 1.5px dashed #fff;
+    border-radius: 0.6em;
+  }
+  .ph-panel {
+    position: absolute;
+    top: 0.9em;
+    right: 0.9em;
+    bottom: 0.9em;
+    display: grid;
+    align-content: space-evenly;
+    padding: 0.3em 0.85em;
+    border: 1px solid var(--teal);
+    border-radius: 0.8em;
+    background: rgb(5 7 9 / 92%);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
+  }
+  .ph-panel p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8em;
+    color: var(--quiet);
+  }
+  .ph-panel p:first-child {
+    justify-content: start;
+    gap: 0.45em;
+    color: var(--teal);
+  }
+  .ph-panel :is(strong, p > span:not(.ph-pick)) {
+    color: #fff;
+  }
+  .ph-panel :global(svg) {
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  .ph-api-operations,
+  .ph-agent-operations {
+    display: grid;
+    align-content: center;
+    gap: 0.8em;
+    padding: 0.9em 1.1em;
+  }
+  .ph-call,
+  .ph-sent,
+  .ph-tool,
+  .ph-got small {
+    font-family: var(--mono);
+  }
+  .ph-call {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.35em 0.5em;
+    border: 1px solid var(--edge);
+    border-radius: 0.6em;
+    background: var(--raised);
+  }
+  .ph-call b,
+  .ph-got b {
+    padding: 0.15em 0.55em;
+    border-radius: 0.4em;
+    background: var(--teal);
+    color: var(--ink);
+    font-size: 0.92em;
+  }
+  .ph-sent {
+    padding-left: 0.6em;
+    color: var(--quiet);
+  }
+  .ph-sent em {
+    color: #7dd3fc;
+    font-style: normal;
+  }
+  .ph-got {
+    display: flex;
+    align-items: start;
+    gap: 0.7em;
+    padding: 0.5em;
+    border: 1px solid rgb(251 191 36 / 55%);
+    border-radius: 0.6em;
+    background: #17130a;
+    color: #ffe3a8;
+  }
+  .ph-got b {
+    background: var(--warn);
+    color: #291d00;
+    font-family: var(--mono);
+  }
+  .ph-got span {
+    display: grid;
+  }
+  .ph-got small {
+    color: var(--quiet);
+    font-size: 0.92em;
+  }
+
+  .ph-ask,
+  .ph-reply {
+    justify-self: end;
+    max-width: 88%;
+    padding: 0.5em 0.9em;
+    border-radius: 1em 1em 0.25em;
+    background: #134e48;
+    color: #fff;
+  }
+  .ph-reply {
+    justify-self: start;
+    border-radius: 1em 1em 1em 0.25em;
+    background: #1b2027;
+  }
+  .ph-tool {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    color: #d4d4d8;
+  }
+  .ph-tool :global(svg) {
+    width: 1.5em;
+    height: 1.5em;
+    color: var(--teal);
+  }
+  .ph-tool span {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.2em 0.3em 0.2em 0.7em;
+    border: 1px solid var(--edge);
+    border-radius: 0.6em;
+    background: var(--raised);
+  }
+  .ph-tool small {
+    padding: 0.1em 0.6em;
+    border-radius: 0.4em;
+    background: var(--warn);
+    color: #291d00;
+    font-family: var(--aw-font-sans, inherit);
+    font-size: 0.92em;
+    font-weight: 700;
+  }
+
+  /* --- What joins them, with the round ends of a rung --- */
+
+  .ph-wires {
+    position: relative;
+    height: 1.75rem;
+  }
+  .ph-wires i {
+    display: none;
+    position: absolute;
+    inset-block: 0;
+    border: 0 solid var(--teal);
+  }
+  .ph-wires i:nth-child(2) {
+    display: block;
+    left: calc(50% - 1px);
+    border-left-width: 2px;
+  }
+  .ph-surfaces {
+    display: grid;
+    gap: 1.75rem;
+    /* Under each other, one line goes on behind the cards. */
+    background: linear-gradient(var(--teal), var(--teal)) center / 2px 100% no-repeat;
+  }
+
+  @media (min-width: 560px) and (max-width: 959px) {
+    .ph-surfaces .ph-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .ph-surfaces .ph-pic {
+      height: 100%;
+      min-height: 12.5em;
+      border-right: 1px solid rgb(255 255 255 / 10%);
+      border-bottom: 0;
+    }
+  }
+  @media (min-width: 560px) {
+    .ph-core {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      align-items: center;
+    }
+    .ph-core .ph-pic {
+      order: 1;
+      height: 100%;
+      border-left: 1px solid rgb(255 255 255 / 10%);
+    }
+  }
+  @media (max-width: 559px) {
+    .ph-rule {
+      font-size: clamp(10.5px, 3.1vw, 13px);
+    }
+    .ph-core .ph-pic {
+      order: -1;
+      border-bottom: 1px solid rgb(255 255 255 / 10%);
+    }
+  }
+  @media (min-width: 960px) {
+    .ph-core {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: 1rem;
+    }
+    .ph-rule {
+      display: flex;
+      justify-content: space-evenly;
+      gap: 1.5em;
+      font-size: 14px;
+    }
+    .ph-code {
+      display: grid;
+    }
+    .ph-surfaces {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      background: none;
+    }
+    .ph-surfaces .ph-card:nth-child(1) {
+      --at: 1.1s;
+    }
+    .ph-surfaces .ph-card:nth-child(2) {
+      --at: 1.9s;
+    }
+    .ph-surfaces .ph-card:nth-child(3) {
+      --at: 2.7s;
+    }
+    .ph-wires {
+      height: 2.5rem;
+    }
+    .ph-wires i:is(:first-child, :last-child) {
+      display: block;
+      top: calc(50% - 1px);
+      width: calc((100% - 2rem) / 3 + 1rem);
+      border-top-width: 2px;
+    }
+    .ph-wires i:first-child {
+      right: 50%;
+      border-left-width: 2px;
+      border-top-left-radius: 12px;
+    }
+    .ph-wires i:last-child {
+      left: 50%;
+      border-right-width: 2px;
+      border-top-right-radius: 12px;
+    }
+  }
+
+  /* --- It happens once --- */
+
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    [data-run] {
+      --play: running;
+    }
+    .ph-pick > i,
+    .ph-pick > b:is(:nth-child(3), :last-child),
+    .ph-turn > i,
+    .ph-aim,
+    .ph-panel,
+    .ph-tool,
+    .ph-got,
+    .ph-reply {
+      animation: 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) calc(var(--at) + var(--then, 0s)) both;
+      animation-play-state: var(--play, paused);
+    }
+    .ph-rule {
+      --then: 0.5s;
+    }
+    .ph-pick > i {
+      animation-name: ph-slide;
+    }
+    .ph-pick > b:nth-child(3) {
+      animation-name: ph-two;
+    }
+    .ph-pick > b:last-child {
+      animation-name: ph-four;
+    }
+    .ph-turn > i:first-child {
+      visibility: visible;
+      animation-name: ph-out;
+    }
+    .ph-turn > i:last-child {
+      animation-name: ph-in;
+    }
+    .ph-aim {
+      animation-name: ph-aim;
+    }
+    .ph-panel {
+      --then: 0.25s;
+      animation-name: ph-pop;
+    }
+    .ph-panel .ph-pick {
+      --then: 0.9s;
+    }
+    .ph-tool,
+    .ph-got,
+    .ph-reply {
+      --then: 0.3s;
+      animation-name: ph-rise;
+    }
+    .ph-reply {
+      --then: 0.8s;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-width: 960px) {
+    .ph-wires i {
+      animation: ph-down 0.45s 0.8s both;
+      animation-play-state: var(--play, paused);
+    }
+    .ph-wires i:first-child {
+      animation-name: ph-left;
+    }
+    .ph-wires i:last-child {
+      animation-name: ph-right;
+    }
+  }
+  @keyframes ph-slide {
+    from {
+      translate: 100% 0;
+    }
+  }
+  @keyframes ph-two {
+    from {
+      color: var(--ink);
+    }
+  }
+  @keyframes ph-four {
+    from {
+      color: var(--quiet);
+    }
+  }
+  @keyframes ph-out {
+    to {
+      translate: 0 -110%;
+    }
+  }
+  @keyframes ph-in {
+    from {
+      translate: 0 110%;
+    }
+  }
+  @keyframes ph-down {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes ph-left {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes ph-right {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes ph-aim {
+    from {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+  @keyframes ph-pop {
+    from {
+      opacity: 0;
+      translate: -0.8em 0.6em;
+      scale: 0.9;
+    }
+  }
+  @keyframes ph-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.7em;
+    }
+  }
+</style>

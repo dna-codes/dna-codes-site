@@ -1,10 +1,10 @@
-// Genome validation — the gate that makes the /playground page's claim checkable.
+// Genome validation — the gate that makes the claim on the company pages checkable.
 //
 // Four passes, in the order a failure is most useful to read:
 //
 //   1. Schema     — every compiled document validated against @dna-codes/dna-schemas with Ajv.
 //                   This is the pass that matters: if it goes green, the artifacts on the
-//                   landing page really did come out of documents our own published schemas
+//                   company pages really did come out of documents our own published schemas
 //                   accept.
 //   2. Integrity  — cross-references the schemas cannot express. A task's actor must be a
 //                   declared Role; a route's page must exist; a connection's endpoints must be

@@ -41,7 +41,7 @@ const trial = PLANS.find((p) => p.trialDays)!;
     <div id="fair-use" class="mt-10 max-w-5xl mx-auto border-t border-white/10 pt-6 text-xs text-slate-400">
       <h3 class="font-bold text-slate-300">Fair use</h3>
       <p class="mt-2 max-w-3xl leading-relaxed">
-        An Action is one thing done for real in the business, such as one refund. Modelling, reading, approving and
+        An Action is one thing done for real in the business, such as one refund. Modeling, reading, approving and
         rehearsing never count. Each plan has a limit on the Actions we host in a month, by people and agents together.
         Actions are not for sale: at the limit, the next Action is refused and nothing is charged.
       </p>
@@ -99,6 +99,11 @@ const trial = PLANS.find((p) => p.trialDays)!;
           'No. A plan pays for the Studio, and Actions are not for sale. The fair-use limit is in the small print under the comparison.',
       },
       {
+        title: 'What are AI credits for?',
+        description:
+          'The Studio’s own AI uses them to draft your model and to answer questions about it. Reading, searching, drawing, rehearsing and publishing use none, and neither does modeling with your own Claude or ChatGPT. Credits start again each month and do not carry over. At zero, only the Studio’s AI stops.',
+      },
+      {
         title: 'Do I pay for agents?',
         description:
           'No. Agents are free on every plan and do not count as users. The Actions they perform count toward the fair-use limit, as a person’s do.',
@@ -113,12 +118,10 @@ const trial = PLANS.find((p) => p.trialDays)!;
   <CallToAction
     actions={[
       { variant: 'primary', text: PRICING_CTA.text, href: PRICING_CTA.href },
-      { text: 'Open the Playground', href: '/playground/' },
+      { text: 'Explore the products', href: '/operations/' },
     ]}
   >
-    <Fragment slot="title">Early access</Fragment>
-    <Fragment slot="subtitle">
-      Tell us how your team works today. Until the Studio opens, the Playground shows whole companies modelled in DNA.
-    </Fragment>
+    <Fragment slot="title">Tell us how your team works</Fragment>
+    <Fragment slot="subtitle"> DNA Studio is not open yet. Join the waitlist and a person will reply. </Fragment>
   </CallToAction>
 </Layout>

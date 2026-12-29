@@ -57,26 +57,13 @@ byte-identical documents.
 ### Requirement: Six industries are supported at launch
 
 The corpus SHALL cover E-commerce, Health care, M&A, Security & compliance, Financial services,
-and Professional services. Each industry SHALL declare a stable key, a display name, and a value
-proposition stating what DNA models for that industry.
-
-The value propositions for the two specified industries SHALL be:
-
-- **M&A** — operational modelling and business valuation
-- **E-commerce** — modelling across inventory, catalog, and fulfillment
+and Professional services. Each industry SHALL declare a stable key and a display name.
 
 #### Scenario: Every supported industry is complete
 
 - **WHEN** the industry metadata is read
-- **THEN** each of the six industries MUST declare a key, a display name, a value proposition, and
-  a spotlight set
+- **THEN** each of the six industries MUST declare a key and a display name
 - **AND** each MUST have a corresponding genome file
-
-#### Scenario: Specified value propositions are preserved
-
-- **WHEN** the M&A and E-commerce entries are read
-- **THEN** their value propositions MUST state operational modelling and business valuation, and
-  modelling across inventory, catalog, and fulfillment, respectively
 
 ### Requirement: Each genome clears a minimum ontology bar
 
@@ -196,31 +183,24 @@ chosen so that the industry's value proposition is self-evident from the artifac
 ### Requirement: Adding an industry is a data change
 
 Supporting an additional industry SHALL require only a new genome file and a new metadata entry.
-It SHALL NOT require changes to any output renderer, to the derivation layer, or to the landing
-page's markup.
+It SHALL NOT require changes to any output renderer, to the derivation layer, or to the markup of
+the company pages.
 
 #### Scenario: A seventh industry is added
 
 - **WHEN** a valid genome file and a metadata entry for a new industry are added
-- **THEN** that industry MUST appear as a selectable option
+- **THEN** that industry MUST get its card and its company page
 - **AND** every output type MUST be generatable for it with no renderer or page changes
 
-### Requirement: Genomes are loaded on demand
+### Requirement: No page ships the whole corpus
 
-The landing page's initial payload SHALL carry only industry metadata — keys, names, value
-propositions, and spotlight sets — and SHALL NOT eagerly ship every genome. A genome SHALL be
-loaded when its industry is selected.
+A page SHALL carry at most the one genome that it is about. No script in the browser SHALL import the
+corpus.
 
-#### Scenario: Initial load is metadata only
+#### Scenario: A company page carries its own genome
 
-- **WHEN** the landing page first loads with no industry selected
-- **THEN** the initial payload MUST NOT include the full resource graphs of all industries
-
-#### Scenario: Selection loads the genome
-
-- **WHEN** the visitor selects an industry
-- **THEN** that industry's genome MUST be loaded before generation runs
-- **AND** the page MUST remain responsive while it loads
+- **WHEN** a company page loads
+- **THEN** its payload MUST NOT include the resource graphs of the other industries
 
 ### Requirement: Every genome declares its provenance
 

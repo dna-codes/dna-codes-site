@@ -20,6 +20,11 @@ are the real ones.
 - **WHEN** a visitor reads the Enterprise plan
 - **THEN** its price MUST read as agreed with the customer
 
+#### Scenario: Enterprise users and AI credits are agreed
+
+- **WHEN** a visitor reads the users or the AI credits of the Enterprise plan
+- **THEN** each MUST read as agreed with the customer, and MUST NOT read as having no limit
+
 #### Scenario: The Studio is not open
 
 - **WHEN** a visitor activates the primary action of any plan before DNA Studio is open
@@ -66,7 +71,7 @@ what happens at the limit.
 
 - **WHEN** a visitor reads the small print
 - **THEN** it MUST say that an Action is one thing done for real in the business
-- **AND** it MUST say that modelling, reading, approving and rehearsing never count
+- **AND** it MUST say that modeling, reading, approving and rehearsing never count
 - **AND** it MUST say that nothing is charged at the limit
 
 ### Requirement: The page says who counts as a user
@@ -79,6 +84,18 @@ count as users. It SHALL say that viewers and agents are free on every plan.
 - **WHEN** a visitor reads the roles
 - **THEN** owner, designer and operator MUST read as counted
 - **AND** viewer MUST read as free on every plan
+
+### Requirement: The page says what AI credits are for
+
+Each plan SHALL show its AI credits a month on its card and in the comparison. The page SHALL say
+what uses credits, that modeling with the customer's own Claude or ChatGPT uses none, that unused
+credits do not carry over, and what stops when they run out.
+
+#### Scenario: A buyer uses their own Claude or ChatGPT
+
+- **WHEN** a visitor reads the AI credits row of the comparison
+- **THEN** it MUST say that credits are for the Studio's own AI
+- **AND** it MUST say that their own Claude or ChatGPT uses none
 
 ### Requirement: The Business trial is stated
 
@@ -123,7 +140,7 @@ published prices are the real ones.
 
 ### Requirement: The free tier's boundary is explained, not just stated
 
-**Reason**: The Free plan has no boundary on production keys. Its limits are users, workspaces and
-definitions.
+**Reason**: The Free plan has no boundary on production keys. Its limits are users, AI credits,
+workspaces and definitions.
 
 **Migration**: None.

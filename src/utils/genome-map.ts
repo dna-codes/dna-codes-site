@@ -2,7 +2,7 @@
 // answers.
 //
 // Both read a CompiledGenome and nothing else. Neither knows which genome it is looking at, the
-// same constraint the twelve Playground derivations in ./genome keep. Relative imports only, so
+// same constraint the twelve derivations in ./genome keep. Relative imports only, so
 // `node --test` can load this file directly.
 
 import type { CompiledGenome, DnaNoun, DnaRule } from './genome-types';
