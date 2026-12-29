@@ -23,7 +23,7 @@ import { AGENTS_START_HERE } from '~/utils/agent-front-door';
 const url = (path: string) => getCanonical(path);
 
 const plans = PLANS.map(({ name, yearlyPrice, monthlyPrice }) => {
-  if (yearlyPrice === null) return `${name} (priced with you)`;
+  if (yearlyPrice === null) return `${name} (contact for a price)`;
   if (yearlyPrice === 0) return `${name} (${priceLabel(0)})`;
   return `${name} (${priceLabel(yearlyPrice)} a month paid yearly, ${priceLabel(monthlyPrice)} paid monthly)`;
 }).join(', ');

@@ -25,6 +25,7 @@ offers a price for each Action, and Actions are not for sale.
 - **The comparison holds only what the plan document holds.** The rows for applications, history,
   API and agent features, SIEM export, provisioning, marketplace packs and support go.
 - **The add-ons go:** extra application, extra editor seat, extra year of history.
+- **Business stands out** as the recommended plan. Enterprise shows "Contact" in place of a price.
 - **The Business trial** is on the page: 14 days, no card.
 - **Every other page agrees.** The product pages and `/llms.txt` use the same plans. The
   structured data stops repeating a price for an Action.

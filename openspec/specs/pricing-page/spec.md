@@ -23,12 +23,18 @@ are the real ones.
 #### Scenario: Enterprise has no published price
 
 - **WHEN** a visitor reads the Enterprise plan
-- **THEN** its price MUST read as agreed with the customer
+- **THEN** its price MUST read "Contact"
 
 #### Scenario: Enterprise users and AI credits are agreed
 
 - **WHEN** a visitor reads the users or the AI credits of the Enterprise plan
 - **THEN** each MUST read as agreed with the customer, and MUST NOT read as having no limit
+
+#### Scenario: One plan is suggested
+
+- **WHEN** a visitor compares the plan cards
+- **THEN** the Business card MUST stand out from the others
+- **AND** it MUST say "Recommended" in text, and MUST NOT claim how many customers chose it
 
 #### Scenario: The Studio is not open
 

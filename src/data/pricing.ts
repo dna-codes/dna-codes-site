@@ -35,6 +35,8 @@ export interface Plan {
   features: PlanFeature[];
   /** Days of free use, with no card. */
   trialDays?: number;
+  /** The plan the page suggests. The site's own choice: the plan document has no such field. */
+  recommended?: boolean;
 }
 
 export const PLANS: Plan[] = [
@@ -77,6 +79,7 @@ export const PLANS: Plan[] = [
     actionsPerMonth: 100_000,
     features: ['required-review', 'single-sign-on', 'audit-log'],
     trialDays: 14,
+    recommended: true,
   },
   {
     key: 'enterprise',
@@ -159,12 +162,15 @@ export const ROLES: Role[] = [
 
 const number = new Intl.NumberFormat('en-US');
 
-/** A price in dollars. A null price is agreed with the customer. */
-export const priceLabel = (price: number | null) => (price === null ? 'Agreed' : `$${number.format(price)}`);
+/** What the page shows for anything agreed with the customer. */
+const CONTACT = 'Contact';
 
-/** A limit on its own, for a table cell: "5", "No limit" or "Contact us". */
+/** A price in dollars. A null price is agreed with the customer. */
+export const priceLabel = (price: number | null) => (price === null ? CONTACT : `$${number.format(price)}`);
+
+/** A limit on its own, for a table cell: "5", "No limit" or "Contact". */
 export const limitLabel = (limit: Limit) => {
-  if (limit === 'agreed') return 'Contact us';
+  if (limit === 'agreed') return CONTACT;
   return limit === null ? 'No limit' : number.format(limit);
 };
 
@@ -177,7 +183,7 @@ export const limitPhrase = (limit: Limit, { one, many, per }: (typeof LIMITS)[nu
 
 export const sentenceCase = (text: string) => text[0].toUpperCase() + text.slice(1);
 
-export const actionsLabel = (actions: number | null) => (actions === null ? 'Agreed' : number.format(actions));
+export const actionsLabel = (actions: number | null) => (actions === null ? CONTACT : number.format(actions));
 
 /** What a plan has that the plan before it does not. */
 export function addedFeatures(plan: Plan) {

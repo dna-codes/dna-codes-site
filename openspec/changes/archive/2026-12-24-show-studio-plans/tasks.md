@@ -23,6 +23,7 @@
 - [x] 4.1 Merge `main`: the Playground and the status labels are gone, so the page names neither.
 - [x] 4.2 Set the users of each plan, and add AI credits to the cards, the comparison and the
       questions.
+- [x] 4.3 Highlight Business as the recommended plan, and show "Contact" for Enterprise.
 
 ## 5. Checks
 
