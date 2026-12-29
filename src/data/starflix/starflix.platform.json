@@ -1,0 +1,36 @@
+{
+  "dna": "platform/v1",
+  "id": "starflix-platform",
+  "name": "Starflix platform",
+  "description": "What runs Starflix: one cell for each step of the work, and the places other people own.",
+  "serves": ["starflix"],
+  "components": [
+    {
+      "id": "titles",
+      "runtime": "container",
+      "serves": ["starflix/screens"],
+      "performs": ["movies/pick"],
+      "stores": ["movies/title"]
+    },
+    {
+      "id": "play",
+      "runtime": "container",
+      "serves": ["starflix/voice", "starflix/play-tools"],
+      "performs": ["movies/play"],
+      "stores": ["movies/viewing"]
+    },
+    {
+      "id": "video",
+      "runtime": "container",
+      "performs": ["movies/stream"]
+    }
+  ],
+  "hosts": [
+    {
+      "id": "claude",
+      "name": "Claude",
+      "serves": ["starflix/play-tools"]
+    }
+  ],
+  "environments": ["staging", "production"]
+}

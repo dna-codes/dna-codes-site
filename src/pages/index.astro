@@ -1,11 +1,11 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 import Hero from '~/components/widgets/Hero.astro';
-import DnaHelix from '~/components/DnaHelix.astro';
+import PageStrand from '~/components/page-strand/PageStrand.astro';
+import StudioTour from '~/components/studio-tour/StudioTour.astro';
 // import BiggerPicture from '~/components/widgets/BiggerPicture.astro';
 // import OverlayTeaser from '~/components/widgets/OverlayTeaser.astro';
 import ProductsHighlight from '~/components/widgets/ProductsHighlight.astro';
-import { productShotPreloads, productShotSizes } from '~/data/product-shots';
 import SocialProof from '~/components/widgets/SocialProof.astro';
 // import ProductLayer from '~/components/widgets/ProductLayer.astro';
 // import TechnologyLayer from '~/components/widgets/TechnologyLayer.astro';
@@ -22,68 +22,33 @@ const metadata = {
 
 <Layout metadata={metadata}>
   <link slot="head" rel="alternate" type="text/markdown" href="/index.md" title="Markdown version" />
-  <!--
-    The two product shots are the LCP element. Preload the same srcset the cards
-    render so the request is in flight before the parser reaches the images.
-    The first is high priority. The second is discovered early and stays behind it.
-  -->
-  <link
-    slot="head"
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href={productShotPreloads[0].src}
-    imagesrcset={productShotPreloads[0].srcSet.attribute}
-    imagesizes={productShotSizes}
-    fetchpriority="high"
-  />
-  <link
-    slot="head"
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href={productShotPreloads[1].src}
-    imagesrcset={productShotPreloads[1].srcSet.attribute}
-    imagesizes={productShotSizes}
-  />
-  <Hero
-    tagline="AI-native operations"
-    actions={[
-      { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
-      { text: 'Playground', href: '/playground/' },
-    ]}
-  >
-    <DnaHelix
-      slot="bg"
-      orientation="horizontal"
-      helixWidth={120}
-      nodeSize={12}
-      filled
-      style="height:58%;margin-top:5%"
-    />
+  <!-- One strand of DNA for the whole page. It crosses the hero, stays at the right, and fills in the
+       Studio with its rungs. -->
+  <PageStrand>
+    <div data-strand-hero>
+      <Hero tagline="AI-native operations" actions={[{ variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF }]}>
+        <Fragment slot="title">
+          Your <span class="text-accent">living</span>&#32;<br />
+          operating model
+        </Fragment>
 
-    <Fragment slot="title">
-      Your <span class="text-accent">living</span>&#32;<br />
-      operating model
-    </Fragment>
+        <Fragment slot="subtitle">
+          <span class="block text-balance">The future of work runs on a company's DNA</span>
+        </Fragment>
+      </Hero>
+    </div>
 
-    <Fragment slot="subtitle">
-      The future of work is humans + agents.&#32;<br />
-      DNA is the structure and engine behind it.
-    </Fragment>
-  </Hero>
+    <!-- <BiggerPicture /> -->
 
-  <!-- <BiggerPicture /> -->
+    <!-- The argument first, as one made-up company in a preview of the Studio. Then what of it there is
+       today: the core, and the same rule at work on each of its surfaces. -->
+    <StudioTour />
 
-  <!-- Straight from the headline into the core and its surfaces, each carrying a real shot
-       of itself. The lens demo that used to occupy this space asked a visitor to understand
-       "one model, many views" before they knew what either product was; it now runs on
-       /operations, where that argument has something to attach to. -->
-  <ProductsHighlight />
+    <div><ProductsHighlight /></div>
 
-  <!-- Arrow connector (ops → product) — re-enable with <OverlayTeaser /> below when
+    <!-- Arrow connector (ops → product) — re-enable with <OverlayTeaser /> below when
        the Overlay launch goes public. -->
-  <!-- <div class="flex flex-col items-center -mt-8 -mb-8 relative z-10">
+    <!-- <div class="flex flex-col items-center -mt-8 -mb-8 relative z-10">
     <div class="w-0.5 h-12 bg-gradient-to-b from-primary/60 to-primary"></div>
     <div
       class="w-10 h-10 rounded-full border-2 border-primary bg-primary/10 shadow-[0_0_24px_rgba(13,148,136,0.5)] flex items-center justify-center"
@@ -95,8 +60,8 @@ const metadata = {
 
   <OverlayTeaser /> -->
 
-  <!-- Arrow connector (product → technology) -->
-  <!-- <div class="flex flex-col items-center -mt-8 -mb-8 relative z-10">
+    <!-- Arrow connector (product → technology) -->
+    <!-- <div class="flex flex-col items-center -mt-8 -mb-8 relative z-10">
     <div class="w-0.5 h-12 bg-gradient-to-b from-primary/60 to-primary"></div>
     <div
       class="w-10 h-10 rounded-full border-2 border-primary bg-primary/10 shadow-[0_0_24px_rgba(13,148,136,0.5)] flex items-center justify-center"
@@ -108,23 +73,28 @@ const metadata = {
 
   <TechnologyLayer /> -->
 
-  <SocialProof
-    note="Building at the intersection of operations and engineering. One shared model across disciplines."
-  />
+    <div data-strand-by>
+      <SocialProof
+        note="Building at the intersection of operations and engineering. One shared model across disciplines."
+      />
+    </div>
 
-  <CallToAction
-    actions={[
-      { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
-      { text: 'Explore the products', href: '/operations/' },
-    ]}
-  >
-    <Fragment slot="title">
-      Bring order<br class="block sm:hidden" />
-      <span class="sm:whitespace-nowrap">&nbsp;to your ops.</span>
-    </Fragment>
+    <div data-strand-end>
+      <CallToAction
+        actions={[
+          { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
+          { text: 'Explore the products', href: '/operations/' },
+        ]}
+      >
+        <Fragment slot="title">
+          Bring order<br class="block sm:hidden" />
+          <span class="sm:whitespace-nowrap">&nbsp;to your ops.</span>
+        </Fragment>
 
-    <Fragment slot="subtitle"> Encode your processes. Give your team a single source of truth. </Fragment>
-  </CallToAction>
+        <Fragment slot="subtitle"> Encode your processes. Give your team a single source of truth. </Fragment>
+      </CallToAction>
+    </div>
+  </PageStrand>
 </Layout>
 
 <!-- Rotating word script (re-enable with hero-rotating-word title above)

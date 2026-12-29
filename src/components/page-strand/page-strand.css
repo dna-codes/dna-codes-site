@@ -1,0 +1,49 @@
+/* One strand for a whole page. See PageStrand.astro. */
+
+.ps {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.ps-strand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.ps[data-ready] .ps-strand {
+  opacity: 1;
+}
+.ps-over {
+  position: relative;
+  z-index: 1;
+}
+
+/* The strand passes behind these, so they are solid. The colours are the ones they have over the page today. */
+.ps [data-strand-by] .rounded-2xl {
+  background-color: rgb(13 20 38);
+}
+.ps [data-strand-end] .shadow-xl {
+  background-color: rgb(10 15 30);
+}
+@media (min-width: 900px) {
+  .ps :is([data-strand-by], [data-strand-end]) {
+    padding-block: 5rem;
+  }
+}
+
+/* The strand has a column of its own wherever the page has no margin for it. */
+@media (max-width: 1279px) {
+  .ps-over > :not([data-strand-hero]) {
+    /* A section that makes this room itself says so. */
+    padding-right: var(--ps-aside, 5.5rem);
+  }
+}
+@media (max-width: 899px) {
+  .ps-over > :not([data-strand-hero]) {
+    padding-right: var(--ps-aside, 2.25rem);
+  }
+}

@@ -1,0 +1,39 @@
+---
+import Film from './Film.astro';
+import Logo from './Logo.astro';
+
+// Starflix on a TV, on a phone or in a browser. It is one app that knows where it is.
+export interface Props {
+  /** `tv`, `phone` or `web`. */
+  place: string;
+  name: string;
+  rule: string;
+}
+const { place, name, rule } = Astro.props;
+---
+
+<div class={`sf sf-${place}`}>
+  <Film />
+  {
+    place === 'phone' && (
+      <p class="sf-clock" aria-hidden="true">
+        <span>9:41</span>
+        <i />
+      </p>
+    )
+  }
+  <p class="sf-brand" aria-hidden="true">
+    <span><Logo /> Starflix</span>
+    {place !== 'phone' && <i>Films</i>}
+    {place !== 'phone' && <i>Series</i>}
+  </p>
+  <div class="sf-front">
+    <p class="sf-title">The Long Orbit</p>
+    <p class="sf-pin"><span>PIN</span><b aria-hidden="true"><i></i><i></i><i></i><i></i></b></p>
+    <p class="sf-no">{rule}</p>
+    <span class="sf-line" aria-hidden="true"><i></i></span>
+    <button type="button" data-do={place}
+      ><span data-label>Play</span><span class="sr-only">&#32;on the {name}</span></button
+    >
+  </div>
+</div>

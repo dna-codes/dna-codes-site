@@ -1,0 +1,30 @@
+---
+import './page-strand.css';
+
+// One strand of DNA for a whole page. It crosses the hero from left to right, stays at the right of
+// everything under it, and opens around the last call. page-strand.ts draws it, behind the content, and
+// finds its way by these marks:
+//
+//   data-strand-hero  where it starts
+//   data-strand-by    the last section that it passes beside
+//   data-strand-end   where it ends
+//
+// A section can take rungs out of it: see `Strand` in page-strand.ts, and the tour of the Studio.
+//
+// Without a script there is no strand, and the page is whole. With less motion asked for, the strand
+// is drawn once, and does not move.
+---
+
+<div class="ps" data-page-strand>
+  <canvas class="ps-strand" aria-hidden="true"></canvas>
+  <div class="ps-over">
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { mount } from './page-strand';
+  document.addEventListener('astro:page-load', () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-page-strand]:not([data-ready])')) mount(root);
+  });
+</script>

@@ -1,0 +1,28 @@
+{
+  "about": "What somebody can change on the page, as edits to movies.behaviour.json.",
+  "limits": [1, 2, 4],
+  "pin": {
+    "action": {
+      "id": "enter-pin",
+      "entity": "viewing",
+      "name": "Enter the PIN",
+      "description": "Show that a grown-up is there.",
+      "actors": ["viewer"],
+      "input": [{ "name": "pin", "type": "string" }],
+      "transition": { "from": ["picked"], "to": "unlocked" }
+    },
+    "operation": {
+      "id": "viewer-enters-pin",
+      "name": "Viewer enters the PIN",
+      "description": "Four digits.",
+      "action": "enter-pin",
+      "actor": "viewer"
+    },
+    "state": {
+      "id": "unlocking",
+      "name": "Enter the PIN",
+      "operations": ["viewer-enters-pin"],
+      "transitions": [{ "on": "viewer-enters-pin", "to": "starting" }]
+    }
+  }
+}
