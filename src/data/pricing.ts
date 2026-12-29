@@ -1,254 +1,195 @@
 import { WAITLIST_HREF, WAITLIST_TEXT } from '~/navigation';
 
-// Single source of truth for the suite ladder.
+// The plans of DNA Studio, defined once. The cards and the comparison on /pricing and the
+// pricing line in /llms.txt all read from here, so no page states a price or a limit itself.
 //
-// Two surfaces read this: the three-card strip on /ui-operations (answering "is this $200 or
-// $20,000") and the full comparison matrix on /pricing. They must never disagree, so
-// neither hard-codes a number.
+// The values copy the plan document in dna-codes-platform (the `plan` instances of
+// billing.json), which the agent host enforces. Add nothing here that document does not hold.
 
-export type TierKey = 'free' | 'starter' | 'team' | 'business' | 'enterprise';
+export type PlanKey = 'free' | 'team' | 'business' | 'enterprise';
 
-export interface Tier {
-  key: TierKey;
+export type PlanFeature =
+  'required-review' | 'single-sign-on' | 'audit-log' | 'directory-sync' | 'audit-streaming' | 'private-hosting';
+
+/** A number, null when the plan has no limit, or 'agreed' when it is agreed with the customer. */
+export type Limit = number | null | 'agreed';
+
+export interface Plan {
+  key: PlanKey;
   name: string;
-  /** Numeric monthly price, or null when quoted. */
-  price: number | null;
-  priceLabel: string;
-  period: string;
-  /** Who this is, in the buyer's own terms. */
-  audience: string;
-  /** The three or four lines that go on a card. */
-  highlights: string[];
-  featured?: boolean;
+  /** Who it is for. */
+  description: string;
+  /** Dollars a month when paid for a year. Null when priced with the customer. */
+  yearlyPrice: number | null;
+  /** Dollars a month when paid by the month. Null when priced with the customer. */
+  monthlyPrice: number | null;
+  /** Owners, designers and operators together. Viewers and agents do not count. */
+  users: Limit;
+  /** Credits a month for the Studio's own AI. A customer's own Claude or ChatGPT uses none. */
+  aiCredits: Limit;
+  workspaces: Limit;
+  /** DNA documents. */
+  definitions: Limit;
+  /** Fair use: the Actions DNA Codes hosts in a month. Null when agreed with the customer. */
+  actionsPerMonth: number | null;
+  features: PlanFeature[];
+  /** Days of free use, with no card. */
+  trialDays?: number;
+  /** The plan the page suggests. The site's own choice: the plan document has no such field. */
+  recommended?: boolean;
 }
 
-export const TIERS: Tier[] = [
+export const PLANS: Plan[] = [
   {
     key: 'free',
     name: 'Free',
-    price: 0,
-    priceLabel: '$0',
-    period: 'forever',
-    audience: 'Proving it to yourself.',
-    highlights: [
-      '1 application, development and staging only',
-      '1 editor, unlimited inspectors',
-      '7 days of history',
-      'No production key',
-    ],
-  },
-  {
-    key: 'starter',
-    name: 'Starter',
-    price: 99,
-    priceLabel: '$99',
-    period: 'per month',
-    audience: 'One team, one product, in production.',
-    highlights: [
-      '1 application',
-      '2 editors, 1 ratifier',
-      'Production keys',
-      'Access rules, release policies, conflict detection',
-      '30 days of history',
-    ],
+    description: 'One person trying it.',
+    yearlyPrice: 0,
+    monthlyPrice: 0,
+    users: 1,
+    aiCredits: 100,
+    workspaces: 1,
+    definitions: 8,
+    actionsPerMonth: 500,
+    features: [],
   },
   {
     key: 'team',
     name: 'Team',
-    price: 499,
-    priceLabel: '$499',
-    period: 'per month',
-    audience: 'A platform team that wants the coverage number for their own product.',
-    highlights: [
-      '3 applications',
-      '5 editors, 3 ratifiers',
-      'SSO / SAML',
-      'Proposal and ratification workflow',
-      '90 days of history',
-    ],
-    featured: true,
+    description: 'A team that keeps one model of its work and its software.',
+    yearlyPrice: 99,
+    monthlyPrice: 119,
+    users: 5,
+    aiCredits: 1_000,
+    workspaces: null,
+    definitions: null,
+    actionsPerMonth: 10_000,
+    features: [],
   },
   {
     key: 'business',
     name: 'Business',
-    price: 1499,
-    priceLabel: '$1,499',
-    period: 'per month',
-    audience: 'Engineering carrying a compliance obligation.',
-    highlights: [
-      '10 applications',
-      '20 editors, 10 ratifiers',
-      'Audit export to your SIEM',
-      '1 year of history, SCIM provisioning',
-      'Publish to the marketplace',
-    ],
+    description: 'Several workspaces, with rules on who changes what.',
+    yearlyPrice: 399,
+    monthlyPrice: 479,
+    users: 50,
+    aiCredits: 5_000,
+    workspaces: null,
+    definitions: null,
+    actionsPerMonth: 100_000,
+    features: ['required-review', 'single-sign-on', 'audit-log'],
+    trialDays: 14,
+    recommended: true,
   },
   {
     key: 'enterprise',
     name: 'Enterprise',
-    price: null,
-    priceLabel: 'Custom',
-    period: 'quoted',
-    audience: 'Federation and data residency.',
-    highlights: [
-      'Unlimited applications and seats',
-      'Self-host or VPC',
-      'Rollup across organizations',
-      'Ontology alignment, SLA, named contact',
+    description: 'Priced with you.',
+    yearlyPrice: null,
+    monthlyPrice: null,
+    // The plan document leaves both out. They are agreed, not unlimited.
+    users: 'agreed',
+    aiCredits: 'agreed',
+    workspaces: null,
+    definitions: null,
+    actionsPerMonth: null,
+    features: [
+      'required-review',
+      'single-sign-on',
+      'audit-log',
+      'directory-sync',
+      'audit-streaming',
+      'private-hosting',
     ],
   },
 ];
 
-export const CARD_TIERS = TIERS.filter((t) => t.key !== 'free' && t.key !== 'enterprise');
+export const FEATURES: { key: PlanFeature; label: string; note?: string }[] = [
+  {
+    key: 'required-review',
+    label: 'Required review',
+    note: 'Another designer approves a change before it is published.',
+  },
+  { key: 'single-sign-on', label: 'Single sign-on' },
+  { key: 'audit-log', label: 'Audit log' },
+  { key: 'directory-sync', label: 'Directory sync' },
+  { key: 'audit-streaming', label: 'Audit streaming' },
+  { key: 'private-hosting', label: 'Private hosting' },
+];
 
-export interface FeatureRow {
-  label: string;
-  /** Per tier: true (included), false (absent), or a string value. */
-  values: Record<TierKey, boolean | string>;
-  note?: string;
+export const LIMITS: {
+  key: 'users' | 'aiCredits' | 'workspaces' | 'definitions';
+  one: string;
+  many: string;
+  /** Set when the limit starts again each month. */
+  per?: string;
+  note: string;
+}[] = [
+  {
+    key: 'users',
+    one: 'user',
+    many: 'users',
+    note: 'Owners, designers and operators. Viewers and agents do not count.',
+  },
+  {
+    key: 'aiCredits',
+    one: 'AI credit',
+    many: 'AI credits',
+    per: 'a month',
+    note: 'For the Studio’s own AI. Your own Claude or ChatGPT uses none.',
+  },
+  { key: 'workspaces', one: 'workspace', many: 'workspaces', note: 'Where a team works.' },
+  { key: 'definitions', one: 'definition', many: 'definitions', note: 'The DNA documents you keep.' },
+];
+
+export interface Role {
+  name: string;
+  description: string;
+  /** Whether a person with this role counts toward the users of a plan. */
+  counts: boolean;
 }
 
-export interface FeatureGroup {
-  label: string;
-  rows: FeatureRow[];
+export const ROLES: Role[] = [
+  { name: 'Owner', description: 'Does everything, billing and people included.', counts: true },
+  { name: 'Designer', description: 'Changes the model, reviews changes and publishes them.', counts: true },
+  {
+    name: 'Operator',
+    description: 'Works the inbox, performs Actions and decides approvals. Suggests changes to the model.',
+    counts: true,
+  },
+  { name: 'Viewer', description: 'Reads the model and its records, and comments.', counts: false },
+];
+
+const number = new Intl.NumberFormat('en-US');
+
+/** What the page shows for anything agreed with the customer. */
+const CONTACT = 'Contact';
+
+/** A price in dollars. A null price is agreed with the customer. */
+export const priceLabel = (price: number | null) => (price === null ? CONTACT : `$${number.format(price)}`);
+
+/** A limit on its own, for a table cell: "5", "No limit" or "Contact". */
+export const limitLabel = (limit: Limit) => {
+  if (limit === 'agreed') return CONTACT;
+  return limit === null ? 'No limit' : number.format(limit);
+};
+
+/** A limit with its noun, for a card: "5 users", "No limit on workspaces" or "Users as agreed". */
+export const limitPhrase = (limit: Limit, { one, many, per }: (typeof LIMITS)[number]) => {
+  if (limit === 'agreed') return `${sentenceCase(many)} as agreed`;
+  if (limit === null) return `No limit on ${many}`;
+  return [number.format(limit), limit === 1 ? one : many, per].filter(Boolean).join(' ');
+};
+
+export const sentenceCase = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+export const actionsLabel = (actions: number | null) => (actions === null ? CONTACT : number.format(actions));
+
+/** What a plan has that the plan before it does not. */
+export function addedFeatures(plan: Plan) {
+  const before = PLANS[PLANS.indexOf(plan) - 1]?.features ?? [];
+  return FEATURES.filter((f) => plan.features.includes(f.key) && !before.includes(f.key));
 }
 
-const row = (
-  label: string,
-  free: boolean | string,
-  starter: boolean | string,
-  team: boolean | string,
-  business: boolean | string,
-  enterprise: boolean | string,
-  note?: string
-): FeatureRow => ({
-  label,
-  values: { free, starter, team, business, enterprise },
-  ...(note ? { note } : {}),
-});
-
-export const FEATURE_GROUPS: FeatureGroup[] = [
-  {
-    label: 'Scale',
-    rows: [
-      row('Applications', '1, non-production', '1', '3', '10', 'Unlimited'),
-      row('Editors — may write', '1', '2', '5', '20', 'Unlimited'),
-      row('Ratifiers — may put a rule in force', false, '1', '3', '10', 'Unlimited'),
-      row(
-        'Inspectors — may read the panel',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Never metered, on any plan. Asking “may I do this, and why” is the habit the product exists to create.'
-      ),
-      row('Production keys', false, true, true, true, true),
-    ],
-  },
-  {
-    label: 'Governance',
-    rows: [
-      row(
-        'Composable controls',
-        'Flags, access',
-        'All five',
-        'All five',
-        'All five',
-        'All five',
-        'Feature flags, access controls, audit logs, error logs and user analytics. Add one to one control, or all five to all of them.'
-      ),
-      row('Access rules and release policies', true, true, true, true, true),
-      row('Conflict detection', true, true, true, true, true),
-      row('Coverage reporting', true, true, true, true, true),
-      row('Build manifest publishing', true, true, true, true, true),
-      row('View as — ask as any seat, or as nobody', true, true, true, true, true),
-    ],
-  },
-  {
-    label: 'Audit',
-    rows: [
-      row('Occurrence history', '7 days', '30 days', '90 days', '1 year', 'Configurable'),
-      row('Usage and activity on every control', true, true, true, true, true),
-      row('Export to your SIEM or a webhook', false, false, false, true, true),
-    ],
-  },
-  {
-    label: 'API',
-    rows: [
-      row(
-        'Read your OpenAPI document',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Free and unmetered, with or without an account — the reading runs in your browser and the document never leaves it. We charge for authority, not for looking.'
-      ),
-      row('Endpoints bound to operations', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'),
-      row('x-dna in your specification', true, true, true, true, true),
-      row(
-        'Enforcement at your API edge',
-        'Non-production',
-        true,
-        true,
-        true,
-        true,
-        'A middleware asks your model for a decision at your own edge. Nothing proxies your traffic, so there is no per-request meter to buy.'
-      ),
-      row('API operations in the audit record', true, true, true, true, true),
-    ],
-  },
-  {
-    label: 'Agents',
-    rows: [
-      row(
-        'Acting agents',
-        '1, non-production',
-        true,
-        true,
-        true,
-        true,
-        'An agent that may act is an editor seat, at the same price as a person. If a human and an agent holding the same grant are interchangeable — which is the whole argument — charging differently for them would contradict it.'
-      ),
-      row(
-        'Read-only agents · MCP',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'Unlimited',
-        'An agent that can only ask questions is an inspector, and inspectors are never metered. Point Claude, Cursor or your own loop at your model and it costs nothing.'
-      ),
-      row('Policy-gated execution, human escalation', true, true, true, true, true),
-      row('Bring your own model key', true, true, true, true, true),
-    ],
-  },
-  {
-    label: 'Authoring',
-    rows: [
-      row('Propose and ratify separately', false, false, true, true, true),
-      row('MCP tool surface', true, true, true, true, true),
-      row('Marketplace packs', 'Read', 'Read', 'Read', 'Read and publish', 'Read and publish'),
-    ],
-  },
-  {
-    label: 'Administration',
-    rows: [
-      row('SSO / SAML', false, false, true, true, true),
-      row('SCIM provisioning', false, false, false, true, true),
-      row('Rollup across organizations', false, false, false, false, true),
-      row('Self-host or VPC', false, false, false, false, true),
-      row('Support', 'Community', 'Email', '1 business day', 'Shared Slack', 'Named contact, SLA'),
-    ],
-  },
-];
-
-export const ADD_ONS = [
-  { label: 'Extra application', price: '+$149', period: 'per month' },
-  { label: 'Extra editor seat', price: '+$59', period: 'per month' },
-  { label: 'Extra year of history', price: '+$99', period: 'per month' },
-];
-
-/** Where every pricing CTA goes while the product is pre-GA. */
+/** Where every pricing CTA goes until DNA Studio is open. */
 export const PRICING_CTA = { text: WAITLIST_TEXT, href: WAITLIST_HREF };

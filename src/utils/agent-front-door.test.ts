@@ -78,12 +78,22 @@ test('softwareApplication takes its offers from the published pricing', () => {
   assert.equal(app.url, `${ORIGIN}/agents/`);
   assert.deepEqual(app.sameAs, SAME_AS);
   assert.ok(app.offers);
-  const [free, perAction] = app.offers;
+  assert.equal(app.offers.length, 1);
+  const [free] = app.offers;
   assert.equal(free.price, 0);
   assert.equal(free.priceCurrency, 'USD');
   assert.match(free.description, /500 actions a month/);
-  assert.equal(perAction.priceSpecification?.price, 0.01);
-  assert.equal(perAction.priceSpecification?.unitText, 'action');
+});
+
+test('softwareApplication offers no price for an Action, whatever the published pricing says', () => {
+  const plans = [{ name: 'Free', freeMonthlyActions: 500 }];
+  const withoutPrice = softwareApplication({ currency: 'usd', plans }, ORIGIN);
+  const withPrice = softwareApplication(
+    { currency: 'usd', plans: plans.map((p) => ({ ...p, pricePerAction: 0.01 })) },
+    ORIGIN
+  );
+  assert.equal(withoutPrice.offers?.length, 1);
+  assert.deepEqual(withPrice, withoutPrice);
 });
 
 test('softwareApplication has no offers without pricing', () => {

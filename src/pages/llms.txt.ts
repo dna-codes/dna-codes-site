@@ -14,12 +14,19 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRoute } from 'astro';
 import { CORE, SURFACES } from '~/data/products';
+import { PLANS, priceLabel } from '~/data/pricing';
 import { GENOME_SOURCES } from '~/data/genome';
 import { INDUSTRY_BY_KEY } from '~/data/industries';
 import { getCanonical } from '~/utils/permalinks';
 import { AGENTS_START_HERE } from '~/utils/agent-front-door';
 
 const url = (path: string) => getCanonical(path);
+
+const plans = PLANS.map(({ name, yearlyPrice, monthlyPrice }) => {
+  if (yearlyPrice === null) return `${name} (contact for a price)`;
+  if (yearlyPrice === 0) return `${name} (${priceLabel(0)})`;
+  return `${name} (${priceLabel(yearlyPrice)} a month paid yearly, ${priceLabel(monthlyPrice)} paid monthly)`;
+}).join(', ');
 
 const agentSectionFile = join(process.cwd(), 'public/agents/apex-llms-section.md');
 const agentSection = existsSync(agentSectionFile) ? `${readFileSync(agentSectionFile, 'utf8').trim()}\n\n` : '';
@@ -56,7 +63,7 @@ Not a fit for: general project management, ticketing, HR or payroll systems, or 
 
 - [${CORE.name}](${url(CORE.href)}): ${CORE.description}.
 ${SURFACES.map((s) => `- ${s.planned ? s.name : `[${s.name}](${url(s.href)})`}: ${s.description}.${s.planned ? ' Planned.' : ''}`).join('\n')}
-- [Pricing](${url('/pricing')}): One ladder for the whole suite; every surface is included from the first paid plan.
+- [Pricing](${url('/pricing')}): The DNA Studio plans: ${plans}. A plan pays for the Studio. Actions are not for sale. Viewers and agents are free on every plan. The Studio is not open yet.
 
 ## Docs
 

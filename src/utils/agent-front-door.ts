@@ -66,14 +66,16 @@ export function agentDocumentUrls(dir: string, origin: string): string[] {
 /** The plan shape of public/agents/pricing.json, which dna-codes-platform generates. */
 export interface AgentPricing {
   currency: string;
-  plans: { name: string; freeMonthlyActions?: number; pricePerAction?: number }[];
+  plans: { name: string; freeMonthlyActions?: number }[];
 }
 
-/** A schema.org SoftwareApplication node. Offers come from the published agent pricing. */
+/**
+ * A schema.org SoftwareApplication node. The free offer comes from the published agent pricing.
+ * Actions are not for sale, so a price for one in that file is never repeated here.
+ */
 export function softwareApplication(pricing: AgentPricing | undefined, origin: string) {
   const url = `${origin}${AGENTS_HREF}`;
-  const plan = pricing?.plans.find((p) => p.freeMonthlyActions !== undefined && p.pricePerAction !== undefined);
-  const currency = pricing?.currency.toUpperCase();
+  const plan = pricing?.plans.find((p) => p.freeMonthlyActions !== undefined);
   return {
     '@type': 'SoftwareApplication',
     '@id': `${origin}/#software`,
@@ -89,20 +91,8 @@ export function softwareApplication(pricing: AgentPricing | undefined, origin: s
             '@type': 'Offer',
             name: plan.name,
             price: 0,
-            priceCurrency: currency,
+            priceCurrency: pricing?.currency.toUpperCase(),
             description: `${plan.freeMonthlyActions} actions a month free.`,
-            url,
-          },
-          {
-            '@type': 'Offer',
-            name: 'Per action',
-            description: `After the free ${plan.freeMonthlyActions} actions, each action costs ${plan.pricePerAction} ${currency}.`,
-            priceSpecification: {
-              '@type': 'UnitPriceSpecification',
-              price: plan.pricePerAction,
-              priceCurrency: currency,
-              unitText: 'action',
-            },
             url,
           },
         ]
