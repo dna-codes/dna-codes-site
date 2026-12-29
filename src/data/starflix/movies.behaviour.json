@@ -5,9 +5,16 @@
   "description": "How a title gets from the shelf to a screen.",
   "domain": "movies",
   "roles": [
-    { "id": "viewer", "name": "Viewer", "description": "Somebody in the household." },
-    { "id": "player", "name": "Player", "description": "The system that sends the video." },
-    { "id": "guide", "name": "Guide", "description": "The agent that knows what comes next." }
+    {
+      "id": "viewer",
+      "name": "Viewer",
+      "description": "Somebody in the household."
+    },
+    {
+      "id": "player",
+      "name": "Player",
+      "description": "The system that sends the video."
+    }
   ],
   "actions": [
     {
@@ -17,10 +24,19 @@
       "description": "Choose what to watch.",
       "actors": ["viewer"],
       "input": [
-        { "name": "title", "type": "reference", "entity": "title" },
-        { "name": "screen", "type": "string" }
+        {
+          "name": "title",
+          "type": "reference",
+          "entity": "title"
+        },
+        {
+          "name": "screen",
+          "type": "string"
+        }
       ],
-      "transition": { "to": "picked" }
+      "transition": {
+        "to": "picked"
+      }
     },
     {
       "id": "watch",
@@ -28,7 +44,10 @@
       "name": "Watch",
       "description": "Start it on this screen.",
       "actors": ["viewer"],
-      "transition": { "from": ["picked"], "to": "started" }
+      "transition": {
+        "from": ["picked"],
+        "to": "started"
+      }
     },
     {
       "id": "stream",
@@ -36,15 +55,10 @@
       "name": "Stream it",
       "description": "Send the video to the screen.",
       "actors": ["player"],
-      "transition": { "from": ["started"], "to": "streaming" }
-    },
-    {
-      "id": "suggest",
-      "entity": "viewing",
-      "name": "Suggest the next one",
-      "description": "Say what fits after this.",
-      "actors": ["guide"],
-      "transition": { "from": ["streaming"], "to": "watched" }
+      "transition": {
+        "from": ["started"],
+        "to": "watched"
+      }
     }
   ],
   "operations": [
@@ -68,13 +82,6 @@
       "description": "Until the end.",
       "action": "stream",
       "actor": "player"
-    },
-    {
-      "id": "guide-suggests",
-      "name": "Guide suggests",
-      "description": "When the credits roll.",
-      "action": "suggest",
-      "actor": "guide"
     }
   ],
   "workflows": [
@@ -83,33 +90,46 @@
       "name": "Movie night",
       "description": "From the shelf to the credits.",
       "initial": "picking",
-      "mainPath": ["picking", "starting", "streaming", "ending", "done"],
+      "mainPath": ["picking", "starting", "streaming", "done"],
       "states": [
         {
           "id": "picking",
           "name": "Pick a title",
           "operations": ["viewer-picks"],
-          "transitions": [{ "on": "viewer-picks", "to": "starting" }]
+          "transitions": [
+            {
+              "on": "viewer-picks",
+              "to": "starting"
+            }
+          ]
         },
         {
           "id": "starting",
           "name": "Press Watch",
           "operations": ["viewer-watches"],
-          "transitions": [{ "on": "viewer-watches", "to": "streaming" }]
+          "transitions": [
+            {
+              "on": "viewer-watches",
+              "to": "streaming"
+            }
+          ]
         },
         {
           "id": "streaming",
           "name": "Stream it",
           "operations": ["player-streams"],
-          "transitions": [{ "on": "player-streams", "to": "ending" }]
+          "transitions": [
+            {
+              "on": "player-streams",
+              "to": "done"
+            }
+          ]
         },
         {
-          "id": "ending",
-          "name": "Suggest the next one",
-          "operations": ["guide-suggests"],
-          "transitions": [{ "on": "guide-suggests", "to": "done" }]
-        },
-        { "id": "done", "name": "Watched", "final": true }
+          "id": "done",
+          "name": "Watched",
+          "final": true
+        }
       ]
     }
   ],
@@ -118,16 +138,31 @@
       "id": "viewers-watch",
       "description": "Anybody in the household may watch.",
       "actions": ["watch"],
-      "when": { "role": "viewer" },
-      "effect": { "effect": "allow" }
+      "when": {
+        "role": "viewer"
+      },
+      "effect": {
+        "effect": "allow"
+      }
     },
     {
       "id": "screens-at-once",
       "description": "A household watches on two screens at once.",
       "actions": ["watch"],
-      "when": { "subject": "context", "path": "screensPlaying", "op": "gte", "value": 2 },
-      "effect": { "effect": "deny" }
+      "when": {
+        "subject": "context",
+        "path": "screensPlaying",
+        "op": "gte",
+        "value": 2
+      },
+      "effect": {
+        "effect": "deny"
+      }
     }
   ],
-  "defaults": [{ "default": "allow" }]
+  "defaults": [
+    {
+      "default": "allow"
+    }
+  ]
 }

@@ -1,42 +1,67 @@
 import { strandOf, type Rung } from '../page-strand/page-strand';
 import { demo, RATE } from './demo';
 
-// The motion of StudioTour.astro. A rung leaves the strand, gets as long as the thing it becomes, and
-// opens into its outline. Then the real thing stands there, and the drawing goes away. Between two stops
-// everything folds into rungs again, winds up as a strand in the middle, and opens as something else.
+// The motion of StudioTour.astro. The window is open from the start, and the strand beside it fills it
+// in: a rung leaves the strand, gets as long as the thing it becomes, and opens into its outline. Then
+// the real thing stands there, and the drawing goes away.
 //
-// With room, the three windows share one sticky stage and the scroll moves the tour. On a phone, or on a
-// low screen, the windows stand under each other, and a part opens when it comes up the screen.
+// With room, the window stays in place and the three stops take turns in it. What one stop ends with, the
+// next one begins with: the step "Press Watch" closes into a rung, which becomes six, one for each place
+// where somebody can press it. Then the places themselves get small and go to where the films arrive, and
+// the strand brings the cells. All of it follows the scroll, forwards and backwards.
+//
+// On a phone, or on a low screen, the stops stand under each other in the window, and a part opens when it
+// comes up the screen.
 
 const TEAL = '45,212,191';
 /** The same as in studio-tour.css. */
 const STAGE = '(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 620px)';
 const CALM = '(prefers-reduced-motion: reduce)';
 
-// The timetable of the stage, in screens scrolled since it stuck.
-const COMES = [-0.34, 1.3, 2.96];
-const APART = [0.055, 0.035, 0.024]; // From one part to the next.
-const GOES = [1.0, 2.64];
-const SWAP = [1.29, 2.94];
+// The timetable, in screens scrolled since the window stuck.
+const FILLS = -0.42;
+const SPLIT = 0.98; // From Operational to Application.
+const SHRINK = 2.62; // From Application to Technical.
+const CELLS = SHRINK + 0.2;
 const FLIGHT = 0.36;
-const BEAT_AT = [0.55, 1.88, 1.88, 1.88, 1.88, 1.88, 3.6];
+/** Where each stop is whole. The menu goes there. */
+const RESTS = [0.6, 2.05, 3.7];
+const BEAT_AT = [0.62, 1.86, 1.86, 1.86, 1.86, 1.86, 3.42];
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 type Dot = [number, number];
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 interface Part {
   el: HTMLElement;
   form: HTMLElement;
   stop: number;
   order: number;
   hex: boolean;
-  /** Its rung in the strand. */
+  round: number;
+  /** Its rung in the strand, and the one it goes back to. */
   rung: number;
+  back: number;
   /** A step that comes and goes with a switch, and not with the scroll. */
   late: boolean;
   was: string;
+}
+/** A place that is large in one stop and small in the next. */
+interface Place {
+  large: Part;
+  small: Part;
+  object: HTMLElement;
+  mini: HTMLElement;
+  button: HTMLElement;
+  /** How it gets from the one to the other. It is measured when it starts. */
+  way?: { x: number; y: number; w: number; h: number };
 }
 
 /** The upper half of an outline, from its left end to its right end, and how far along it each corner is. */
@@ -62,49 +87,57 @@ function upper(w: number, h: number, hex: boolean, round: number) {
 }
 
 export function mount(root: HTMLElement) {
-  const track = root.querySelector<HTMLElement>('[data-track]')!;
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-forms]')!;
+  const one = <T extends HTMLElement>(query: string, from: HTMLElement = root) => from.querySelector<T>(query)!;
+  const track = one('[data-track]');
+  const canvas = one<HTMLCanvasElement>('[data-forms]');
   const ctx = canvas.getContext('2d')!;
   const page = root.closest<HTMLElement>('[data-page-strand]')!;
   const strand = strandOf(page);
   const stops = [...root.querySelectorAll<HTMLElement>('[data-stop]')];
-  const windows = stops.map((stop) => stop.querySelector<HTMLElement>('[data-window]')!);
-  const views = stops.map((stop) => stop.querySelector<HTMLElement>('.st-view')!);
-  const words = stops.map((stop) => stop.querySelector<HTMLElement>('[data-words]')!);
+  const views = stops.map((stop) => one('[data-view]', stop));
+  const words = stops.map((stop) => one('[data-words]', stop));
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('.st-side a')];
   const wide = matchMedia(STAGE);
   const calm = matchMedia(CALM);
 
   const parts: Part[] = stops.flatMap((stop, at) =>
     [...stop.querySelectorAll<HTMLElement>('[data-part]')].map((el, order) => {
-      const form = el.querySelector<HTMLElement>('[data-form]')!;
+      const form = el.dataset.form === undefined ? one('[data-form], [data-object]', el) : el;
       return {
         el,
         form,
         stop: at,
         order,
         hex: form.dataset.form === 'hex',
+        round: 11,
         rung: 0,
+        back: 0,
         late: 'late' in el.dataset,
         was: '',
       };
     })
   );
-  const frames: Part[] = windows.map((el, stop) => ({
-    el,
-    form: el,
-    stop,
-    order: 0,
-    hex: false,
-    rung: 0,
-    late: false,
-    was: '',
-  }));
+  const steps = parts.filter(({ stop }) => stop === 0);
+  const watch = steps.find(({ el }) => el.dataset.step === 'watch')!;
+  const pill = one('.st-pic b', watch.el);
+  const leaving = steps.filter((part) => part !== watch).reverse();
+  const cells = parts.filter(({ stop, el }) => stop === 2 && el.dataset.end === undefined);
+  const places: Place[] = parts
+    .filter(({ stop }) => stop === 1)
+    .map((large) => {
+      const small = parts.find(({ el }) => el.dataset.end === large.el.dataset.place)!;
+      return {
+        large,
+        small,
+        object: one('[data-object]', large.el),
+        mini: one('[data-object]', small.el),
+        button: one('[data-do]', large.el),
+      };
+    });
 
-  const due = [...COMES];
   let staged = false;
   let [width, height, tall] = [0, 0, 0];
-  let rests = 0; // Where the words stay, from the top of the screen.
-  let start = -1; // Where the tour is when the page is at its top.
+  let fills = FILLS; // When the first step comes. It is later on a page that starts with the window in sight.
   let p = NaN; // How far the tour is, in screens. It follows the scroll closely.
   let active = 0;
   let pinned = 0; // How far the step with the switch is there.
@@ -112,7 +145,25 @@ export function mount(root: HTMLElement) {
   let before = 0;
   let frame = 0;
   let inked = false;
+  let said: number[] = []; // How much of each stop's words can be seen.
   const gone = new Map<number, number>();
+  const give = (rung: number, away: number) => gone.set(rung, Math.max(gone.get(rung) ?? 0, clamp(away)));
+
+  /** Where things are in this frame. All of it is read before anything is written, so that the browser lays the
+      page out once, and not once for each part. */
+  const seen = new Map<Element, DOMRect>();
+  const boxOf = (el: Element) => {
+    let box = seen.get(el);
+    if (!box) seen.set(el, (box = el.getBoundingClientRect()));
+    return box;
+  };
+  function look() {
+    seen.clear();
+    for (const el of [track, page, canvas, pill, ...views]) boxOf(el);
+    for (const { form } of parts) boxOf(form);
+    for (const { button, object, mini, way } of places)
+      for (const el of way ? [button] : [button, object, mini]) boxOf(el);
+  }
 
   const show = demo(root, () => ask());
 
@@ -131,14 +182,16 @@ export function mount(root: HTMLElement) {
     // Which rung becomes which part.
     const above = page.getBoundingClientRect().top;
     const top = track.getBoundingClientRect().top - above;
-    start = Math.max(-0.92, -(top + above + scrollY) / height - 0.05);
-    rests = parseFloat(getComputedStyle(words[0]).top) || 0;
-    due[0] = Math.max(COMES[0], start + 0.3);
-    for (const part of [...frames, ...parts]) {
-      const { top: y, height: h } = part.form.getBoundingClientRect();
-      const starts = part.el === windows[part.stop] ? start : due[part.stop] + part.order * APART[part.stop];
-      const at = staged ? top + (starts + 0.28 + part.order * 0.055) * height : y - above + Math.min(h / 2, 90);
-      part.rung = strand?.nearest(at) ?? 0;
+    fills = Math.max(FILLS, -(top + above + scrollY) / height + 0.1);
+    const nearest = (y: number) => strand?.nearest(y) ?? 0;
+    for (const part of parts) {
+      const box = part.form.getBoundingClientRect();
+      part.round = parseFloat(getComputedStyle(part.form.querySelector('.dv-screen') ?? part.form).borderTopLeftRadius);
+      const beside = (when: number) => nearest(top + (when + 0.28 + part.order * 0.055) * height);
+      part.rung = staged
+        ? beside(part.stop === 0 ? fills + part.order * 0.055 : CELLS + part.order * 0.035)
+        : nearest(box.top - above + Math.min(box.height / 2, 90));
+      part.back = beside(SPLIT + 0.2);
     }
     p = NaN;
   }
@@ -150,12 +203,9 @@ export function mount(root: HTMLElement) {
   };
 
   /** Draws a rung on its way to being a part: `open` is 0 for a rung, and 1 for the whole outline. */
-  function ink(at: Rung, box: DOMRect, part: Part, open: number, over: number) {
-    const alpha = 1 - over;
+  function ink(at: Rung, box: Box, part: Part, open: number, alpha: number) {
     if (alpha <= 0.01) return;
-    const big = part.el === windows[part.stop];
-    const round = part.hex ? 0 : part.form.closest('.st-phone') ? 22 : 11;
-    const dots = upper(box.width, box.height, part.hex, round);
+    const dots = upper(box.width, box.height, part.hex, part.round);
     // Each corner starts on the rung, as far along it as it is along the outline.
     const xs = dots.map(({ x, along }) => at.x + mix((2 * along - 1) * at.reach, x, open));
     ctx.beginPath();
@@ -165,7 +215,7 @@ export function mount(root: HTMLElement) {
     ctx.fillStyle = `rgba(10,16,20,${(0.92 * open * alpha).toFixed(3)})`;
     ctx.fill();
     ctx.strokeStyle = `rgba(${TEAL},${(mix(0.95, 0.75, open) * alpha).toFixed(3)})`;
-    ctx.lineWidth = big ? 2 : 1.8;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
     const end = mix(Math.abs(at.reach), box.width / 2, open);
     for (const way of [1, -1]) {
@@ -183,97 +233,53 @@ export function mount(root: HTMLElement) {
     reach: mix(a.reach, b.reach, t),
     near: mix(a.near, b.near, t),
   });
+  /** A thing that is as flat as a rung can be. */
+  const flat = (box: Box): Rung => ({
+    x: box.left + box.width / 2,
+    y: box.top + box.height / 2,
+    reach: box.width / 2,
+    near: 0,
+  });
 
   /** A rung of the strand, on the screen. */
-  function source(part: Part, left: number, above: number): Rung {
-    const at = strand?.rung(part.rung) ?? { x: width + 40, y: 0, reach: 20, near: 0 };
+  function source(rung: number, left: number, above: number): Rung {
+    const at = strand?.rung(rung) ?? { x: width + 40, y: 0, reach: 20, near: 0 };
     return { ...at, x: at.x - left, y: at.y + above };
   }
 
-  /** A place in the strand that everything winds up into between two stops. */
-  function slot(order: number, many: number, view: DOMRect): Rung {
-    const pitch = Math.min(38, view.height / (many + 2));
-    const angle = p * 8 + order * 0.62;
+  /** Draws a part between where it comes from and where it stands. */
+  function fly(part: Part, from: Rung, t: number, alpha = 1) {
+    const box = boxOf(part.form);
+    if (box.width === 0) return;
+    const over = ease((t - 0.74) / 0.26);
+    fade(part, over);
+    ink(blend(from, flat(box), ease(t / 0.62)), box, part, ease((t - 0.34) / 0.46), alpha * (1 - over));
+  }
+
+  /** One of the six rungs that "Press Watch" becomes. They stand where the step was, as a short strand. */
+  function slot(order: number, step: Box): Rung {
+    const pitch = Math.min(34, step.height / (places.length - 1));
+    const angle = p * 7 + order * 0.62;
     return {
-      x: view.left + view.width / 2,
-      y: view.top + view.height / 2 + (order - (many - 1) / 2) * pitch,
-      reach: Math.cos(angle) * 96,
+      x: step.left + step.width / 2,
+      y: step.top + step.height / 2 + (order - (places.length - 1) / 2) * pitch,
+      reach: Math.cos(angle) * step.width * 0.42,
       near: Math.sin(angle),
     };
   }
 
-  /** Draws a part between where it comes from and where it stands. */
-  function fly(part: Part, from: Rung, t: number) {
-    const box = part.form.getBoundingClientRect();
-    if (box.width === 0) return;
-    const home = { x: box.left + box.width / 2, y: box.top + box.height / 2, reach: box.width / 2, near: 0 };
-    const at = blend(from, home, ease(t / 0.62));
-    const open = ease((t - 0.5) / 0.4);
-    const over = ease((t - 0.8) / 0.2);
-    fade(part, over);
-    ink(at, box, part, open, over);
-  }
-
-  function stage(top: number, above: number, left: number) {
-    const at = p;
-    const next = at < SWAP[0] ? 0 : at < SWAP[1] ? 1 : 2;
-    if (next !== active) {
-      const from = document.activeElement?.closest('.st-side a');
-      active = next;
-      stops.forEach((stop, i) => stop.toggleAttribute('data-on', i === active));
-      // Somebody who follows the menu stays in the menu.
-      if (from && root.contains(from))
-        windows[active].querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
-    }
-    words.forEach((el, i) => {
-      const { top: y } = el.getBoundingClientRect();
-      const off = y - rests;
-      const leaves = i === 2 && top + track.offsetHeight < height + 1;
-      el.style.opacity = leaves || (i === 0 && off > 0) ? '' : clamp(1 - Math.abs(off) / 80).toFixed(2);
-    });
-
-    // The window itself.
-    const frameAt = (at - start) / 0.36;
-    if (frameAt < 1 && active === 0) fly(frames[0], source(frames[0], left, above), clamp(frameAt));
-    else for (const each of frames) fade(each, 1);
-    if (frameAt > 0) gone.set(frames[0].rung, clamp(frameAt * 3));
-
-    const here = parts.filter(({ stop, late }) => stop === active && !(late && pinned === 0));
-    const earlier = parts.filter(({ stop, late }) => stop === active - 1 && !(late && pinned === 0)).length;
-    const later = parts.filter(({ stop }) => stop === active + 1).length;
-    const view = views[active].getBoundingClientRect();
-    const coil: { rung: Rung; alpha: number }[] = [];
-    here.forEach((part, order) => {
-      const comes = part.late ? pinned : clamp((at - due[active] - part.order * APART[active]) / FLIGHT);
-      const goes = active < 2 ? clamp((at - GOES[active] - order * 0.01) / 0.2) : 0;
-      const wound = active > 0 && order < earlier;
-      if (!wound && comes > 0) gone.set(part.rung, Math.max(gone.get(part.rung) ?? 0, clamp(comes * 3)));
-      if (goes > 0) {
-        const to = slot(order, Math.min(here.length, later), view);
-        fly(part, to, 1 - goes);
-        coil.push({ rung: to, alpha: ease((goes - 0.6) / 0.4) });
-      } else if (comes < 1) {
-        const from = wound ? slot(order, Math.min(here.length, earlier), view) : source(part, left, above);
-        if (wound || comes > 0) fly(part, from, comes);
-        else fade(part, 0);
-        if (wound) coil.push({ rung: from, alpha: 1 - ease(comes / 0.3) });
-      } else fade(part, 1);
-    });
-    rails(coil);
-  }
-
-  /** The two rails of the strand in the middle. */
-  function rails(coil: { rung: Rung; alpha: number }[]) {
+  /** The two rails of that short strand. */
+  function rails(coil: { rung: Rung; alpha: number }[], wideness: number) {
     for (let i = 1; i < coil.length; i++) {
       const [a, b] = [coil[i - 1], coil[i]];
       const alpha = Math.min(a.alpha, b.alpha);
       if (alpha < 0.02) continue;
-      const [from, to] = [Math.atan2(a.rung.near, a.rung.reach / 96), Math.atan2(b.rung.near, b.rung.reach / 96)];
+      const [from, to] = [a, b].map(({ rung }) => Math.atan2(rung.near, rung.reach / wideness));
       const turn = ((to - from + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       for (const way of [1, -1]) {
         ctx.beginPath();
         for (let k = 0; k <= 8; k++)
-          ctx.lineTo(a.rung.x + way * 96 * Math.cos(from + (turn * k) / 8), mix(a.rung.y, b.rung.y, k / 8));
+          ctx.lineTo(a.rung.x + way * wideness * Math.cos(from + (turn * k) / 8), mix(a.rung.y, b.rung.y, k / 8));
         ctx.strokeStyle = `rgba(${TEAL},${(alpha * (0.5 + 0.25 * way * Math.sin(from))).toFixed(3)})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
@@ -282,53 +288,188 @@ export function mount(root: HTMLElement) {
     }
   }
 
-  /** The windows under each other: a part opens when it comes up the screen. */
-  function flow(above: number, left: number) {
-    for (const part of [...frames, ...parts]) {
-      const box = part.form.getBoundingClientRect();
-      const whole = part.el === windows[part.stop];
-      const y = whole ? box.top : box.top + Math.min(box.height / 2, 90) + (part.order % 3) * 14;
-      const up = clamp(((whole ? 1.02 : 0.96) * height - y) / (0.27 * height));
-      const t = part.late ? Math.min(up, pinned) : up;
-      if (t > 0 && t < 1) fly(part, source(part, left, above), t);
-      else fade(part, t);
-      if (t > 0 && y > -height) gone.set(part.rung, Math.max(gone.get(part.rung) ?? 0, clamp(t * 3)));
+  /** The button of the step, on its way to a place: it stays in sight while everything around it changes. */
+  function press({ x, y }: Rung, to: DOMRect, t: number, alpha: number) {
+    if (alpha <= 0.01) return;
+    const from = boxOf(pill);
+    const [w, h] = [mix(from.width, to.width, t), mix(from.height, to.height, t)];
+    const [cx, cy] = [mix(x, to.left + to.width / 2, t), mix(y, to.top + to.height / 2, t)];
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2);
+    ctx.fillStyle = '#ffb454';
+    ctx.fill();
+    ctx.font = `700 ${(h * 0.5).toFixed(1)}px "Inter Variable", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#241037';
+    ctx.fillText('Watch', cx, cy + 1);
+    ctx.globalAlpha = 1;
+    inked = true;
+  }
+
+  /** Moves a place from where it is large to where it is small. */
+  function carry(place: Place, t: number) {
+    const { large, small, object, mini } = place;
+    if (t <= 0 || t >= 1) {
+      if (place.way) {
+        object.style.transform = '';
+        large.el.style.removeProperty('--st-fore');
+        mini.style.opacity = '';
+        place.way = undefined;
+      }
+      if (t <= 0) return fade(small, 0);
+      fade(large, 0);
+      return fade(small, 1);
+    }
+    if (!place.way) {
+      const [a, b] = [boxOf(object), boxOf(mini)];
+      place.way = { x: b.left - a.left, y: b.top - a.top, w: b.width / a.width, h: b.height / a.height };
+    }
+    const { x, y, w, h } = place.way;
+    const m = ease(t);
+    object.style.transform = `translate(${(x * m).toFixed(2)}px,${(y * m).toFixed(2)}px) scale(${mix(1, w, m).toFixed(4)},${mix(1, h, m).toFixed(4)})`;
+    large.el.style.setProperty('--st-fore', (1 - ease(t / 0.35)).toFixed(3));
+    fade(large, 1 - ease((t - 0.9) / 0.1));
+    fade(small, ease((t - 0.55) / 0.35));
+    mini.style.opacity = ease((t - 0.82) / 0.1).toFixed(3);
+  }
+
+  function stage(above: number, left: number) {
+    const lit = (from: number) => ease((p - from) / 0.13);
+    const shown = [1 - lit(SPLIT + 0.1), lit(SPLIT + 0.25) - lit(SHRINK + 0.1), lit(SHRINK + 0.25)];
+    words.forEach((el, i) => {
+      if (said[i] === shown[i]) return;
+      said[i] = shown[i];
+      el.style.opacity = shown[i].toFixed(3);
+      el.style.transform = shown[i] === 1 ? '' : `translateY(${((1 - shown[i]) * 14).toFixed(1)}px)`;
+    });
+    at(p < SPLIT + 0.24 ? 0 : p < SHRINK + 0.24 ? 1 : 2);
+    const open = [p < SPLIT + 0.46, p > SPLIT + 0.1 && p < SHRINK + 0.8, p > SHRINK];
+    views.forEach((view, i) => {
+      if (view.hasAttribute('data-on') !== open[i]) view.toggleAttribute('data-on', open[i]);
+      if (view.inert !== (i !== active)) view.inert = i !== active;
+    });
+
+    // The steps come out of the strand, and go back into it. Only "Press Watch" stays.
+    if (open[0])
+      for (const part of steps) {
+        const comes = part.late ? pinned : clamp((p - fills - part.order * 0.055) / FLIGHT);
+        const goes = part === watch ? 0 : clamp((p - SPLIT - leaving.indexOf(part) * 0.03) / 0.3);
+        if (part.late && pinned === 0) continue;
+        if (comes > 0) give(part.rung, comes * 3);
+        if (goes > 0) fly(part, source(part.back, left, above), 1 - goes);
+        else if (comes <= 0) fade(part, 0);
+        else if (comes < 1) fly(part, source(part.rung, left, above), comes);
+        else fade(part, 1);
+        // Its new place in the strand is free until it is there.
+        if (part !== watch) give(part.back, 1 - ease((goes - 0.75) / 0.25));
+      }
+    else for (const part of steps) give(part.rung, 1);
+
+    // The step becomes six rungs, and each of them a place where somebody can press it.
+    if (open[1]) {
+      const step = boxOf(watch.form);
+      const folds = clamp((p - SPLIT - 0.17) / 0.16);
+      if (open[0] && folds > 0) fly(watch, flat(step), 1 - folds, 1 - ease((folds - 0.8) / 0.2));
+      const appears = ease((p - SPLIT - 0.25) / 0.06);
+      const coil = places.map(({ large }, order) => {
+        const from = slot(order, step);
+        const comes = clamp((p - SPLIT - 0.27 - order * 0.04) / FLIGHT);
+        if (comes < 1) fly(large, from, comes, appears);
+        else fade(large, 1);
+        return { rung: from, alpha: appears * (1 - ease(comes / 0.3)) };
+      });
+      rails(coil, step.width * 0.42);
+      // The button is there all the time: one in the step, then one on each rung, then one in each place.
+      if (folds > 0) {
+        const home = flat(boxOf(pill));
+        const apart = ease((p - SPLIT - 0.2) / 0.12);
+        places.forEach(({ button }, order) => {
+          const comes = clamp((p - SPLIT - 0.27 - order * 0.04) / FLIGHT);
+          press(blend(home, coil[order].rung, apart), boxOf(button), ease(comes / 0.78), 1 - ease((comes - 0.8) / 0.2));
+        });
+      }
+    }
+
+    // The places get small and go to where the films arrive, and the strand brings the cells.
+    places.forEach((place, order) => carry(place, clamp((p - SHRINK - order * 0.03) / 0.5)));
+    for (const part of cells) {
+      const comes = clamp((p - CELLS - part.order * 0.04) / FLIGHT);
+      if (comes > 0) give(part.rung, comes * 3);
+      if (comes <= 0) fade(part, 0);
+      else if (comes < 1) fly(part, source(part.rung, left, above), comes);
+      else fade(part, 1);
     }
   }
 
-  /** Which beats are over, from how far each window has come up. */
+  /** Which stop the menu shows. */
+  function at(stop: number) {
+    if (stop === active) return;
+    active = stop;
+    links.forEach((link, i) =>
+      i === stop ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current')
+    );
+  }
+
+  /** The stops under each other: a part opens when it comes up the screen. */
+  function flow(above: number, left: number) {
+    for (const part of parts) {
+      const box = boxOf(part.form);
+      const y = box.top + Math.min(box.height / 2, 90) + (part.order % 3) * 14;
+      const up = clamp((0.96 * height - y) / (0.27 * height));
+      const t = part.late ? Math.min(up, pinned) : up;
+      if (t > 0 && t < 1) fly(part, source(part.rung, left, above), t);
+      else fade(part, t);
+      if (t > 0 && y > -height) give(part.rung, t * 3);
+    }
+  }
+
+  /** Which beats are over, from how far each stop has come up. */
   function beats() {
-    if (staged) return BEAT_AT.filter((at) => p >= at).length;
+    if (staged) return BEAT_AT.filter((when) => p >= when).length;
     const up = (view: HTMLElement) => {
-      const box = view.getBoundingClientRect();
+      const box = boxOf(view);
       return (0.72 * height - box.top) / box.height;
     };
     const [second, third] = views.slice(1).map(up);
     // The PIN step is there from the start, so that nothing under it moves while somebody reads.
-    return 1 + 5 * Number(second > 0.42) + Number(third > 0.8);
+    return 1 + 5 * Number(second > 0.42) + Number(third > 0.62);
   }
 
   /** The films on their way: from the Video cell to every place that plays. */
   function streams(playing: string[], now: number, strength: number) {
-    const box = (query: string) => root.querySelector(`[data-stop="technical"] ${query}`)!.getBoundingClientRect();
-    const [video, screens] = [box('[data-cell="video"] [data-form]'), box('[data-cell="screens"] [data-form]')];
-    // They go behind the places that stand in their way.
+    const box = (mark: string, id: string) => boxOf(one(`[data-${mark}="${id}"] [data-form]`));
+    const video = box('cell', 'video');
+    // They go behind the places and the cells that stand in their way.
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, -height, width, height * 3);
-    for (const { el, form } of parts) {
-      if (el.dataset.end === undefined) continue;
-      const { left, top, width: w, height: h } = form.getBoundingClientRect();
-      ctx.rect(left, top, w, h);
+    for (const { el, form, hex } of parts) {
+      if (el.dataset.end === undefined && !hex) continue;
+      const { left, top, width: w, height: h } = boxOf(form);
+      if (!hex) ctx.rect(left, top, w, h);
+      else {
+        ctx.moveTo(left, top + h / 2);
+        for (const [x, y] of [
+          [0.25, 0],
+          [0.75, 0],
+          [1, 0.5],
+          [0.75, 1],
+          [0.25, 1],
+        ])
+          ctx.lineTo(left + w * x, top + h * y);
+        ctx.closePath();
+      }
     }
     ctx.clip('evenodd');
     for (const place of playing) {
-      const end = box(`[data-end="${place}"] [data-form]`);
+      const end = box('end', place);
       const beside = end.left > video.right;
       const way = (from: DOMRect, shift: number) => {
         const a: Dot = beside
-          ? [from.right - 2, from.top + from.height / 2]
-          : [from.left + from.width / 2, from.bottom - 2];
+          ? [from.right - 4, from.top + from.height / 2]
+          : [from.left + from.width / 2, from.bottom - 4];
         const b: Dot = beside
           ? [end.left, end.top + end.height / 2 + shift]
           : [end.left + end.width / 2 + shift, end.top];
@@ -367,8 +508,9 @@ export function mount(root: HTMLElement) {
         ctx.fill();
       }
       if (beside) {
-        // The page that it plays on, and the presses that come back.
-        const press = way(screens, -5);
+        // The presses that come back, to the cell that answers this place.
+        const cell = place === 'voice' ? 'watch' : place === 'agent' || place === 'api' ? 'agent-tools' : 'screens';
+        const press = way(box('cell', cell), -5);
         line(press, 0.14, 1);
         const [x, y] = press.on(1 - ((now / 3600 + RATE[place] / 9) % 1));
         ctx.beginPath();
@@ -385,12 +527,12 @@ export function mount(root: HTMLElement) {
     frame = 0;
     const passed = Math.min(now - before, 50);
     before = now;
-    const box = track.getBoundingClientRect();
-    const base = page.getBoundingClientRect();
+    look();
+    const [box, base] = [boxOf(track), boxOf(page)];
     const goal = -box.top / height;
     p = Number.isNaN(p) || Math.abs(goal - p) > 1.5 ? goal : mix(p, goal, 1 - 0.8 ** (passed / 16.7));
     if (Math.abs(goal - p) < 0.0006) p = goal;
-    const seen = box.top < height * 1.3 && box.bottom > -height * 0.3;
+    const near = box.top < height * 1.3 && box.bottom > -height * 0.3;
 
     if (inked) ctx.clearRect(0, 0, width, tall);
     inked = false;
@@ -401,25 +543,28 @@ export function mount(root: HTMLElement) {
       canvas.style.transform = `translateY(${top}px)`;
     }
     ctx.save();
-    ctx.translate(-box.left, -(staged ? canvas.getBoundingClientRect().top : box.top + top));
+    ctx.translate(-box.left, -(staged ? boxOf(canvas).top : box.top + top));
 
     let moves = p !== goal;
+    // The menu says which stop is under the settings.
+    if (!staged) at(Math.max(0, views.filter((view) => boxOf(view).top < height * 0.5).length - 1));
     if (!calm.matches) {
-      if (seen || Number.isNaN(pinned)) show.play(beats());
+      if (near) show.play(beats());
       const want = Number(show.pin());
       if (pinned !== want) {
         // It leaves from the rung beside it, wherever the page is now.
-        const step = parts.find(({ late }) => late)!;
+        const step = steps.find(({ late }) => late)!;
         if (pinned === 0 || pinned === 1) {
-          const { top: y } = step.form.getBoundingClientRect();
+          const { top: y } = boxOf(step.form);
           step.rung = strand?.nearest(y - base.top + 30) ?? 0;
         }
-        pinned = seen ? clamp(pinned + Math.sign(want - pinned) * (passed / 850)) : want;
+        pinned = near ? clamp(pinned + Math.sign(want - pinned) * (passed / 850)) : want;
         moves = true;
       }
-      if (staged) stage(box.top, base.top, base.left);
+      if (staged) stage(base.top, base.left);
       else flow(base.top, base.left);
       strand?.give(new Map(gone));
+      if (near && steps.every(({ late, was }) => late || was === '')) show.walk();
     }
     // A film goes from a cell that stands to a place that stands.
     const stands = (mark: string, id: string) => parts.some(({ el, was }) => el.dataset[mark] === id && was === '');
@@ -427,9 +572,9 @@ export function mount(root: HTMLElement) {
     const playing = there ? show.streams().filter((place) => stands('end', place)) : [];
     const on = playing.length > 0;
     flowing = calm.matches ? Number(on) : clamp(flowing + (on ? passed / 500 : -1));
-    if (on && seen) streams(playing, calm.matches ? 0 : now, flowing);
+    if (on && near) streams(playing, calm.matches ? 0 : now, flowing);
     ctx.restore();
-    if (moves || (on && seen && !calm.matches)) ask();
+    if (moves || (on && near && !calm.matches)) ask();
   }
   const ask = () => {
     frame ||= requestAnimationFrame(tick);
@@ -438,15 +583,16 @@ export function mount(root: HTMLElement) {
   const listening = new AbortController();
   const { signal } = listening;
   const again = () => {
-    for (const part of [...frames, ...parts]) fade(part, 1);
-    for (const el of words) el.style.opacity = '';
-    if (calm.matches) {
-      show.still();
-      stops.forEach((stop) => stop.toggleAttribute('data-on', true));
+    for (const place of places) carry(place, 0);
+    for (const part of parts) fade(part, 1);
+    for (const el of words) el.style.cssText = '';
+    said = [];
+    for (const view of views) {
+      view.inert = false;
+      view.toggleAttribute('data-on', true);
     }
+    if (calm.matches) show.still();
     measure();
-    if (!staged) stops.forEach((stop) => stop.toggleAttribute('data-on', true));
-    else active = -1;
     ask();
   };
 
@@ -455,15 +601,10 @@ export function mount(root: HTMLElement) {
     'click',
     (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('.st-side a');
-      if (!link) return;
+      if (!link || !staged) return;
       event.preventDefault();
-      const mark = document.getElementById(link.hash.slice(1))!;
-      const y = mark.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: y, behavior: calm.matches ? 'instant' : 'smooth' });
-      if (!staged) {
-        const at = stops.findIndex((stop) => stop.contains(mark));
-        windows[at].querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
-      }
+      const y = track.getBoundingClientRect().top + scrollY + RESTS[links.indexOf(link)] * height;
+      scrollTo({ top: y, behavior: 'smooth' });
     },
     { signal }
   );

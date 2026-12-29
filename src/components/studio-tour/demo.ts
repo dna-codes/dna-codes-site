@@ -14,13 +14,13 @@ const NAMES: Record<string, string> = {
   tv: 'The TV',
   phone: 'The phone',
   web: 'The web page',
-  voice: 'The bedroom speaker',
+  voice: 'The speaker',
   agent: 'The agent',
   api: 'Your code',
 };
 /** What a place gets, in megabits a second. */
 export const RATE: Record<string, number> = { tv: 25, phone: 4, web: 8, voice: 16, agent: 16, api: 6 };
-const CELLS = ['titles', 'watch', 'video', 'guide', 'screens'];
+const CELLS = ['titles', 'watch', 'video', 'agent-tools', 'screens'];
 
 /** The scroll's part, in the order in which it happens. */
 const BEATS = ['pin', 'tv', 'phone', 'web', 'limit', 'voice', 'deploy'] as const;
@@ -29,6 +29,7 @@ const HOLDS = [500, 900, 900, 2600, 1500, 900, 0];
 
 export function demo(root: HTMLElement, changed: () => void) {
   const all = (query: string) => [...root.querySelectorAll<HTMLElement>(query)];
+  const again = root.querySelector<HTMLElement>('[data-again]')!;
   const rules = JSON.parse(root.querySelector('[data-rules]')!.textContent!) as Rules;
   const voice = root.querySelector('[data-live]')!;
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -44,12 +45,29 @@ export function demo(root: HTMLElement, changed: () => void) {
   const due = new Map<string, State>();
   const cells: Record<string, 'waiting' | 'starting' | 'running'> = {};
   let live: boolean | undefined; // What was asked of the cells.
+  let walked = false; // If the work has gone through the steps yet.
+  let hadPin: boolean | undefined;
 
   const over = (name: (typeof BEATS)[number]) => beat > BEATS.indexOf(name);
   const limit = () => own.limit ?? (over('limit') ? 4 : 2);
   const pin = () => own.pin ?? over('pin');
   const pressed = () => own.pressed ?? (['tv', 'phone', 'web', 'voice'] as const).filter(over);
   const running = () => where === 'staging' || CELLS.every((id) => cells[id] === 'running');
+
+  /** The work goes through the steps, one after the other, and stops at the end. */
+  function walk(from = 0, wait = 0) {
+    walked = true;
+    const steps = all('[data-step]').filter((step) => pin() || step.dataset.late === undefined);
+    const go = (now: number) => {
+      for (const step of all('[data-step]')) step.toggleAttribute('data-now', step === steps[now]);
+      if (now < steps.length) later(() => go(now + 1), 850);
+    };
+    const later = (then: () => void, ms: number) => {
+      clearTimeout(timers.get('walk'));
+      timers.set('walk', setTimeout(then, ms));
+    };
+    later(() => go(from), wait);
+  }
 
   /** Everybody who pressed Watch, in turn, under the rule as it is now. */
   function answers() {
@@ -78,7 +96,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     const card = root.querySelector<HTMLElement>(`[data-place="${place}"]`)!;
     const label = card.querySelector<HTMLElement>('[data-label]')!;
     const verb = card.querySelector<HTMLElement>('[data-do]')!.dataset.verb ?? 'Watch';
-    label.textContent = { ready: verb, pin: 'Wait', on: 'Stop', refused: 'Try again' }[state];
+    label.textContent = { ready: verb, pin: 'Wait', on: 'Stop', refused: 'Retry' }[state];
     for (const el of card.querySelectorAll('.sf-no')) el.textContent = rules[limit()].says;
     for (const el of card.querySelectorAll('[data-says]')) el.textContent = says(place, state);
     for (const el of card.querySelectorAll('[data-tool]'))
@@ -103,7 +121,9 @@ export function demo(root: HTMLElement, changed: () => void) {
     for (const el of all('[data-pin][role="switch"]')) el.setAttribute('aria-checked', String(pin()));
     for (const el of all('[data-count="screens"]')) el.textContent = COUNT[limit()];
     for (const el of all('[data-count="limit"]')) el.textContent = String(limit());
-    for (const el of all('[data-again]')) el.hidden = Object.keys(own).length === 0;
+    if (walked && pin() !== hadPin && !quick) walk(pin() ? 1 : 0, 450);
+    hadPin = pin();
+    again.hidden = Object.keys(own).length === 0;
     for (const place of Object.keys(NAMES)) {
       const next = result[place] ?? 'ready';
       if (next === (due.get(place) ?? shown[place])) {
@@ -213,8 +233,8 @@ export function demo(root: HTMLElement, changed: () => void) {
       where = 'production';
       sync();
       voice.textContent = 'The tour is as it was.';
-      // The button is gone now, so the focus goes to the step that is open.
-      button.closest('[data-window]')?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+      // The button is gone now, so the focus goes to the stop that is open.
+      root.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
     }
   }
   root.addEventListener('click', press);
@@ -242,9 +262,12 @@ export function demo(root: HTMLElement, changed: () => void) {
       beat = BEATS.length;
       own = { limit: 2 };
       sync(true);
-      for (const el of all('[data-again]')) el.hidden = true;
+      again.hidden = true;
     },
     pin,
+    walk() {
+      if (!walked) walk();
+    },
     streams: () => (running() ? Object.keys(shown).filter((place) => shown[place] === 'on') : []),
     stop() {
       root.removeEventListener('click', press);

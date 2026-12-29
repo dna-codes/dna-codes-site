@@ -1,21 +1,34 @@
 ---
 import Film from './Film.astro';
+import Logo from './Logo.astro';
 
-// One place to watch, on a screen.
+// Starflix on a TV, on a phone or in a browser. It is one app that knows where it is.
 export interface Props {
-  place: string;
+  place: 'tv' | 'phone' | 'web';
   name: string;
   rule: string;
-  shelf?: boolean;
 }
-const { place, name, rule, shelf = false } = Astro.props;
+const { place, name, rule } = Astro.props;
 ---
 
-<div class="sf">
+<div class={`sf sf-${place}`}>
   <Film />
-  <p class="sf-brand" aria-hidden="true">★ Starflix</p>
+  {
+    place === 'phone' && (
+      <p class="sf-clock" aria-hidden="true">
+        <span>9:41</span>
+        <i />
+      </p>
+    )
+  }
+  <p class="sf-brand" aria-hidden="true">
+    <span><Logo /> Starflix</span>
+    {place !== 'phone' && <i>Films</i>}
+    {place !== 'phone' && <i>Series</i>}
+  </p>
   <div class="sf-front">
     <p class="sf-title">The Long Orbit</p>
+    <p class="sf-about" aria-hidden="true">Space drama, 2 h 4 min</p>
     <p class="sf-pin"><span>PIN</span><b aria-hidden="true"><i></i><i></i><i></i><i></i></b></p>
     <p class="sf-no">{rule}</p>
     <span class="sf-line" aria-hidden="true"><i></i></span>
@@ -24,12 +37,13 @@ const { place, name, rule, shelf = false } = Astro.props;
     >
   </div>
   {
-    shelf && (
+    place === 'tv' && (
       <div class="sf-shelf" aria-hidden="true">
         <i>Paper Lanterns</i>
         <i>Night Bakery</i>
         <i>Harbor Nine</i>
         <i>Small Giants</i>
+        <i>Low Tide</i>
       </div>
     )
   }
