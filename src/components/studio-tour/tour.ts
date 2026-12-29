@@ -5,20 +5,21 @@ import { demo, RATE, SHELF } from './demo';
 // in: a rung leaves the strand, gets as long as the thing it becomes, and opens into its outline. Then
 // the real thing stands there, and the drawing goes away.
 //
-// With room, the window stays in place, and it is one picture from the first layer to the last. The steps
+// The window stays in place, and it is one picture from the first layer to the last, on every screen. The steps
 // keep their columns: they get small and go up, to make room for the places, and then come down again into
 // their cells. The places get small under them, where the films arrive. Only what is new comes from the strand:
 // the steps, the places, and the cells around the steps. All of it follows the scroll, forwards and backwards.
 //
-// On a phone, or on a low screen, the stops stand under each other in the window, and a part opens when it
-// comes up the screen.
+// Only a very low window, such as a phone on its side, has no room for that. There the stops stand under each
+// other, and a part opens when it comes up the screen.
 
 const TEAL = '45,212,191';
 const WARN = '251,191,36';
 /** The covers on the shelf, as in studio-tour.css. */
 const COVERS = ['#f2784b', '#b2386e', '#d98a2b', '#2f86ac', '#35895b', '#7a5cc2'];
 /** The same as in studio-tour.css. */
-const STAGE = '(prefers-reduced-motion: no-preference) and (min-width: 1200px) and (min-height: 620px)';
+const MOVES = '(prefers-reduced-motion: no-preference)';
+const STAGE = `${MOVES} and (min-height: 620px), ${MOVES} and (max-width: 719px) and (min-height: 480px)`;
 const CALM = '(prefers-reduced-motion: reduce)';
 
 // The timetable, in screens scrolled since the window stuck.
@@ -62,8 +63,8 @@ interface Part {
 interface Pair {
   from: HTMLElement;
   to: HTMLElement;
-  /** How it gets there. It is measured when it starts. */
-  way?: { x: number; y: number; w: number; h: number };
+  /** How it gets there, or 0 if one of the two layers does not show it. It is measured when it starts. */
+  way?: { x: number; y: number; w: number; h: number } | 0;
 }
 interface Move {
   large: Part;
@@ -178,7 +179,7 @@ export function mount(root: HTMLElement) {
   let before = 0;
   let frame = 0;
   let inked = false;
-  let runs = false; // On a phone: if the cells have started.
+  let runs = false; // With the stops under each other: if the cells have started.
   let said: number[] = []; // How much of each stop's words can be seen.
   const gone = new Map<number, number>();
   const give = (rung: number, away: number) => gone.set(rung, Math.max(gone.get(rung) ?? 0, clamp(away)));
@@ -198,7 +199,8 @@ export function mount(root: HTMLElement) {
     for (const { button } of places) boxOf(button);
     if (!staged) return;
     for (const { up } of steps) boxOf(up.small.el);
-    for (const { pairs } of moves) for (const { from, to, way } of pairs) if (!way) [from, to].forEach(boxOf);
+    for (const { pairs } of moves)
+      for (const { from, to, way } of pairs) if (way === undefined) [from, to].forEach(boxOf);
   }
 
   const show = demo(root, () => ask());
@@ -206,12 +208,14 @@ export function mount(root: HTMLElement) {
   function measure() {
     staged = wide.matches;
     root.classList.toggle('is-staged', staged);
-    [width, height] = [track.clientWidth, innerHeight];
+    canvas.style.height = '';
+    // The height that CSS gives the scene does not change when the address bar of a phone goes away.
+    [width, height] = [track.clientWidth, staged ? canvas.offsetHeight : innerHeight];
     tall = staged ? height : Math.min(Math.round(height * 1.25), track.offsetHeight);
     const dpr = Math.min(devicePixelRatio || 1, width < 900 ? 2 : 1.5);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(tall * dpr);
-    canvas.style.height = staged ? '' : `${tall}px`;
+    if (!staged) canvas.style.height = `${tall}px`;
     canvas.style.transform = '';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     inked = false;
@@ -339,8 +343,8 @@ export function mount(root: HTMLElement) {
   function carry({ large, small, pairs }: Move, t: number) {
     if (t <= 0 || t >= 1) {
       for (const pair of pairs) {
-        if (!pair.way) continue;
-        pair.from.style.transform = '';
+        if (pair.way === undefined) continue;
+        pair.from.style.transform = pair.from.style.opacity = '';
         pair.to.style.opacity = '';
         large.el.style.removeProperty('--st-fore');
         pair.way = undefined;
@@ -352,9 +356,17 @@ export function mount(root: HTMLElement) {
     }
     const m = ease(t);
     for (const pair of pairs) {
-      if (!pair.way) {
+      if (pair.way === undefined) {
         const [a, b] = [boxOf(pair.from), boxOf(pair.to)];
-        pair.way = { x: b.left - a.left, y: b.top - a.top, w: b.width / a.width, h: b.height / a.height };
+        // What only a screen reader gets is one pixel wide.
+        pair.way =
+          Math.min(a.width, b.width) > 1
+            ? { x: b.left - a.left, y: b.top - a.top, w: b.width / a.width, h: b.height / a.height }
+            : 0;
+      }
+      if (!pair.way) {
+        pair.from.style.opacity = (1 - ease(t / 0.35)).toFixed(3);
+        continue;
       }
       const { x, y, w, h } = pair.way;
       pair.from.style.transform = `translate(${(x * m).toFixed(2)}px,${(y * m).toFixed(2)}px) scale(${mix(1, w, m).toFixed(4)},${mix(1, h, m).toFixed(4)})`;
@@ -395,7 +407,7 @@ export function mount(root: HTMLElement) {
       const [first, then] = [SPLIT, SHRINK].map((from) => clamp((p - from - order * 0.02) / MOVE));
       if (first <= 0) comes(up.large, fills + up.large.order * 0.055);
       else give(up.large.rung, 1);
-      if (then <= 0 || up.pairs[0].way) carry(up, first);
+      if (then <= 0 || up.pairs[0].way !== undefined) carry(up, first);
       carry(down, then);
       edge(boxOf(up.large.form), boxOf(up.small.el), first);
     });
@@ -685,7 +697,7 @@ export function mount(root: HTMLElement) {
   let size = '';
   const sizes = new ResizeObserver(() => {
     // The address bar of a phone comes and goes, and that is no new size.
-    const now = `${track.clientWidth} ${wide.matches ? innerHeight : track.offsetHeight}`;
+    const now = `${track.clientWidth} ${track.offsetHeight}`;
     if (now === size) return;
     size = now;
     again();

@@ -21,8 +21,8 @@ import './studio-tour.css';
 // scripts/check-starflix.mjs asks it again. The page itself is a preview: nothing is saved or deployed.
 //
 // It is one window with two layouts, chosen by CSS alone. By default the three stops stand under each
-// other in it, whole, and can be pressed. With room for it, and unless the reader asked for less motion,
-// the window stays in place, and the layers come into it: tour.ts moves them and demo.ts plays them.
+// other in it, whole, and can be pressed. Unless the reader asked for less motion, or the window is very
+// low, it stays in place, and the layers come into it: tour.ts moves them and demo.ts plays them.
 
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).replaceAll('-', ' ');
 const roles = new Map(behaviour.roles.map(({ id, name }) => [id, name]));
@@ -42,10 +42,8 @@ const order = steps.map(({ action }) =>
   action === pinned.action ? `<b class="st-pin-code">${action} → </b>` : action
 );
 const code = {
-  rule: [`policy ${rule.id}`, `  when playing ≥ <b data-count="limit">2</b>`, `  then ${rule.effect.effect}`].join(
-    '\n'
-  ),
-  flow: ['workflow ' + flow.id, '  ' + order.join(' → ')].join('\n').replaceAll(' → </b> → ', ' → </b>'),
+  rule: `<i>policy ${rule.id}\n</i>  when playing ≥ <b data-count="limit">2</b>\n  then ${rule.effect.effect}`,
+  flow: `<i>workflow ${flow.id}\n</i>  ${order.join(' → ')}`.replaceAll(' → </b> → ', ' → </b>'),
 };
 
 const stops = [

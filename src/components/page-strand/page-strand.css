@@ -44,6 +44,6 @@
 }
 @media (max-width: 899px) {
   .ps-over > :not([data-strand-hero]) {
-    padding-right: 2.25rem;
+    padding-right: var(--ps-aside, 2.25rem);
   }
 }
