@@ -1,19 +1,22 @@
 import { strandOf, type Rung } from '../page-strand/page-strand';
-import { demo, RATE } from './demo';
+import { demo, RATE, SHELF } from './demo';
 
 // The motion of StudioTour.astro. The window is open from the start, and the strand beside it fills it
 // in: a rung leaves the strand, gets as long as the thing it becomes, and opens into its outline. Then
 // the real thing stands there, and the drawing goes away.
 //
 // With room, the window stays in place and the three stops take turns in it. What one stop ends with, the
-// next one begins with: the step "Press Watch" closes into a rung, which becomes six, one for each place
+// next one begins with: the step "Press Play" closes into a rung, which becomes five, one for each place
 // where somebody can press it. Then the places themselves get small and go to where the films arrive, and
-// the strand brings the cells. All of it follows the scroll, forwards and backwards.
+// the strand brings a cell for each step. A press goes from a player to the cells, and the film comes back. All of it follows the scroll, forwards and backwards.
 //
 // On a phone, or on a low screen, the stops stand under each other in the window, and a part opens when it
 // comes up the screen.
 
 const TEAL = '45,212,191';
+const WARN = '251,191,36';
+/** The covers on the shelf, as in studio-tour.css. */
+const COVERS = ['#f2784b', '#b2386e', '#d98a2b', '#2f86ac', '#35895b', '#7a5cc2'];
 /** The same as in studio-tour.css. */
 const STAGE = '(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 620px)';
 const CALM = '(prefers-reduced-motion: reduce)';
@@ -25,8 +28,8 @@ const SHRINK = 2.62; // From Application to Technical.
 const CELLS = SHRINK + 0.2;
 const FLIGHT = 0.36;
 /** Where each stop is whole. The menu goes there. */
-const RESTS = [0.6, 2.05, 3.7];
-const BEAT_AT = [0.62, 1.86, 1.86, 1.86, 1.86, 1.86, 3.42];
+const RESTS = [0.6, 2.05, 3.8];
+const BEAT_AT = [0.62, 1.86, 1.86, 1.86, 1.86, 1.86, 3.36];
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
@@ -118,9 +121,9 @@ export function mount(root: HTMLElement) {
     })
   );
   const steps = parts.filter(({ stop }) => stop === 0);
-  const watch = steps.find(({ el }) => el.dataset.step === 'watch')!;
-  const pill = one('.st-pic b', watch.el);
-  const leaving = steps.filter((part) => part !== watch).reverse();
+  const play = steps.find(({ el }) => el.dataset.step === 'play')!;
+  const pill = one('.st-pic b', play.el);
+  const leaving = steps.filter((part) => part !== play).reverse();
   const cells = parts.filter(({ stop, el }) => stop === 2 && el.dataset.end === undefined);
   const places: Place[] = parts
     .filter(({ stop }) => stop === 1)
@@ -141,10 +144,10 @@ export function mount(root: HTMLElement) {
   let p = NaN; // How far the tour is, in screens. It follows the scroll closely.
   let active = 0;
   let pinned = 0; // How far the step with the switch is there.
-  let flowing = 0;
   let before = 0;
   let frame = 0;
   let inked = false;
+  let runs = false; // On a phone: if the cells have started.
   let said: number[] = []; // How much of each stop's words can be seen.
   const gone = new Map<number, number>();
   const give = (rung: number, away: number) => gone.set(rung, Math.max(gone.get(rung) ?? 0, clamp(away)));
@@ -256,7 +259,7 @@ export function mount(root: HTMLElement) {
     ink(blend(from, flat(box), ease(t / 0.62)), box, part, ease((t - 0.34) / 0.46), alpha * (1 - over));
   }
 
-  /** One of the six rungs that "Press Watch" becomes. They stand where the step was, as a short strand. */
+  /** One of the five rungs that "Press Play" becomes. They stand where the step was, as a short strand. */
   function slot(order: number, step: Box): Rung {
     const pitch = Math.min(34, step.height / (places.length - 1));
     const angle = p * 7 + order * 0.62;
@@ -294,16 +297,19 @@ export function mount(root: HTMLElement) {
     const from = boxOf(pill);
     const [w, h] = [mix(from.width, to.width, t), mix(from.height, to.height, t)];
     const [cx, cy] = [mix(x, to.left + to.width / 2, t), mix(y, to.top + to.height / 2, t)];
+    button('Play', cx, cy, w, h, alpha);
+  }
+  function button(text: string, x: number, y: number, w: number, h: number, alpha = 1, color = TEAL) {
     ctx.globalAlpha = alpha;
     ctx.beginPath();
-    ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2);
-    ctx.fillStyle = '#ffb454';
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+    ctx.fillStyle = `rgb(${color})`;
     ctx.fill();
-    ctx.font = `700 ${(h * 0.5).toFixed(1)}px "Inter Variable", system-ui, sans-serif`;
+    ctx.font = `700 ${(h * 0.52).toFixed(1)}px "Inter Variable", system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#241037';
-    ctx.fillText('Watch', cx, cy + 1);
+    ctx.fillStyle = '#042f2a';
+    ctx.fillText(text, x, y + 1);
     ctx.globalAlpha = 1;
     inked = true;
   }
@@ -351,11 +357,11 @@ export function mount(root: HTMLElement) {
       if (view.inert !== (i !== active)) view.inert = i !== active;
     });
 
-    // The steps come out of the strand, and go back into it. Only "Press Watch" stays.
+    // The steps come out of the strand, and go back into it. Only "Press Play" stays.
     if (open[0])
       for (const part of steps) {
         const comes = part.late ? pinned : clamp((p - fills - part.order * 0.055) / FLIGHT);
-        const goes = part === watch ? 0 : clamp((p - SPLIT - leaving.indexOf(part) * 0.03) / 0.3);
+        const goes = part === play ? 0 : clamp((p - SPLIT - leaving.indexOf(part) * 0.03) / 0.3);
         if (part.late && pinned === 0) continue;
         if (comes > 0) give(part.rung, comes * 3);
         if (goes > 0) fly(part, source(part.back, left, above), 1 - goes);
@@ -363,15 +369,15 @@ export function mount(root: HTMLElement) {
         else if (comes < 1) fly(part, source(part.rung, left, above), comes);
         else fade(part, 1);
         // Its new place in the strand is free until it is there.
-        if (part !== watch) give(part.back, 1 - ease((goes - 0.75) / 0.25));
+        if (part !== play) give(part.back, 1 - ease((goes - 0.75) / 0.25));
       }
     else for (const part of steps) give(part.rung, 1);
 
-    // The step becomes six rungs, and each of them a place where somebody can press it.
+    // The step becomes five rungs, and each of them a place where somebody can press it.
     if (open[1]) {
-      const step = boxOf(watch.form);
+      const step = boxOf(play.form);
       const folds = clamp((p - SPLIT - 0.17) / 0.16);
-      if (open[0] && folds > 0) fly(watch, flat(step), 1 - folds, 1 - ease((folds - 0.8) / 0.2));
+      if (open[0] && folds > 0) fly(play, flat(step), 1 - folds, 1 - ease((folds - 0.8) / 0.2));
       const appears = ease((p - SPLIT - 0.25) / 0.06);
       const coil = places.map(({ large }, order) => {
         const from = slot(order, step);
@@ -414,9 +420,12 @@ export function mount(root: HTMLElement) {
 
   /** The stops under each other: a part opens when it comes up the screen. */
   function flow(above: number, left: number) {
+    // The players open together, so that somebody sees the cells above them and all that goes between the two.
+    const { top: row, height: high } = boxOf(places[0].small.form);
     for (const part of parts) {
       const box = boxOf(part.form);
-      const y = box.top + Math.min(box.height / 2, 90) + (part.order % 3) * 14;
+      const last = part.stop === 2 && part.order >= places[0].small.order;
+      const y = last ? row + high / 2 : box.top + Math.min(box.height / 2, 90) + (part.order % 3) * 14;
       const up = clamp((0.96 * height - y) / (0.27 * height));
       const t = part.late ? Math.min(up, pinned) : up;
       if (t > 0 && t < 1) fly(part, source(part.rung, left, above), t);
@@ -432,16 +441,75 @@ export function mount(root: HTMLElement) {
       const box = boxOf(view);
       return (0.72 * height - box.top) / box.height;
     };
-    const [second, third] = views.slice(1).map(up);
+    const second = up(views[1]);
+    // The cells start when the players stand under them, and go on until those are far down again.
+    const { top: row } = boxOf(places[0].small.form);
+    runs = places.every(({ small }) => small.was === '') || (runs && row < 0.9 * height);
     // The PIN step is there from the start, so that nothing under it moves while somebody reads.
-    return 1 + 5 * Number(second > 0.42) + Number(third > 0.62);
+    return 1 + 5 * Number(second > 0.42) + Number(runs);
   }
 
-  /** The films on their way: from the Video cell to every place that plays. */
-  function streams(playing: string[], now: number, strength: number) {
+  /** What goes between the cells and the players: the films to pick from, each press, and each film. */
+  function run({ shelf, trips, films }: ReturnType<typeof show.work>, now: number) {
     const box = (mark: string, id: string) => boxOf(one(`[data-${mark}="${id}"] [data-form]`));
-    const video = box('cell', 'video');
-    // They go behind the places and the cells that stand in their way.
+    const [titles, checks, video] = ['titles', 'play', 'video'].map((id) => box('cell', id));
+    const ends = [...places].map(({ small }) => small.el.dataset.end!);
+    const beside = box('end', ends[0]).left > video.right;
+    const calmly = calm.matches;
+
+    /** The line for the presses. It runs under the cells, or on a phone at their left, and to every player. */
+    const line = (place: string, cell: DOMRect): Dot[] => {
+      const end = box('end', place);
+      if (beside) {
+        const [y, x, low] = [end.top + end.height * 0.7, end.left - 20, checks.bottom + 24];
+        const middle = cell.left + cell.width / 2;
+        return [
+          [end.left, y],
+          [x, y],
+          [x, low],
+          [middle, low],
+          [middle, cell.bottom],
+        ];
+      }
+      const [x, y, side] = [end.left + end.width * 0.3, end.top - 5, checks.left - 6];
+      return [
+        [x, end.top],
+        [x, y],
+        [side, y],
+        [side, cell.top + cell.height / 2],
+        [cell.left, cell.top + cell.height / 2],
+      ];
+    };
+    const trace = (dots: Dot[]) => {
+      ctx.moveTo(...dots[0]);
+      for (let i = 1; i < dots.length - 1; i++) {
+        const [a, b, c] = [dots[i - 1], dots[i], dots[i + 1]];
+        const short = Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]));
+        ctx.arcTo(...b, ...c, Math.min(9, short / 2));
+      }
+      ctx.lineTo(...dots.at(-1)!);
+    };
+    const along = (dots: Dot[], t: number): Dot => {
+      const far = dots.slice(1).map((dot, i) => Math.hypot(dot[0] - dots[i][0], dot[1] - dots[i][1]));
+      let left = clamp(t) * far.reduce((sum, length) => sum + length, 0);
+      const i = far.findIndex((length, at) => left <= length || at === far.length - 1 || ((left -= length), false));
+      const part = far[i] ? left / far[i] : 0;
+      return [mix(dots[i][0], dots[i + 1][0], part), mix(dots[i][1], dots[i + 1][1], part)];
+    };
+    const stroke = (color: string, size: number) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size;
+      ctx.stroke();
+    };
+    const dot = ([x, y]: Dot, size: number, color: string) => {
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, 7);
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    inked = true;
+
+    // Everything goes behind the players and the cells that stand in its way.
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, -height, width, height * 3);
@@ -463,64 +531,86 @@ export function mount(root: HTMLElement) {
       }
     }
     ctx.clip('evenodd');
-    for (const place of playing) {
+
+    ctx.beginPath();
+    trace(line(ends[0], titles));
+    for (const place of ends) trace(line(place, checks));
+    stroke(`rgba(${TEAL},0.2)`, 1.2);
+
+    for (const [place, since] of films) {
       const end = box('end', place);
-      const beside = end.left > video.right;
-      const way = (from: DOMRect, shift: number) => {
-        const a: Dot = beside
-          ? [from.right - 4, from.top + from.height / 2]
-          : [from.left + from.width / 2, from.bottom - 4];
-        const b: Dot = beside
-          ? [end.left, end.top + end.height / 2 + shift]
-          : [end.left + end.width / 2 + shift, end.top];
-        const far = beside ? (b[0] - a[0]) * 0.55 : (b[1] - a[1]) * 0.55;
-        const [c, d]: Dot[] = beside
-          ? [
-              [a[0] + far, a[1]],
-              [b[0] - far, b[1]],
-            ]
-          : [
-              [a[0], a[1] + far],
-              [b[0], b[1] - far],
-            ];
-        const on = (t: number): Dot =>
+      const grown = calmly ? 1 : clamp((now - since) / 700);
+      const a: Dot = beside
+        ? [video.right - 4, video.top + video.height / 2]
+        : [video.left + video.width / 2, video.bottom - 4];
+      const b: Dot = beside ? [end.left, end.top + end.height * 0.4] : [end.left + end.width * 0.6, end.top];
+      const far = beside ? (b[0] - a[0]) * 0.55 : (b[1] - a[1]) * 0.55;
+      const c: Dot = beside ? [a[0] + far, a[1]] : [a[0], a[1] + far];
+      const d: Dot = beside ? [b[0] - far, b[1]] : [b[0], b[1] - far];
+      ctx.beginPath();
+      ctx.moveTo(...a);
+      ctx.bezierCurveTo(...c, ...d, ...b);
+      stroke(`rgba(${TEAL},${(0.36 * grown).toFixed(3)})`, 2 + RATE[place] / 10);
+      const many = 3 + Math.round(RATE[place] / 5);
+      const run = (now - since) / 1900;
+      for (let k = 0; k < many; k++) {
+        // The first ones set out from the cell when the film starts.
+        if (!calmly && run < k / many) continue;
+        const t = calmly ? (k + 0.5) / many : (run - k / many) % 1;
+        dot(
           [0, 1].map(
             (i) => (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * c[i] + 3 * (1 - t) * t ** 2 * d[i] + t ** 3 * b[i]
-          ) as Dot;
-        return { a, b, c, d, on };
-      };
-      const line = ({ a, b, c, d }: ReturnType<typeof way>, alpha: number, size: number) => {
-        ctx.beginPath();
-        ctx.moveTo(...a);
-        ctx.bezierCurveTo(...c, ...d, ...b);
-        ctx.strokeStyle = `rgba(${TEAL},${(alpha * strength).toFixed(3)})`;
-        ctx.lineWidth = size;
-        ctx.stroke();
-      };
-      const film = way(video, 5);
-      line(film, 0.3, 1.5 + RATE[place] / 12);
-      const many = 3 + Math.round(RATE[place] / 5);
-      for (let k = 0; k < many; k++) {
-        const [x, y] = film.on((now / 1900 + k / many) % 1);
-        ctx.beginPath();
-        ctx.arc(x, y, 2.4, 0, 7);
-        ctx.fillStyle = `rgba(190,255,244,${strength.toFixed(3)})`;
-        ctx.fill();
+          ) as Dot,
+          2.4,
+          'rgb(190,255,244)'
+        );
       }
-      if (beside) {
-        // The presses that come back, to the cell that answers this place.
-        const cell = place === 'voice' ? 'watch' : place === 'agent' || place === 'api' ? 'agent-tools' : 'screens';
-        const press = way(box('cell', cell), -5);
-        line(press, 0.14, 1);
-        const [x, y] = press.on(1 - ((now / 3600 + RATE[place] / 9) % 1));
-        ctx.beginPath();
-        ctx.arc(x, y, 1.8, 0, 7);
-        ctx.fillStyle = `rgba(255,196,112,${strength.toFixed(3)})`;
-        ctx.fill();
-      }
-      inked = true;
+    }
+    if (shelf) {
+      ends.forEach((place, i) => {
+        const way = line(place, titles).reverse();
+        for (const k of [0, 1, 2]) {
+          const t = ((now - shelf) / SHELF - i * 0.05 - k * 0.07) / 0.66;
+          if (t <= 0 || t >= 1) continue;
+          const [x, y] = along(way, ease(t));
+          ctx.fillStyle = COVERS[(i * 2 + k) % COVERS.length];
+          ctx.beginPath();
+          ctx.roundRect(x - 6, y - 8.5, 12, 17, 2.5);
+          ctx.fill();
+        }
+      });
     }
     ctx.restore();
+
+    for (const { place, leg, since, lasts } of trips) {
+      const t = clamp((now - since) / lasts);
+      const way = line(place, checks);
+      if (leg === 'send') {
+        // Play says yes to Video.
+        const [from, to]: Dot[] = beside
+          ? [
+              [checks.right, checks.top + checks.height / 2],
+              [video.left, video.top + video.height / 2],
+            ]
+          : [
+              [checks.left + checks.width / 2, checks.bottom],
+              [video.left + video.width / 2, video.top],
+            ];
+        const at: Dot = [mix(from[0], to[0], ease(t)), mix(from[1], to[1], ease(t))];
+        dot(at, 9, `rgba(${TEAL},0.25)`);
+        dot(at, 5, `rgb(${TEAL})`);
+        continue;
+      }
+      if (leg !== 'check') {
+        ctx.beginPath();
+        trace(way);
+        stroke(`rgba(${leg === 'back' ? WARN : TEAL},${(0.75 * Math.min(1, (1 - t) * 4)).toFixed(3)})`, 2);
+      }
+      const at = along(way, leg === 'ask' ? ease(t) : leg === 'back' ? 1 - ease(t) : 1);
+      const alpha = leg === 'check' ? 1 - ease(t / 0.3) : Math.min(1, t * 8);
+      if (leg === 'back') button('No', ...at, 34, 20, alpha, WARN);
+      else button('Play', ...at, 44, 20, alpha);
+    }
   }
 
   function tick(now: number) {
@@ -566,15 +656,16 @@ export function mount(root: HTMLElement) {
       strand?.give(new Map(gone));
       if (near && steps.every(({ late, was }) => late || was === '')) show.walk();
     }
-    // A film goes from a cell that stands to a place that stands.
-    const stands = (mark: string, id: string) => parts.some(({ el, was }) => el.dataset[mark] === id && was === '');
-    const there = (!staged || active === 2) && stands('cell', 'video');
-    const playing = there ? show.streams().filter((place) => stands('end', place)) : [];
-    const on = playing.length > 0;
-    flowing = calm.matches ? Number(on) : clamp(flowing + (on ? passed / 500 : -1));
-    if (on && near) streams(playing, calm.matches ? 0 : now, flowing);
+    // It all runs when the cells and the players stand.
+    const there =
+      near &&
+      (!staged || active === 2) &&
+      parts.every(({ stop, form, el, was }) => stop !== 2 || !(form.dataset.form === 'hex' || el.dataset.end) || !was);
+    const work = there ? show.work() : undefined;
+    if (work) run(work, now);
+    const busy = work && (work.films.length > 0 || work.trips.length > 0 || work.shelf > 0);
     ctx.restore();
-    if (moves || (on && near && !calm.matches)) ask();
+    if (moves || (busy && !calm.matches)) ask();
   }
   const ask = () => {
     frame ||= requestAnimationFrame(tick);

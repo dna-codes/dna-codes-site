@@ -2,7 +2,7 @@
   "dna": "behaviour/v1",
   "id": "movies-behaviour",
   "name": "Movies behaviour",
-  "description": "How a title gets from the shelf to a screen.",
+  "description": "How a title gets from the shelf to a player.",
   "domain": "movies",
   "roles": [
     {
@@ -11,9 +11,9 @@
       "description": "Somebody in the household."
     },
     {
-      "id": "player",
-      "name": "Player",
-      "description": "The system that sends the video."
+      "id": "video",
+      "name": "Video",
+      "description": "The system that sends the film."
     }
   ],
   "actions": [
@@ -21,7 +21,7 @@
       "id": "pick",
       "entity": "viewing",
       "name": "Pick a title",
-      "description": "Choose what to watch.",
+      "description": "Choose what to play.",
       "actors": ["viewer"],
       "input": [
         {
@@ -30,7 +30,7 @@
           "entity": "title"
         },
         {
-          "name": "screen",
+          "name": "player",
           "type": "string"
         }
       ],
@@ -39,10 +39,10 @@
       }
     },
     {
-      "id": "watch",
+      "id": "play",
       "entity": "viewing",
-      "name": "Watch",
-      "description": "Start it on this screen.",
+      "name": "Play",
+      "description": "Start it on this player.",
       "actors": ["viewer"],
       "transition": {
         "from": ["picked"],
@@ -53,11 +53,11 @@
       "id": "stream",
       "entity": "viewing",
       "name": "Stream it",
-      "description": "Send the video to the screen.",
-      "actors": ["player"],
+      "description": "Send the film to the player.",
+      "actors": ["video"],
       "transition": {
         "from": ["started"],
-        "to": "watched"
+        "to": "ended"
       }
     }
   ],
@@ -70,18 +70,18 @@
       "actor": "viewer"
     },
     {
-      "id": "viewer-watches",
-      "name": "Viewer watches",
+      "id": "viewer-plays",
+      "name": "Viewer plays",
       "description": "One press.",
-      "action": "watch",
+      "action": "play",
       "actor": "viewer"
     },
     {
-      "id": "player-streams",
-      "name": "Player streams",
+      "id": "video-streams",
+      "name": "Video streams",
       "description": "Until the end.",
       "action": "stream",
-      "actor": "player"
+      "actor": "video"
     }
   ],
   "workflows": [
@@ -105,11 +105,11 @@
         },
         {
           "id": "starting",
-          "name": "Press Watch",
-          "operations": ["viewer-watches"],
+          "name": "Press Play",
+          "operations": ["viewer-plays"],
           "transitions": [
             {
-              "on": "viewer-watches",
+              "on": "viewer-plays",
               "to": "streaming"
             }
           ]
@@ -117,17 +117,17 @@
         {
           "id": "streaming",
           "name": "Stream it",
-          "operations": ["player-streams"],
+          "operations": ["video-streams"],
           "transitions": [
             {
-              "on": "player-streams",
+              "on": "video-streams",
               "to": "done"
             }
           ]
         },
         {
           "id": "done",
-          "name": "Watched",
+          "name": "Ended",
           "final": true
         }
       ]
@@ -135,9 +135,9 @@
   ],
   "policies": [
     {
-      "id": "viewers-watch",
-      "description": "Anybody in the household may watch.",
-      "actions": ["watch"],
+      "id": "viewers-play",
+      "description": "Anybody in the household may play.",
+      "actions": ["play"],
       "when": {
         "role": "viewer"
       },
@@ -146,12 +146,12 @@
       }
     },
     {
-      "id": "screens-at-once",
-      "description": "A household watches on two screens at once.",
-      "actions": ["watch"],
+      "id": "players-at-once",
+      "description": "Only two players at once.",
+      "actions": ["play"],
       "when": {
         "subject": "context",
-        "path": "screensPlaying",
+        "path": "playing",
         "op": "gte",
         "value": 2
       },

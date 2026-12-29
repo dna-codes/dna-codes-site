@@ -7,12 +7,13 @@ import recorded from '~/data/starflix/recorded.json';
 import Device from './Device.astro';
 import Film from './Film.astro';
 import Logo from './Logo.astro';
+import Picture from './Picture.astro';
 import Screen from './Screen.astro';
 import './studio-tour.css';
 
 // A tour of DNA Studio on the home page, with a made-up streaming service. The window is open from the
 // start, and the strand beside it fills it in: first the steps of the work, then the places where
-// people meet it, then the cells that run it. The bar with the settings stays, and works everywhere.
+// people meet it, then the cells that run it, one for each step. The bar with the settings stays, and works everywhere.
 //
 // The DNA in src/data/starflix/ is valid in the platform with every change that a visitor can make
 // here, and recorded.json holds what the platform's rule engine answers to each press.
@@ -40,11 +41,9 @@ const order = steps.map(({ action }) =>
   action === pinned.action ? `<b class="st-pin-code">${action} → </b>` : action
 );
 const code = {
-  rule: [
-    `policy ${rule.id}`,
-    `  when screensPlaying ≥ <b data-count="limit">2</b>`,
-    `  then ${rule.effect.effect}`,
-  ].join('\n'),
+  rule: [`policy ${rule.id}`, `  when playing ≥ <b data-count="limit">2</b>`, `  then ${rule.effect.effect}`].join(
+    '\n'
+  ),
   flow: ['workflow ' + flow.id, '  ' + order.join(' → ')].join('\n').replaceAll(' → </b> → ', ' → </b>'),
 };
 
@@ -59,33 +58,34 @@ const stops = [
     id: 'application',
     name: 'Application',
     icon: 'tabler:layout-dashboard',
-    says: 'Every place people meet it. TV, phone, web, voice, an agent and your API press the same Watch, and get the same answer.',
+    says: 'Every place people meet it. TV, phone, web, voice and an agent press the same Play, and get the same answer.',
   },
   {
     id: 'technical',
     name: 'Technical',
     icon: 'tabler:hexagon',
-    says: 'What runs it: a few small cells, read from the same DNA. Press Deploy, and they come alive.',
+    says: 'What runs it: one small cell for each step. Press Play on any player, and follow it through.',
   },
 ];
-const does: Record<string, { icon: string; says: string }> = {
-  titles: { icon: 'tabler:movie', says: 'Keeps the shelf' },
-  video: { icon: 'tabler:player-play', says: 'Sends the film' },
-  'agent-tools': { icon: 'tabler:robot', says: 'Answers tool calls' },
-  watch: { icon: 'tabler:key', says: 'Decides each press' },
-  screens: { icon: 'tabler:device-tv', says: 'Shows the pages' },
-};
-const cells = Object.keys(does).map((id) => platform.components.find((component) => component.id === id)!);
+/** The cell that runs each step, in the order of the work. */
+const cells = [
+  { id: 'titles', action: 'pick', says: 'Shows the films on every player.', holds: '6 films' },
+  { id: 'play', action: 'play', says: '', holds: '2 of 2 playing' },
+  { id: 'video', action: 'stream', says: 'Sends the film to whoever may play.', holds: '2 films out' },
+].map((cell) => {
+  if (!platform.components.some(({ id }) => id === cell.id)) throw new Error(`No cell ${cell.id} in the platform`);
+  return { ...cell, step: steps.find(({ action }) => action === cell.action)!.name };
+});
 const places = [
-  { id: 'tv', name: 'TV', where: 'Living room', icon: 'tabler:device-tv' },
-  { id: 'phone', name: 'Phone', where: 'On the train', icon: 'tabler:device-mobile' },
-  { id: 'web', name: 'Web', where: 'At the desk', icon: 'tabler:world' },
-  { id: 'voice', name: 'Voice', where: 'Bedroom', icon: 'tabler:microphone' },
-  { id: 'agent', name: 'Agent', where: 'Over MCP', icon: 'tabler:robot' },
-  { id: 'api', name: 'API', where: 'Your code', icon: 'tabler:api' },
+  { id: 'tv', name: 'TV', called: 'the TV', where: 'Living room', icon: 'tabler:device-tv' },
+  { id: 'phone', name: 'Phone', called: 'the phone', where: 'On the go', icon: 'tabler:device-mobile' },
+  { id: 'web', name: 'Web', called: 'the web page', where: 'At the desk', icon: 'tabler:world' },
+  { id: 'voice', name: 'Voice', called: 'the speaker', where: 'Bedroom', icon: 'tabler:microphone' },
+  { id: 'agent', name: 'Agent', called: 'the agent', where: 'Over MCP', icon: 'tabler:robot' },
 ];
-/** The still picture: two screens play, and the third one meets the rule. */
+/** The still picture: two of them play, and the next ones meet the rule. */
 const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', voice: 'refused' };
+const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
 ---
 
 <section class="st" id="studio" data-studio-tour data-pin="on" aria-label="A tour of DNA Studio">
@@ -113,8 +113,8 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
         </nav>
         <div class="st-settings" role="group" aria-label="Settings" data-markdown-omit>
           <p class="st-label"><Icon name="tabler:adjustments-horizontal" /> Settings</p>
-          <div class="st-field" role="group" aria-label="Screens at once">
-            <span>Screens<span class="st-more">&#32;at once</span></span>
+          <div class="st-field" role="group" aria-label="Players at once">
+            <span>Players<span class="st-more">&#32;at once</span></span>
             <span class="st-pick">
               {
                 changes.limits.map((limit) => (
@@ -135,6 +135,17 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
               data-pin
               aria-label="Ask for a PIN first"></button>
           </div>
+          <div class="st-slots" aria-hidden="true">
+            <span>Playing now</span>
+            {
+              places.map(({ id, icon }) => (
+                <i data-slot={id} hidden={still[id] !== 'on'}>
+                  <Icon name={icon} />
+                </i>
+              ))
+            }
+            {[0, 1, 2, 3].map(() => <i data-free hidden />)}
+          </div>
         </div>
 
         <div class="st-stops">
@@ -152,50 +163,17 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
                       {steps.map(({ action, name, who }) => (
                         <li data-part data-step={action} data-late={action === pinned.action ? '' : undefined}>
                           <div class="st-step" data-form>
-                            <span class={`st-pic st-pic-${action}`} aria-hidden="true">
-                              {action === 'pick' && (
-                                <>
-                                  <i />
-                                  <b>
-                                    <Film />
-                                  </b>
-                                  <i />
-                                </>
-                              )}
-                              {action === pinned.action && [0, 1, 2, 3].map(() => <i />)}
-                              {action === 'watch' && (
-                                <b>
-                                  <Icon name="tabler:player-play-filled" /> Watch
-                                </b>
-                              )}
-                              {action === 'stream' && (
-                                <>
-                                  <Film />
-                                  <span class="sf-line">
-                                    <i />
-                                  </span>
-                                </>
-                              )}
-                            </span>
+                            <Picture action={action} />
                             <strong>{name}</strong>
                             <span class="st-who">{who}</span>
-                            {action === 'watch' && (
+                            {action === 'play' && (
                               <span class="st-ruled">
-                                <span data-count="screens">Two screens</span> at once
+                                <span data-count="players">Two players at once</span>
                               </span>
                             )}
                           </div>
                         </li>
                       ))}
-                      <li data-part data-step="done">
-                        <div class="st-step" data-form>
-                          <span class="st-pic st-pic-done" aria-hidden="true">
-                            <Icon name="tabler:check" />
-                          </span>
-                          <strong>Watched</strong>
-                          <span class="st-who">Done</span>
-                        </div>
-                      </li>
                     </ol>
                     <div class="st-code" data-part>
                       <div data-form>
@@ -211,7 +189,7 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
 
                 {index === 1 && (
                   <div class="st-view st-places" data-view data-markdown-omit>
-                    {places.map(({ id, name, where, icon }) => {
+                    {places.map(({ id, name, called, where, icon }) => {
                       const screen = id === 'tv' || id === 'phone' || id === 'web';
                       return (
                         <div
@@ -225,6 +203,7 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
                             <Icon name={icon} />
                             <strong>{name}</strong>
                             <span>{where}</span>
+                            <em data-badge>{badge[still[id]] ?? 'Off'}</em>
                           </p>
                           {screen ? (
                             <div class="st-fit">
@@ -236,37 +215,23 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
                             <>
                               <Device place={id} />
                               <div class="st-talk">
-                                {id === 'voice' && <p class="st-said">Play The Long Orbit.</p>}
-                                {id === 'agent' && <p class="st-said">Movie night, please.</p>}
-                                {id === 'api' && (
-                                  <p class="st-call">
-                                    <b>POST</b> /api/<span data-tool>movies-watch</span>
-                                  </p>
-                                )}
+                                <p class="st-said">Play The Long Orbit.</p>
                                 {id === 'agent' && (
                                   <p class="st-tool" data-tool>
-                                    movies-watch
+                                    movies-play
                                   </p>
                                 )}
+                                <div class="st-answer">
+                                  {id === 'agent' && <Film />}
+                                  <button type="button" data-do={id} data-verb={id === 'voice' ? 'Ask' : 'Play'}>
+                                    <span data-label>{still[id] ? 'Retry' : id === 'voice' ? 'Ask' : 'Play'}</span>
+                                    <span class="sr-only">&#32;{id === 'agent' ? 'with the agent' : called}</span>
+                                  </button>
+                                </div>
                                 <p class="st-heard" data-says>
                                   {still[id] === 'refused' && rule.description}
                                 </p>
                               </div>
-                              {id === 'voice' && (
-                                <button type="button" data-do="voice" data-verb="Ask">
-                                  <span data-label>Ask</span>
-                                </button>
-                              )}
-                              {id === 'agent' && (
-                                <button type="button" data-do="agent" data-verb="Send">
-                                  <span data-label>Send</span>
-                                </button>
-                              )}
-                              {id === 'api' && (
-                                <button type="button" data-do="api" data-verb="Call">
-                                  <span data-label>Call</span>
-                                </button>
-                              )}
                             </>
                           )}
                         </div>
@@ -294,23 +259,31 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
                         </button>
                       </div>
                     </div>
-                    <ul class="st-cells">
-                      {cells.map(({ id, runtime }) => (
-                        <li data-part data-cell={id} data-state="running" class={`st-cell-${id}`}>
-                          <div class="st-cell" data-form="hex">
-                            <Icon name={does[id].icon} />
-                            <strong>{title(id)}</strong>
-                            <span>{does[id].says}</span>
-                            <small>
-                              <i>{runtime} · </i>
-                              <em data-status>Running</em>
-                            </small>
+                    <ol class="st-cells">
+                      {cells.map(({ id, action, step, says, holds }, at) => (
+                        <li data-part data-cell={id} data-state="running">
+                          <p class="st-for">
+                            <b aria-hidden="true">{at + 1}</b> {step}
+                          </p>
+                          <p class="st-does">
+                            {says || (
+                              <>
+                                Checks <span class="st-pin-code">the PIN and&#32;</span>the limit, every time.
+                              </>
+                            )}
+                          </p>
+                          <div class="st-hex">
+                            <div class="st-cell" data-form="hex">
+                              <Picture action={action} />
+                              <strong>{title(id)}</strong>
+                              <small data-status>{holds}</small>
+                            </div>
                           </div>
                         </li>
                       ))}
-                    </ul>
-                    <ul class="st-ends">
-                      {places.map(({ id, name, icon }) => (
+                    </ol>
+                    <ul class="st-ends" aria-label="Players">
+                      {places.map(({ id, name, called, icon }) => (
                         <li data-part data-end={id} data-state={still[id] ?? 'ready'}>
                           <div class="st-end" data-form>
                             <span class="st-mini" aria-hidden="true">
@@ -321,13 +294,28 @@ const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', v
                             <strong>
                               <Icon name={icon} /> {name}
                             </strong>
-                            <span data-rate>
-                              {still[id] === 'on' ? 'Playing' : still[id] === 'refused' ? 'Refused' : 'Off'}
-                            </span>
+                            <span data-rate>{badge[still[id]] ?? 'Off'}</span>
+                            <button
+                              type="button"
+                              data-do={id}
+                              aria-label={
+                                still[id] === 'on'
+                                  ? `Stop ${called}`
+                                  : id === 'agent'
+                                    ? 'Play with the agent'
+                                    : `Play on ${called}`
+                              }
+                            />
                           </div>
                         </li>
                       ))}
                     </ul>
+                    <div class="st-tale" data-part>
+                      <p data-form>
+                        <Icon name="tabler:route" />
+                        <span data-tale>Video sends 2 films. Press a player to stop or start it.</span>
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

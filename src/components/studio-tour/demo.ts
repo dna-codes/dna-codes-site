@@ -1,4 +1,5 @@
-// What the tour of StudioTour.astro can do: the rule, the PIN step, six places to press Watch, and a deploy.
+// What the tour of StudioTour.astro can do: the rule, the PIN step, five places to press
+// Play, and a deploy. Once the cells run, each press goes through them, and somebody can follow it.
 //
 // The scroll plays it, press by press, and forgets it again on the way back. As soon as somebody changes a
 // thing themselves, the scroll leaves that thing to them. Every press gets the answer that the platform's
@@ -9,18 +10,36 @@ interface Rules {
   [limit: string]: { says: string; answers: { allowed: boolean; policy?: string }[] };
 }
 
-const COUNT: Record<number, string> = { 1: 'One screen', 2: 'Two screens', 4: 'Four screens' };
-const NAMES: Record<string, string> = {
-  tv: 'The TV',
-  phone: 'The phone',
-  web: 'The web page',
-  voice: 'The speaker',
-  agent: 'The agent',
-  api: 'Your code',
+const COUNT: Record<number, string> = {
+  1: 'One player at a time',
+  2: 'Two players at once',
+  4: 'Four players at once',
 };
+const NAMES: Record<string, string> = {
+  tv: 'the TV',
+  phone: 'the phone',
+  web: 'the web page',
+  voice: 'the speaker',
+  agent: 'the agent',
+};
+const BADGE: Record<State, string> = { ready: 'Off', pin: 'PIN', on: 'Playing', refused: 'Refused' };
 /** What a place gets, in megabits a second. */
-export const RATE: Record<string, number> = { tv: 25, phone: 4, web: 8, voice: 16, agent: 16, api: 6 };
-const CELLS = ['titles', 'watch', 'video', 'agent-tools', 'screens'];
+export const RATE: Record<string, number> = { tv: 25, phone: 4, web: 8, voice: 1, agent: 8 };
+/** One cell for each step. */
+const CELLS = ['titles', 'play', 'video'];
+const FILMS = 6;
+
+/** A press on its way: to the Play cell, which checks it, and then on to the Video cell, or back with a no. */
+export interface Trip {
+  place: string;
+  leg: 'ask' | 'check' | 'send' | 'back';
+  since: number;
+  lasts: number;
+}
+const LEGS = { ask: 1000, check: 900, send: 500, back: 800 };
+/** How long the films take from the Titles cell to the players. */
+export const SHELF = 1300;
+const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The scroll's part, in the order in which it happens. */
 const BEATS = ['pin', 'tv', 'phone', 'web', 'limit', 'voice', 'deploy'] as const;
@@ -48,6 +67,15 @@ export function demo(root: HTMLElement, changed: () => void) {
   let walked = false; // If the work has gone through the steps yet.
   let hadPin: boolean | undefined;
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let ran = false; // If the cells ran when we last looked.
+  let shelf = 0; // When the films left the Titles cell.
+  let brisk = false; // The first press is slow enough to follow. The next ones only repeat it.
+  const trips = new Map<string, Trip>();
+  /** Who asks next, and who has got an answer from the cells, and since when. */
+  const queue: string[] = [];
+  const settled = new Map<string, number>();
+
   const over = (name: (typeof BEATS)[number]) => beat > BEATS.indexOf(name);
   const limit = () => own.limit ?? (over('limit') ? 4 : 2);
   const pin = () => own.pin ?? over('pin');
@@ -69,7 +97,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     later(() => go(from), wait);
   }
 
-  /** Everybody who pressed Watch, in turn, under the rule as it is now. */
+  /** Everybody who pressed Play, in turn, under the rule as it is now. */
   function answers() {
     const result: Record<string, State> = {};
     let playing = 0;
@@ -85,32 +113,193 @@ export function demo(root: HTMLElement, changed: () => void) {
     const rule = rules[limit()].says;
     if (place === 'voice')
       return { ready: 'Listening.', pin: 'What is your PIN?', on: 'Playing in the bedroom.', refused: rule }[state];
-    if (place === 'agent')
-      return { ready: '', pin: 'What is your PIN?', on: 'It is on the projector. Enjoy.', refused: rule }[state];
-    return { ready: '', pin: 'PIN first', on: '200 started', refused: '403 screens-at-once' }[state];
+    return { ready: '', pin: 'What is your PIN?', on: 'Here it is. Enjoy.', refused: rule }[state];
   };
 
-  function show(place: string, state: State) {
+  function show(place: string, state: State, quick = false) {
+    const was = shown[place];
     shown[place] = state;
-    for (const el of all(`[data-place="${place}"], [data-end="${place}"]`)) el.dataset.state = state;
     const card = root.querySelector<HTMLElement>(`[data-place="${place}"]`)!;
-    const label = card.querySelector<HTMLElement>('[data-label]')!;
-    const verb = card.querySelector<HTMLElement>('[data-do]')!.dataset.verb ?? 'Watch';
-    label.textContent = { ready: verb, pin: 'Wait', on: 'Stop', refused: 'Retry' }[state];
+    card.dataset.state = state;
+    const verb = card.querySelector<HTMLElement>('[data-do]')!.dataset.verb ?? 'Play';
+    card.querySelector('[data-label]')!.textContent = { ready: verb, pin: 'Wait', on: 'Stop', refused: 'Retry' }[state];
+    card.querySelector('[data-badge]')!.textContent = BADGE[state];
     for (const el of card.querySelectorAll('.sf-no')) el.textContent = rules[limit()].says;
     for (const el of card.querySelectorAll('[data-says]')) el.textContent = says(place, state);
     for (const el of card.querySelectorAll('[data-tool]'))
-      el.textContent = state === 'pin' ? 'movies-enter-pin' : 'movies-watch';
-    rates();
+      el.textContent = state === 'pin' ? 'movies-enter-pin' : 'movies-play';
+    if (was !== state && ran) {
+      leave(place);
+      if (quick || calm.matches) settle(place);
+      else if (was === 'on' && state === 'refused') travel(place, 'back');
+      else if (state === 'on' || state === 'refused') {
+        queue.push(place);
+        call();
+      } else call();
+    }
+    ends();
   }
 
-  function rates() {
-    for (const [place, state] of Object.entries(shown))
-      for (const el of all(`[data-end="${place}"] [data-rate]`)) {
-        const text =
-          state === 'on' ? (running() ? `${RATE[place]} Mb/s` : 'Waits') : state === 'refused' ? 'Refused' : 'Off';
-        if (el.textContent !== text) el.textContent = text;
-      }
+  // --- A press on its way through the cells ---
+
+  const tell = (text: string) => {
+    for (const el of all('[data-tale]')) if (el.textContent !== text) el.textContent = text;
+  };
+  const wait = (key: string, then: () => void, ms: number) => {
+    clearTimeout(timers.get(key));
+    timers.set(key, setTimeout(then, ms));
+  };
+  function leave(place: string) {
+    clearTimeout(timers.get(`trip ${place}`));
+    trips.delete(place);
+    settled.delete(place);
+    if (queue.includes(place)) queue.splice(queue.indexOf(place), 1);
+  }
+  function settle(place: string) {
+    if (shown[place] === 'on' || shown[place] === 'refused') settled.set(place, performance.now());
+  }
+  /** What the cells do when nobody asks. */
+  function rest() {
+    const out = [...settled.keys()].filter((place) => shown[place] === 'on').length;
+    tell(
+      out === 0
+        ? 'Nobody plays. Press a player to start it.'
+        : `Video sends ${out === 1 ? 'one film' : `${out} films`}. Press a player to stop or start it.`
+    );
+  }
+  /** The next one asks when the Play cell is free. */
+  function call() {
+    if (shelf || [...trips.values()].some(({ leg }) => leg === 'ask' || leg === 'check')) return;
+    const place = queue.shift();
+    if (place) travel(place, 'ask');
+    else if (trips.size === 0) {
+      brisk = false;
+      // The last answer stays for as long as it takes to read.
+      wait('rest', rest, 1800);
+    }
+  }
+  function travel(place: string, leg: Trip['leg']) {
+    const lasts = LEGS[leg] * (brisk ? 0.6 : 1);
+    clearTimeout(timers.get('rest'));
+    trips.set(place, { place, leg, since: performance.now(), lasts });
+    const yes = shown[place] === 'on';
+    const playing = Object.keys(shown).filter((id) => shown[id] === 'on');
+    const who = NAMES[place];
+    if (leg === 'ask' && !brisk) tell(`${upper(who)} asks the Play cell.`);
+    if (leg === 'check') {
+      const seats = yes
+        ? `${
+            pressed()
+              .filter((id) => playing.includes(id))
+              .indexOf(place) + 1
+          } of ${limit()}`
+        : `${limit()} of ${limit()} already play`;
+      tell(
+        brisk ? `Play checks ${who}, too: ${seats}.` : `Play checks ${pin() ? 'the PIN and ' : ''}the limit: ${seats}.`
+      );
+    }
+    if (leg === 'send' && !brisk) tell(`Yes. Video sends the film to ${who}.`);
+    if (leg === 'back') {
+      const several = [...trips.values()].filter(({ leg }) => leg === 'back').length > 1;
+      tell(`No for ${several ? 'the others' : who}. ${rules[limit()].says}`);
+    }
+    wait(
+      `trip ${place}`,
+      () => {
+        if (leg === 'ask') travel(place, 'check');
+        else if (leg === 'check') {
+          travel(place, yes ? 'send' : 'back');
+          brisk ||= queue.length > 0;
+        } else {
+          trips.delete(place);
+          settle(place);
+        }
+        call();
+        ends();
+        changed();
+      },
+      lasts
+    );
+    ends();
+    changed();
+  }
+  /** The cells have started, or they are gone. */
+  function open(quick: boolean) {
+    if (running() === ran) return;
+    ran = !ran;
+    for (const key of ['shelf', 'rest']) clearTimeout(timers.get(key));
+    shelf = 0;
+    for (const place of Object.keys(NAMES)) leave(place);
+    if (!ran) return;
+    const asked = pressed().filter((place) => shown[place] === 'on' || shown[place] === 'refused');
+    if (quick || calm.matches) {
+      asked.forEach(settle);
+      return rest();
+    }
+    // First the films to pick from, and then everybody who pressed Play.
+    shelf = performance.now();
+    tell('Titles shows the films on every player.');
+    queue.push(...asked);
+    brisk = false;
+    wait(
+      'shelf',
+      () => {
+        shelf = 0;
+        call();
+        ends();
+        changed();
+      },
+      SHELF
+    );
+  }
+
+  /** The players in Technical DNA, and what each cell holds. */
+  function ends() {
+    const put = (el: Element | null, text: string) => {
+      if (el && el.textContent !== text) el.textContent = text;
+    };
+    let out = 0;
+    for (const [place, state] of Object.entries(shown)) {
+      const end = settled.has(place)
+        ? state
+        : trips.has(place) || (state === 'pin' && ran)
+          ? 'asks'
+          : state === 'ready'
+            ? 'ready'
+            : 'waits';
+      if (end === 'on') out++;
+      const el = root.querySelector<HTMLElement>(`[data-end="${place}"]`)!;
+      el.dataset.state = end;
+      put(
+        el.querySelector('[data-rate]'),
+        { on: `${RATE[place]} Mb/s`, refused: 'Refused', asks: 'Asks', waits: 'Waits', ready: 'Off' }[end]
+      );
+      el.querySelector('[data-do]')!.setAttribute(
+        'aria-label',
+        state === 'on' ? `Stop ${NAMES[place]}` : place === 'agent' ? 'Play with the agent' : `Play on ${NAMES[place]}`
+      );
+    }
+    const legs = [...trips.values()].map(({ leg }) => leg);
+    const checks = [...trips.values()].find(({ leg }) => leg === 'check');
+    const busy: Record<string, string | undefined> = {
+      titles: shelf ? 'yes' : undefined,
+      play: checks ? 'yes' : legs.includes('back') ? 'no' : undefined,
+      video: legs.includes('send') ? 'yes' : undefined,
+    };
+    const holds: Record<string, string> = {
+      titles: `${FILMS} films`,
+      play: checks
+        ? `${pin() ? 'PIN ✓ ' : ''}limit ${shown[checks.place] === 'on' ? '✓' : '✕'}`
+        : `${out + legs.filter((leg) => leg === 'send').length} of ${limit()} playing`,
+      video: out === 1 ? '1 film out' : `${out} films out`,
+    };
+    for (const id of CELLS) {
+      const el = root.querySelector<HTMLElement>(`[data-cell="${id}"]`)!;
+      if (busy[id]) el.dataset.busy = busy[id];
+      else delete el.dataset.busy;
+      const state = where === 'staging' ? 'running' : cells[id];
+      put(el.querySelector('[data-status]'), { waiting: 'Ready', starting: 'Starting', running: holds[id] }[state]);
+    }
   }
 
   /** Brings the page to what is true now. A place that starts asks for the PIN first, when there is one. */
@@ -119,7 +308,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     root.dataset.pin = pin() ? 'on' : 'off';
     for (const el of all('[data-limit]')) el.setAttribute('aria-pressed', String(Number(el.dataset.limit) === limit()));
     for (const el of all('[data-pin][role="switch"]')) el.setAttribute('aria-checked', String(pin()));
-    for (const el of all('[data-count="screens"]')) el.textContent = COUNT[limit()];
+    for (const el of all('[data-count="players"]')) el.textContent = COUNT[limit()];
     for (const el of all('[data-count="limit"]')) el.textContent = String(limit());
     if (walked && pin() !== hadPin && !quick) walk(pin() ? 1 : 0, 450);
     hadPin = pin();
@@ -128,12 +317,14 @@ export function demo(root: HTMLElement, changed: () => void) {
       const next = result[place] ?? 'ready';
       if (next === (due.get(place) ?? shown[place])) {
         // The same answer, but maybe with other words: the rule has changed.
-        if (next === 'refused' && !due.has(place)) show(place, next);
+        if (next === 'refused' && !due.has(place)) show(place, next, quick);
         continue;
       }
       clearTimeout(timers.get(place));
       due.delete(place);
-      if (next === 'ready' || quick || !pin()) show(place, next);
+      // Who plays already, and may not any more, is not asked again.
+      const stopped = next === 'refused' && shown[place] === 'on';
+      if (next === 'ready' || stopped || quick || !pin()) show(place, next, quick);
       else {
         show(place, 'pin');
         due.set(place, next);
@@ -142,36 +333,55 @@ export function demo(root: HTMLElement, changed: () => void) {
           setTimeout(() => {
             due.delete(place);
             show(place, next);
+            slots();
             changed();
           }, 650)
         );
       }
     }
+    slots();
     deploy(own.deployed ?? over('deploy'), quick);
+    ends();
     changed();
     return playing;
   }
 
-  function cell(id: string, state: (typeof cells)[string]) {
-    cells[id] = state;
-    paint();
+  /** Who plays now, beside the setting that says how many may. */
+  function slots() {
+    const on = pressed().filter((place) => shown[place] === 'on');
+    for (const el of all('[data-slot]')) {
+      const at = on.indexOf(el.dataset.slot!);
+      el.hidden = at < 0;
+      el.style.order = String(at);
+    }
+    all('[data-free]').forEach((el, i) => {
+      el.hidden = i >= limit() - on.length;
+      el.style.order = '9';
+    });
   }
-  function paint() {
+
+  function cell(id: string, state: (typeof cells)[string], quick = false) {
+    cells[id] = state;
+    paint(quick);
+  }
+  function paint(quick = false) {
     let up = 0;
     for (const id of CELLS) {
       const state = where === 'staging' ? 'running' : cells[id];
       if (state === 'running') up++;
-      for (const el of all(`[data-cell="${id}"]`)) {
-        el.dataset.state = state;
-        el.querySelector('[data-status]')!.textContent = { waiting: 'Ready', starting: 'Starting', running: 'Running' }[
-          state
-        ];
-      }
+      for (const el of all(`[data-cell="${id}"]`)) el.dataset.state = state;
     }
     for (const el of all('[data-runs]')) el.toggleAttribute('data-idle', up < CELLS.length);
     for (const el of all('[data-running]')) el.textContent = `${up} of ${CELLS.length} cells running`;
     for (const el of all('[data-where]')) el.setAttribute('aria-pressed', String(el.dataset.where === where));
-    rates();
+    if (up < CELLS.length)
+      tell(
+        up || Object.values(cells).includes('starting')
+          ? 'Each step gets a cell of its own.'
+          : 'Press Deploy to start the cells.'
+      );
+    open(quick);
+    ends();
     changed();
   }
   /** One cell after the other. */
@@ -180,7 +390,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     live = on;
     CELLS.forEach((id, i) => {
       clearTimeout(timers.get(`cell ${id}`));
-      if (!on || quick) return cell(id, on ? 'running' : 'waiting');
+      if (!on || quick) return cell(id, on ? 'running' : 'waiting', quick);
       cell(id, 'waiting');
       const later = (state: 'starting' | 'running', ms: number) =>
         timers.set(
@@ -190,7 +400,7 @@ export function demo(root: HTMLElement, changed: () => void) {
             if (state === 'starting') later('running', 520);
           }, ms)
         );
-      later('starting', 120 + i * 230);
+      later('starting', 150 + i * 330);
     });
   }
 
@@ -201,7 +411,7 @@ export function demo(root: HTMLElement, changed: () => void) {
     if (place) {
       if (shown[place] === 'pin') return;
       const others = pressed().filter((id) => id !== place);
-      // Who was refused has to ask again when a screen comes free.
+      // Who was refused has to ask again when a player stops.
       own.limit ??= limit();
       own.pressed = shown[place] === 'on' ? others.filter((id) => shown[id] === 'on') : [...others, place];
       const playing = sync();
@@ -209,7 +419,7 @@ export function demo(root: HTMLElement, changed: () => void) {
       const what = { on: 'plays The Long Orbit', refused: `is refused. ${rules[limit()].says}`, ready: 'stops' }[
         (result[place] ?? 'ready') as 'on' | 'refused' | 'ready'
       ];
-      voice.textContent = `${NAMES[place]} ${what}${what.endsWith('.') ? '' : '.'} ${playing} of ${limit()} playing.`;
+      voice.textContent = `${upper(NAMES[place])} ${what}${what.endsWith('.') ? '' : '.'} ${playing} of ${limit()} playing.`;
     } else if (to) {
       own.limit = Number(to);
       const playing = sync();
@@ -227,7 +437,7 @@ export function demo(root: HTMLElement, changed: () => void) {
       live = undefined;
       deploy(true);
       sync();
-      voice.textContent = 'Five cells are starting in production.';
+      voice.textContent = 'Three cells are starting in production.';
     } else if (button.dataset.again !== undefined) {
       own = {};
       where = 'production';
@@ -257,7 +467,7 @@ export function demo(root: HTMLElement, changed: () => void) {
       };
       step();
     },
-    /** The still picture: two screens play, the others meet the rule, and everything runs. */
+    /** The still picture: two of them play, the others meet the rule, and everything runs. */
     still() {
       beat = BEATS.length;
       own = { limit: 2 };
@@ -268,7 +478,12 @@ export function demo(root: HTMLElement, changed: () => void) {
     walk() {
       if (!walked) walk();
     },
-    streams: () => (running() ? Object.keys(shown).filter((place) => shown[place] === 'on') : []),
+    /** What goes on between the cells and the players. */
+    work: () => ({
+      shelf,
+      trips: [...trips.values()],
+      films: [...settled].filter(([place]) => shown[place] === 'on'),
+    }),
     stop() {
       root.removeEventListener('click', press);
       clearTimeout(next);

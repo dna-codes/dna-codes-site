@@ -2,33 +2,33 @@
   "platform": "683c755",
   "rules": {
     "1": {
-      "says": "A household watches on one screen at once.",
+      "says": "Only one player at a time.",
       "answers": [
-        { "screensPlaying": 0, "allowed": true },
-        { "screensPlaying": 1, "allowed": false, "policy": "screens-at-once" },
-        { "screensPlaying": 2, "allowed": false, "policy": "screens-at-once" },
-        { "screensPlaying": 3, "allowed": false, "policy": "screens-at-once" },
-        { "screensPlaying": 4, "allowed": false, "policy": "screens-at-once" }
+        { "playing": 0, "allowed": true },
+        { "playing": 1, "allowed": false, "policy": "players-at-once" },
+        { "playing": 2, "allowed": false, "policy": "players-at-once" },
+        { "playing": 3, "allowed": false, "policy": "players-at-once" },
+        { "playing": 4, "allowed": false, "policy": "players-at-once" }
       ]
     },
     "2": {
-      "says": "A household watches on two screens at once.",
+      "says": "Only two players at once.",
       "answers": [
-        { "screensPlaying": 0, "allowed": true },
-        { "screensPlaying": 1, "allowed": true },
-        { "screensPlaying": 2, "allowed": false, "policy": "screens-at-once" },
-        { "screensPlaying": 3, "allowed": false, "policy": "screens-at-once" },
-        { "screensPlaying": 4, "allowed": false, "policy": "screens-at-once" }
+        { "playing": 0, "allowed": true },
+        { "playing": 1, "allowed": true },
+        { "playing": 2, "allowed": false, "policy": "players-at-once" },
+        { "playing": 3, "allowed": false, "policy": "players-at-once" },
+        { "playing": 4, "allowed": false, "policy": "players-at-once" }
       ]
     },
     "4": {
-      "says": "A household watches on four screens at once.",
+      "says": "Only four players at once.",
       "answers": [
-        { "screensPlaying": 0, "allowed": true },
-        { "screensPlaying": 1, "allowed": true },
-        { "screensPlaying": 2, "allowed": true },
-        { "screensPlaying": 3, "allowed": true },
-        { "screensPlaying": 4, "allowed": false, "policy": "screens-at-once" }
+        { "playing": 0, "allowed": true },
+        { "playing": 1, "allowed": true },
+        { "playing": 2, "allowed": true },
+        { "playing": 3, "allowed": true },
+        { "playing": 4, "allowed": false, "policy": "players-at-once" }
       ]
     }
   }

@@ -32,20 +32,20 @@ const structure = read('movies.json');
 const application = read('starflix.application.json');
 const platform = read('starflix.platform.json');
 const { limits, pin } = read('changes.json');
-const NAMES = { 1: 'one screen', 2: 'two screens', 4: 'four screens' };
+const SAYS = { 1: 'Only one player at a time.', 2: 'Only two players at once.', 4: 'Only four players at once.' };
 
-/** The model after a visitor's changes: how many screens at once, and if a PIN comes first. */
+/** The model after a visitor's changes: how many players at once, and if a PIN comes first. */
 function changed(limit, withPin) {
   const things = structuredClone(structure);
   const work = structuredClone(read('movies.behaviour.json'));
-  const rule = work.policies.find(({ id }) => id === 'screens-at-once');
+  const rule = work.policies.find(({ id }) => id === 'players-at-once');
   rule.when.value = limit;
-  rule.description = `A household watches on ${NAMES[limit]} at once.`;
+  rule.description = SAYS[limit];
   if (withPin) {
     const [flow] = work.workflows;
     things.entities[1].attributes.find(({ name }) => name === 'status').states.splice(1, 0, 'unlocked');
     work.actions.splice(1, 0, pin.action);
-    work.actions.find(({ id }) => id === 'watch').transition.from = ['unlocked'];
+    work.actions.find(({ id }) => id === 'play').transition.from = ['unlocked'];
     work.operations.splice(1, 0, pin.operation);
     flow.mainPath.splice(1, 0, pin.state.id);
     flow.states.splice(1, 0, pin.state);
@@ -64,17 +64,17 @@ for (const limit of limits)
       ...validateApplication([things], [work], application),
       ...validatePlatform([things], [work], [application], platform),
     ];
-    if (issues.length > 0) throw new Error(`${limit} screens, PIN ${withPin}: ${JSON.stringify(issues, null, 2)}`);
-    const answers = [0, 1, 2, 3, 4].map((screensPlaying) => {
-      const { allowed, policy } = evaluatePolicies(work, 'watch', {
+    if (issues.length > 0) throw new Error(`${limit} players, PIN ${withPin}: ${JSON.stringify(issues, null, 2)}`);
+    const answers = [0, 1, 2, 3, 4].map((playing) => {
+      const { allowed, policy } = evaluatePolicies(work, 'play', {
         actor: { roles: ['viewer'] },
-        context: { screensPlaying },
+        context: { playing },
       });
-      return { screensPlaying, allowed, ...(allowed ? {} : { policy }) };
+      return { playing, allowed, ...(allowed ? {} : { policy }) };
     });
-    // The page plays while fewer screens are on than the rule says, and names the rule when it refuses.
-    for (const { screensPlaying, allowed, policy } of answers)
-      if (allowed !== screensPlaying < limit || (!allowed && policy !== 'screens-at-once'))
+    // The page plays while fewer players are on than the rule says, and names the rule when it refuses.
+    for (const { playing, allowed, policy } of answers)
+      if (allowed !== playing < limit || (!allowed && policy !== 'players-at-once'))
         throw new Error(`The page would answer something else than the platform: ${JSON.stringify(answers)}`);
     rules[limit] = { says: work.policies.at(-1).description, answers };
   }
