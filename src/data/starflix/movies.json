@@ -1,0 +1,57 @@
+{
+  "dna": "structure/v1",
+  "id": "movies",
+  "name": "Movies",
+  "description": "What a household plays on Starflix, a streaming service that does not exist.",
+  "entities": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "A film or a series.",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "key": true
+        },
+        {
+          "name": "rating",
+          "type": "enum",
+          "values": ["everyone", "grown-ups"]
+        }
+      ]
+    },
+    {
+      "id": "viewing",
+      "name": "Viewing",
+      "description": "One title on one player, from the first press to the end.",
+      "attributes": [
+        {
+          "name": "title",
+          "type": "reference",
+          "entity": "title"
+        },
+        {
+          "name": "player",
+          "type": "string",
+          "description": "Such as the TV in the living room."
+        },
+        {
+          "name": "status",
+          "type": "state",
+          "states": ["picked", "started", "ended"],
+          "initial": "picked"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "viewing-of-title",
+      "from": "viewing",
+      "to": "title",
+      "cardinality": "many-to-one",
+      "attribute": "title"
+    }
+  ]
+}

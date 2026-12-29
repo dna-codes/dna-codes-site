@@ -38,7 +38,7 @@ export interface Product {
   description: string;
   /** The suite verb. The tagline is "Model it. Govern it. Run it." */
   verb: string;
-  /** How far along it is, in the buyer's terms. Rendered as the card badge. */
+  /** How far along it is, in the buyer's terms. Shown on /pricing and /operations, not on the home page. */
   status: string;
   /** No page yet, so it is named on the hub and nowhere that would link to a 404. */
   planned?: boolean;

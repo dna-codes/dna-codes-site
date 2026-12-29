@@ -1,0 +1,35 @@
+{
+  "platform": "683c755",
+  "rules": {
+    "1": {
+      "says": "Only one player at a time.",
+      "answers": [
+        { "playing": 0, "allowed": true },
+        { "playing": 1, "allowed": false, "policy": "players-at-once" },
+        { "playing": 2, "allowed": false, "policy": "players-at-once" },
+        { "playing": 3, "allowed": false, "policy": "players-at-once" },
+        { "playing": 4, "allowed": false, "policy": "players-at-once" }
+      ]
+    },
+    "2": {
+      "says": "Only two players at once.",
+      "answers": [
+        { "playing": 0, "allowed": true },
+        { "playing": 1, "allowed": true },
+        { "playing": 2, "allowed": false, "policy": "players-at-once" },
+        { "playing": 3, "allowed": false, "policy": "players-at-once" },
+        { "playing": 4, "allowed": false, "policy": "players-at-once" }
+      ]
+    },
+    "4": {
+      "says": "Only four players at once.",
+      "answers": [
+        { "playing": 0, "allowed": true },
+        { "playing": 1, "allowed": true },
+        { "playing": 2, "allowed": true },
+        { "playing": 3, "allowed": true },
+        { "playing": 4, "allowed": false, "policy": "players-at-once" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1899 @@
+/* A tour of DNA Studio. See StudioTour.astro. The frame has the colours of the Studio's own prototype. */
+
+.st {
+  --st-teal: #2dd4bf;
+  --st-back: #050709;
+  --st-side: #080b0d;
+  --st-card: #0a0d10;
+  --st-raised: #11151a;
+  --st-line: #1c2126;
+  --st-edge: #333b42;
+  --st-text: #f4f4f5;
+  --st-quiet: #a1a1aa;
+  --st-warn: #fbbf24;
+  --st-ink: #042f2a;
+  --st-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The room inside the window. All that is in it goes by its width, and in the staged scene by its height too.
+     These are plain lengths, and not container queries, because the browser lays them out once. */
+  --st-font: min(13px, 3.7vw);
+  /* What the strand takes at the right, as in page-strand.css. */
+  --st-aside: 2.25rem;
+  --st-in: calc(100vw - var(--st-aside) - 1.5rem - 2px - 1.8 * var(--st-font));
+  /* The four steps. The cells are drawn around them, and the DNA stands under them, in the same columns. */
+  --st-between: calc(1.05 * var(--st-font));
+  --st-around: calc(0.35 * var(--st-font));
+  --st-pic: calc((var(--st-in) - 3 * var(--st-between)) / 4 / 10 - 0.05 * var(--st-font) - 0.2px);
+  /* How high a place may be. */
+  --st-dev: 13rem;
+  position: relative;
+}
+@media (min-width: 720px) {
+  .st {
+    --st-font: clamp(12.5px, 1.5vw, 15.5px);
+    --st-between: calc(2.4 * var(--st-font));
+    --st-around: calc(0.5 * var(--st-font));
+    --st-pic: calc(0.39 * var(--st-font));
+    --st-dev: 17rem;
+  }
+}
+@media (min-width: 900px) {
+  .st {
+    --st-aside: 5.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  .st {
+    --st-aside: 0px;
+  }
+}
+@media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .st {
+    --st-font: 13.5px;
+    --st-in: calc(min(72rem, 100vw - var(--st-aside)) - 3rem - 4px - 13.3 * var(--st-font));
+  }
+}
+.st-track {
+  position: relative;
+}
+.st-forms {
+  display: none;
+  pointer-events: none;
+}
+.st-stage {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 2rem 0.75rem 0;
+}
+.st-stop {
+  scroll-margin-top: 6rem;
+}
+.st-words {
+  padding: 1.6rem 0.9rem 0.5rem;
+}
+.st-words h2 {
+  color: #fff;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.st-words p {
+  max-width: 47rem;
+  margin-top: 0.5rem;
+  color: var(--aw-color-text-default);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.st-note {
+  padding: 1rem 0.75rem 2rem;
+  color: rgb(160 174 196);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* --- The window ------------------------------------------------------------------------------- */
+
+.st-window {
+  display: grid;
+  grid-template: auto auto auto 1fr / minmax(0, 1fr);
+  overflow: clip;
+  border: 1px solid var(--st-edge);
+  border-radius: 14px;
+  background: var(--st-back);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 80%);
+  color: var(--st-text);
+  font-size: var(--st-font);
+  line-height: 1.35;
+}
+.st-desk p,
+.st-settings p {
+  margin: 0;
+}
+.st-window button {
+  cursor: pointer;
+}
+.st-window :is(button, a):focus-visible {
+  outline: 2px solid var(--st-teal);
+  outline-offset: 2px;
+}
+.st-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.6em 0.9em;
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-card);
+}
+.st-bar > span {
+  padding-left: 0.65em;
+  border-left: 1px solid var(--st-edge);
+  color: var(--st-quiet);
+}
+.st-bar strong {
+  margin-right: 0.1em;
+}
+.st-bar .sf-logo {
+  width: 1.6em;
+  height: 1.6em;
+}
+.st-bar em {
+  margin-left: auto;
+  padding: 0.1em 0.65em;
+  border: 1px solid var(--st-edge);
+  border-radius: 99px;
+  color: var(--st-quiet);
+  font-size: 0.85em;
+  font-style: normal;
+}
+.st-again {
+  margin-left: auto;
+  color: var(--st-teal);
+  font-weight: 600;
+}
+.st-again:not([hidden]) + em {
+  margin-left: 0.3em;
+}
+.st-side {
+  display: flex;
+  gap: 0.25em;
+  padding: 0.4em;
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-side);
+}
+.st-side p {
+  display: none;
+}
+.st-side a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.6em;
+  border-radius: 8px;
+  color: var(--st-quiet);
+  font-weight: 500;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.st-side a:hover {
+  color: var(--st-text);
+}
+.st-side a[aria-current] {
+  background: rgb(45 212 191 / 12%);
+  color: var(--st-teal);
+}
+/* The layers before this one are still there. */
+.st[data-at='1'] .st-side a:nth-of-type(1),
+.st[data-at='2'] .st-side a:nth-of-type(-n + 2) {
+  color: var(--st-text);
+}
+.st[data-at='1'] .st-side a:nth-of-type(1) svg,
+.st[data-at='2'] .st-side a:nth-of-type(-n + 2) svg {
+  color: var(--st-teal);
+}
+.st-side svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+.st-settings {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid var(--st-line);
+  background: var(--st-raised);
+}
+.st-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 600;
+}
+.st-label svg {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--st-teal);
+}
+.st-field {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.st-field > span:first-child {
+  color: var(--st-quiet);
+}
+.st-pick {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--st-edge);
+  border-radius: 8px;
+  background: var(--st-back);
+}
+.st-pick button {
+  min-width: 2.1em;
+  min-height: 1.9em;
+  padding-inline: 0.5em;
+  border-radius: 6px;
+  color: var(--st-quiet);
+  font-weight: 600;
+}
+.st-pick button[aria-pressed='true'] {
+  background: var(--st-teal);
+  color: var(--st-ink);
+}
+.st-switch {
+  position: relative;
+  flex: none;
+  width: 2.9em;
+  height: 1.7em;
+  border-radius: 99px;
+  background: var(--st-edge);
+  transition: background-color 0.2s;
+}
+.st-switch::before {
+  content: '';
+  position: absolute;
+  top: 0.2em;
+  left: 0.2em;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 99px;
+  background: #fff;
+  transition: translate 0.2s;
+}
+.st-switch[aria-checked='true'] {
+  background: var(--st-teal);
+}
+.st-switch[aria-checked='true']::before {
+  translate: 1.2em 0;
+}
+.st-last {
+  margin-left: auto;
+}
+/* Who plays now: as many seats as the setting allows, and after them whoever got none. */
+.st-slots {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.st-slots i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border: 1px solid var(--st-teal);
+  border-radius: 7px;
+  background: rgb(45 212 191 / 16%);
+  color: var(--st-teal);
+}
+.st-slots i[data-free],
+.st-slots i[data-is='pin'] {
+  border: 1px dashed #5b6670;
+  background: none;
+}
+.st-slots i[data-is='refused'] {
+  border-color: var(--st-warn);
+  background: rgb(251 191 36 / 14%);
+  color: var(--st-warn);
+}
+.st-slots i[data-is='refused']::after {
+  content: '✕';
+  position: absolute;
+  top: -0.5em;
+  right: -0.5em;
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 99px;
+  background: var(--st-warn);
+  color: #1c1300;
+  font-size: 0.7em;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.st-slots i[hidden] {
+  display: none;
+}
+.st-slots svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.st-desk {
+  min-width: 0;
+  padding-bottom: 0.9em;
+  background: radial-gradient(circle, rgb(148 163 184 / 13%) 1px, transparent 1.3px) 0 0 / 22px 22px;
+}
+.st-desk :is(ol, ul) {
+  margin: 0;
+  padding: 0.9em;
+  list-style: none;
+}
+.st-desk li {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+/* --- The steps. They stay where they are. ------------------------------------------------------ */
+
+.st-desk .st-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--st-between);
+}
+.st-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.25em;
+  height: 100%;
+  padding: 0.25em 0.25em 0.35em;
+  border: 1px solid var(--st-edge);
+  border-radius: 9px;
+  background: var(--st-card);
+  transition:
+    border-color 0.35s,
+    box-shadow 0.35s;
+}
+.st-step strong {
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.st-who,
+.st-ruled {
+  display: none;
+}
+/* On to the next one. */
+.st-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.2em);
+  right: calc(var(--st-between) / -2 - 0.15em);
+  width: 0.4em;
+  height: 0.4em;
+  border: solid var(--st-teal);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+[data-now] :is(.st-step, .st-says) {
+  --ring: var(--st-teal);
+
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+[data-now='no'] :is(.st-step, .st-says) {
+  --ring: var(--st-warn);
+}
+[data-now='no'] .st-pic-play b {
+  background: var(--st-warn);
+}
+.st-pic {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  place-items: center;
+  gap: 0.45em;
+  width: 10em;
+  height: 8.7em;
+  overflow: hidden;
+  border-radius: 0.6em;
+  background: linear-gradient(165deg, #2a1a5c, #120a2b);
+  color: #fff;
+  font-size: var(--st-pic);
+  line-height: 1.35;
+}
+.st-pic > :is(i, b) {
+  font-size: 1.28em;
+}
+.st-pic-pick {
+  gap: 0.32em;
+}
+.st-pic-pick > * {
+  position: relative;
+  width: 1.35em;
+  height: 2em;
+  overflow: hidden;
+  border-radius: 0.14em;
+  background: linear-gradient(150deg, #5fbf85, #1f4a4f);
+}
+.st-pic-pick > i:last-child {
+  background: linear-gradient(150deg, #4aa3c9, #1e2f6b);
+}
+.st-pic-pick > b {
+  width: 1.75em;
+  height: 2.6em;
+  outline: 0.1em solid var(--st-teal);
+  outline-offset: 0.05em;
+}
+.st-pic-pick .sf-planet {
+  right: -45%;
+  bottom: -6%;
+  width: 130%;
+}
+.st-pic-enter-pin i {
+  display: grid;
+  place-items: center;
+  width: 0.95em;
+  height: 1.25em;
+  border: 0.05em solid rgb(255 255 255 / 45%);
+  border-radius: 0.14em;
+  background: rgb(255 255 255 / 8%);
+}
+.st-pic-enter-pin i::after {
+  content: '';
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 9px;
+  background: var(--st-teal);
+}
+.st-pic-play b {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.3em 0.75em;
+  border-radius: 99px;
+  background: var(--st-teal);
+  color: var(--st-ink);
+  font-weight: 700;
+}
+.st-pic-play svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+.st-pic .sf-film {
+  filter: none;
+}
+.st-pic .sf-line {
+  position: absolute;
+  right: 8%;
+  bottom: 12%;
+  left: 8%;
+  display: block;
+  width: auto;
+  height: 0.2em;
+}
+/* A step that a setting can turn on stands in its place, and the work goes past it. */
+.st-off {
+  display: none;
+}
+@media (scripting: enabled) {
+  .st[data-pin='off'] {
+    [data-extra] :is(.st-step, .st-says) {
+      border: 1px dashed #4b555e;
+      background: none;
+    }
+    [data-extra] :is(strong, .st-says b) {
+      color: var(--st-quiet);
+    }
+    [data-extra] .st-says {
+      opacity: 0.6;
+    }
+    [data-extra] .st-pic {
+      filter: grayscale(1);
+      opacity: 0.38;
+    }
+    .st-off {
+      position: absolute;
+      top: 0.5em;
+      right: 0.5em;
+      display: block;
+      padding: 0 0.55em;
+
+      @media (min-width: 720px) {
+        position: static;
+        grid-row: 4;
+      }
+      border: 1px solid #5b6670;
+      border-radius: 99px;
+      background: var(--st-card);
+      color: var(--st-text);
+      font-size: 0.8em;
+      font-style: normal;
+      font-weight: 600;
+    }
+    .st-pin-code {
+      display: none;
+    }
+    .st-steps li:is([data-extra], :has(+ [data-extra]))::after {
+      border-color: #5b6670;
+    }
+  }
+}
+
+/* --- Operational: what the DNA says about each step --------------------------------------------- */
+
+.st-desk .st-dna {
+  display: grid;
+  gap: 0.55em;
+  padding-top: 0.2em;
+}
+.st-says {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9em;
+  padding: 0.55em 0.8em;
+  border: 1px solid var(--st-line);
+  border-radius: 9px;
+  background: var(--st-card);
+  font-family: var(--st-mono);
+  font-size: 0.9em;
+  line-height: 1.6;
+  transition:
+    border-color 0.35s,
+    box-shadow 0.35s;
+}
+.st-says span {
+  color: var(--st-quiet);
+}
+.st-says b {
+  color: var(--st-teal);
+  font-weight: 600;
+}
+.st-policy {
+  flex-basis: 100%;
+}
+.st-says p:not(.st-policy) {
+  white-space: nowrap;
+}
+/* One line at the foot: first the workflow, and later what happens now. */
+.st-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 3.1em;
+  margin: 0;
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--st-line);
+  border-radius: 11px;
+  background: var(--st-card);
+  line-height: 1.3;
+}
+.st-line svg {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--st-teal);
+}
+.st-dna .st-line {
+  font-family: var(--st-mono);
+  font-size: 0.85em;
+  min-height: 3.65em;
+}
+.st-line b {
+  color: var(--st-teal);
+}
+.st-line i {
+  color: var(--st-quiet);
+  font-style: normal;
+}
+.st-desk .st-tale {
+  margin-inline: 0.9em;
+}
+
+/* --- Application: the places --------------------------------------------------------------------- */
+
+/* A phone has three of them in a row, and the two that talk under those. */
+.st-desk .st-places {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / repeat(20, minmax(0, 1fr));
+  gap: 0.6em 0;
+  align-items: end;
+}
+.st-place {
+  --talk: calc(3.4 * var(--st-font));
+
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+}
+.st-tv {
+  --w: min(0.36 * var(--st-in), 1.45 * var(--st-dev));
+
+  grid-column: span 8;
+}
+.st-web {
+  --w: min(0.36 * var(--st-in), 1.35 * var(--st-dev));
+
+  grid-column: span 8;
+}
+.st-phone {
+  --w: min(0.19 * var(--st-in), 0.483 * var(--st-dev));
+
+  grid-column: span 4;
+}
+.st-fit {
+  display: grid;
+  justify-items: center;
+}
+.st-name {
+  display: grid;
+  justify-items: center;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.st-name span {
+  color: var(--st-quiet);
+  font-size: 0.9em;
+  font-weight: 500;
+}
+:is([data-state='pin'], [data-state='on'], [data-state='asks']) .st-name span {
+  color: var(--st-teal);
+}
+[data-state='refused'] .st-name span {
+  color: var(--st-warn);
+}
+.st-place button {
+  min-height: 24px;
+  padding: 0.1em 1em;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: var(--st-teal);
+  color: var(--st-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.st-place button:hover {
+  border-color: #fff;
+}
+.st-place:is([data-state='on'], [data-state='pin'], [data-state='asks']) button {
+  border-color: rgb(255 255 255 / 45%);
+  background: rgb(8 4 22 / 65%);
+  color: #fff;
+}
+.st-place:is(.st-voice, .st-agent) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-column: span 10;
+  align-items: center;
+  justify-items: start;
+  gap: 0.5em;
+  height: var(--talk);
+  padding: 0.3em 0.55em;
+  border: 1px solid var(--st-line);
+  border-radius: 11px;
+  background: var(--st-raised);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+
+  .st-fit {
+    display: contents;
+  }
+  .st-name {
+    grid-area: 1 / 2;
+    justify-items: start;
+  }
+  .dv {
+    grid-area: 1 / 1;
+  }
+  button {
+    grid-area: 1 / 3;
+  }
+}
+.st-desk .st-voice {
+  margin-right: 0.3em;
+}
+.st-desk .st-agent {
+  margin-left: 0.3em;
+}
+.dv-voice {
+  font-size: 0.62em;
+}
+.dv-agent {
+  font-size: 0.72em;
+}
+
+/* --- What each place looks like --- */
+
+.dv {
+  position: relative;
+}
+.dv-screen {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  background: #0d0820;
+}
+.dv-tv {
+  width: 27em;
+  font-size: calc(var(--w) / 27);
+}
+.dv-tv .dv-screen {
+  aspect-ratio: 16 / 9;
+  border: 0.35em solid #0c0e10;
+  border-radius: 0.32em;
+  box-shadow:
+    0 0 0 1px #4a535c,
+    0 0 40px -6px transparent;
+  transition: box-shadow 0.6s;
+}
+/* The ones that play have a ring in the colour of the DNA. */
+.st-place:is([data-state='on'], [data-state='pin']) .dv-tv .dv-screen {
+  box-shadow:
+    0 0 0 2px var(--st-teal),
+    0 0 44px -4px rgb(45 212 191 / 55%);
+}
+.st-place[data-state='refused'] .dv-tv .dv-screen {
+  box-shadow: 0 0 0 1.5px var(--st-warn);
+}
+/* Two feet on a sideboard. */
+.dv-feet {
+  position: relative;
+  display: block;
+  height: 2.16em;
+}
+.dv-feet::before {
+  content: '';
+  position: absolute;
+  inset: 0 14% 0.7em;
+  background:
+    linear-gradient(115deg, transparent 38%, #75818b 39% 60%, transparent 61%) left / 1.62em 100% no-repeat,
+    linear-gradient(-115deg, transparent 38%, #75818b 39% 60%, transparent 61%) right / 1.62em 100% no-repeat;
+}
+.dv-feet::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.7em;
+  border-radius: 0.16em;
+  background: linear-gradient(#8a5f43, #4c3122);
+}
+.dv-phone {
+  isolation: isolate;
+  width: 14.5em;
+  height: 30em;
+  font-size: calc(var(--w) / 14.5);
+}
+.dv-phone .dv-screen {
+  height: 100%;
+  border: 0.43em solid #07090b;
+  border-radius: 2.2em;
+  box-shadow:
+    0 0 0 1.5px #69747e,
+    0 0 0 3px #22282d;
+}
+.st-place:is([data-state='on'], [data-state='pin']) .dv-phone .dv-screen {
+  box-shadow:
+    0 0 0 2.5px var(--st-teal),
+    0 0 40px -4px rgb(45 212 191 / 55%);
+}
+.st-place[data-state='refused'] .dv-phone .dv-screen {
+  box-shadow: 0 0 0 2px var(--st-warn);
+}
+/* The buttons at its sides. */
+.dv-phone::before,
+.dv-phone::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 3px;
+  border-radius: 2px;
+  background: #69747e;
+}
+.dv-phone::before {
+  top: 24%;
+  left: -4.5px;
+  height: 9%;
+  box-shadow: 0 1.9em 0 #69747e;
+}
+.dv-phone::after {
+  top: 27%;
+  right: -4.5px;
+  height: 14%;
+}
+.dv-island {
+  position: absolute;
+  top: 0.94em;
+  left: 50%;
+  width: 4em;
+  height: 1.1em;
+  border-radius: 1em;
+  background: #000;
+  translate: -50% 0;
+}
+.dv-web {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: var(--w);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid #4a535c;
+  border-radius: 9px;
+  background: #20262b;
+  transition: box-shadow 0.4s;
+}
+.st-place:is([data-state='on'], [data-state='pin']) .dv-web {
+  border-color: var(--st-teal);
+  box-shadow:
+    0 0 0 1px var(--st-teal),
+    0 0 36px -4px rgb(45 212 191 / 55%);
+}
+.st-place[data-state='refused'] .dv-web {
+  border-color: var(--st-warn);
+}
+.dv-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 0.7em;
+  color: var(--st-quiet);
+  font-size: 0.88em;
+}
+.dv-bar i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 9px;
+  background: #ff5f57;
+}
+.dv-bar i:nth-of-type(2) {
+  background: #febc2e;
+}
+.dv-bar i:nth-of-type(3) {
+  background: #28c840;
+}
+.dv-bar span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 19em;
+  margin-inline: auto;
+  padding: 0.1em 0.7em;
+  border-radius: 6px;
+  background: #0f1316;
+}
+.dv-bar svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+.dv-voice {
+  display: grid;
+  width: 3.1em;
+  height: 4.3em;
+}
+/* A smart speaker: a cylinder of cloth with a ring of light on top. */
+.dv-speaker {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1em 1em 1.1em 1.1em / 0.55em 0.55em 0.7em 0.7em;
+  background:
+    radial-gradient(circle, rgb(0 0 0 / 40%) 0.6px, transparent 1px) 0 0 / 4px 4px,
+    linear-gradient(90deg, #39424a, #6d7882 38%, #59636c 60%, #2b3238);
+}
+.dv-speaker i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1em;
+  border: 0.17em solid #7f8a94;
+  border-radius: 50%;
+  background: #1a2025;
+  transition:
+    border-color 0.4s,
+    box-shadow 0.4s;
+}
+.dv-speaker b {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(45 212 191 / 45%), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+[data-state='refused'] .dv-speaker i {
+  border-color: var(--st-warn);
+}
+:is([data-state='on'], [data-state='pin']) .dv-speaker i {
+  border-color: var(--st-teal);
+  box-shadow: 0 0 10px var(--st-teal);
+}
+:is([data-state='on'], [data-state='pin']) .dv-speaker b {
+  opacity: 1;
+}
+.dv-agent {
+  display: grid;
+  place-items: center;
+  width: 3.1em;
+  height: 3.1em;
+  border: 1px solid var(--st-edge);
+  border-radius: 99px;
+  background: var(--st-card);
+  color: var(--st-text);
+}
+.dv-agent svg {
+  width: 1.75em;
+  height: 1.75em;
+}
+[data-state='on'] .dv-agent {
+  border-color: var(--st-teal);
+  color: var(--st-teal);
+}
+
+/* --- Starflix, on a screen --- */
+
+.sf-logo {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--st-teal);
+}
+.sf {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+}
+.sf-film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(170deg, #1d1147, #3a1b5e 45%, #0d0820);
+  filter: brightness(0.62);
+  transition: filter 0.6s;
+}
+.sf-film > i {
+  position: absolute;
+}
+.sf-stars {
+  inset: 0 -60% 0 0;
+  background:
+    radial-gradient(1.2px 1.2px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 80px, #ffe3b8, transparent),
+    radial-gradient(1.4px 1.4px at 150px 20px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 130px, #d9ccff, transparent);
+  background-size: 180px 150px;
+}
+.sf-planet {
+  right: -12%;
+  bottom: -52%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #ffcf8f, #f2784b 34%, #8c2f6b 66%, #2a1147 88%);
+  box-shadow: 0 0 60px rgb(255 140 90 / 45%);
+}
+.sf-moon {
+  top: 16%;
+  right: 34%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff5e4, #b9a5dd 70%);
+}
+.sf-ship {
+  top: 38%;
+  left: 52%;
+  width: 12%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ffe9c9);
+  box-shadow: 5px 0 9px 1px rgb(255 228 180 / 60%);
+  rotate: -14deg;
+}
+.sf-brand {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.65em 0.9em;
+  font-weight: 700;
+}
+.sf-brand span {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.sf-brand i {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.92em;
+  font-style: normal;
+  font-weight: 500;
+}
+.sf-front {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: start;
+  gap: 0.4em;
+  padding: 2.4em 0.9em 0.9em;
+  background: linear-gradient(transparent, rgb(8 4 22 / 82%) 55%);
+}
+.sf-title {
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.sf-front button {
+  border-color: transparent;
+  background: var(--st-teal);
+  color: var(--st-ink);
+}
+.sf-front button:hover {
+  border-color: #fff;
+}
+.sf-pin,
+.sf-no,
+.sf-line {
+  display: none;
+}
+.sf-no {
+  color: #ffdca6;
+  line-height: 1.3;
+}
+[data-state='refused'] .sf-no {
+  display: block;
+}
+[data-state='pin'] .sf-pin {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.sf-pin b {
+  display: inline-flex;
+  gap: 0.3em;
+}
+.sf-pin i {
+  width: 0.65em;
+  height: 0.65em;
+  border: 1.5px solid #fff;
+  border-radius: 9px;
+}
+.sf-line {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 28%);
+}
+.sf-line i {
+  display: block;
+  height: 100%;
+  background: var(--st-teal);
+  transform: scaleX(0.3);
+  transform-origin: left;
+}
+[data-state='on'] .sf-line {
+  display: block;
+}
+[data-state='on'] .sf-film {
+  filter: none;
+}
+[data-state='on'] .sf-front button {
+  border-color: rgb(255 255 255 / 45%);
+  background: rgb(8 4 22 / 65%);
+  color: #fff;
+}
+/* From the sofa everything is larger. */
+.sf-tv {
+  font-size: clamp(9.5px, 1em, 15px);
+}
+.sf-tv .sf-front {
+  padding-bottom: 1.2em;
+}
+.sf-tv .sf-title {
+  font-size: 1.75em;
+}
+/* In the hand, the film is above and the words are under it. */
+.sf-phone {
+  font-size: clamp(10.5px, 1em, 14.5px);
+}
+.sf-phone .sf-film {
+  bottom: 26%;
+}
+.dv-phone .sf-planet {
+  right: -34%;
+  bottom: 4%;
+  width: 118%;
+}
+.dv-phone .sf-moon {
+  top: 27%;
+  right: 66%;
+  width: 14%;
+}
+.sf-phone .sf-film::after {
+  content: '';
+  position: absolute;
+  inset: 68% 0 0;
+  background: linear-gradient(transparent, #0d0820);
+}
+.sf-clock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75em 1.35em;
+  font-size: 0.82em;
+  font-weight: 600;
+}
+.sf-clock i {
+  width: 1.7em;
+  height: 0.8em;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff 70%, transparent 70%) content-box;
+  padding: 1px;
+}
+.sf-phone .sf-brand {
+  top: 2.6em;
+  justify-content: center;
+}
+.sf-phone .sf-front {
+  justify-items: stretch;
+  padding: 0 1em 1.9em;
+  background: none;
+  text-align: center;
+}
+.sf-phone .sf-pin {
+  justify-content: center;
+}
+/* The bar that a thumb swipes. */
+.sf-phone .sf-front::after {
+  content: '';
+  position: absolute;
+  bottom: 0.65em;
+  left: 50%;
+  width: 36%;
+  height: 0.28em;
+  border-radius: 9px;
+  background: #fff;
+  translate: -50% 0;
+}
+
+/* What there is no room for on a small screen. The words under it say the same. */
+@media (max-width: 719px) {
+  .st-more,
+  .st-place :is(.sf-brand, .sf-clock, .sf-no, .dv-bar span),
+  .dv-island,
+  .sf-phone .sf-front::after {
+    display: none;
+  }
+  .st-place .sf-front {
+    justify-items: center;
+    gap: 3px;
+    padding: 0 4px 5px;
+    text-align: center;
+  }
+  .st-place .sf-title {
+    font-size: 10.5px;
+  }
+  .st-place .sf-phone .sf-title {
+    font-size: 9.5px;
+  }
+  .st-place button {
+    padding-inline: 0.75em;
+  }
+  .st-tale {
+    font-size: 0.93em;
+  }
+  /* What it is can be seen. */
+  .st-place:not(.st-voice, .st-agent) .st-name strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .st-place[data-state='pin'] .sf-title {
+    display: none;
+  }
+  .st-place .sf-pin span {
+    display: none;
+  }
+  .st-place .sf-phone .sf-film {
+    bottom: 0;
+  }
+  .dv-bar {
+    padding: 0.35em 0.6em;
+    font-size: 7px;
+  }
+  .st-settings .st-label,
+  .st-slots {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .st-step strong {
+    font-size: 0.74em;
+  }
+  .st-place .sf-title,
+  .st-place:is(.st-voice, .st-agent) .dv {
+    display: none;
+  }
+}
+
+/* --- Technical: a cell around each part of the work ------------------------------------------------ */
+
+.st-desk .st-cells {
+  display: grid;
+  gap: 0.6em;
+}
+.st-cells li {
+  padding: 0.6em 0.8em;
+  border: 1.5px solid var(--st-teal);
+  border-radius: 13px;
+  background: rgb(45 212 191 / 6%);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+.st-cap {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.st-cap svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--st-teal);
+}
+.st-cap small {
+  color: var(--st-quiet);
+  font-size: 0.92em;
+}
+.st-does {
+  color: var(--st-quiet);
+}
+.st-cells [data-busy] {
+  background: rgb(45 212 191 / 14%);
+  box-shadow: 0 0 26px -4px rgb(45 212 191 / 70%);
+}
+.st-cells [data-busy='no'] {
+  border-color: var(--st-warn);
+  background: rgb(251 191 36 / 12%);
+  box-shadow: 0 0 26px -4px rgb(251 191 36 / 60%);
+}
+/* A place waits for its film, or has it. */
+.st-fit,
+.st-place .dv {
+  transition: opacity 0.5s;
+}
+.st-place[data-flow='out'][data-state='on'] :is(.st-fit, .dv) {
+  opacity: 0.6;
+}
+
+/* --- From a tablet on ------------------------------------------------------------------------------ */
+
+@media (min-width: 720px) {
+  .st-step {
+    grid-template: 1fr auto auto auto 1fr / auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 0 0.65em;
+    padding: 0.4em;
+    border-radius: 11px;
+  }
+  .st-pic {
+    grid-row: 1 / 6;
+  }
+  .st-step strong {
+    grid-row: 2;
+    font-size: 0.95em;
+  }
+  .st-who {
+    display: block;
+    grid-row: 3;
+    color: var(--st-quiet);
+    font-size: 0.92em;
+  }
+  .st-ruled {
+    display: block;
+    grid-row: 4;
+    color: var(--st-teal);
+    font-size: 0.92em;
+  }
+  .st-steps li:not(:last-child)::after {
+    width: 0.5em;
+    height: 0.5em;
+    border-width: 2px 2px 0 0;
+  }
+
+  /* Under each step, joined to it. */
+  .st-desk .st-dna {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.2em var(--st-between);
+    padding-top: 1.1em;
+  }
+  .st-dna [data-step]::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 1.6em;
+    height: 2em;
+    border-left: 2px solid rgb(45 212 191 / 55%);
+  }
+  .st-says {
+    display: grid;
+    gap: 0;
+    padding: 0.8em 0.8em 0.9em;
+    font-size: 1.05em;
+    line-height: 1.9;
+  }
+  .st-policy {
+    margin-top: 0.5em;
+    padding-top: 0.5em;
+    border-top: 1px solid var(--st-line);
+  }
+  .st-policy b {
+    display: block;
+  }
+  .st-dna li:last-child {
+    grid-column: 1 / -1;
+  }
+  .st-dna .st-line {
+    font-size: 0.9em;
+    min-height: 3.45em;
+  }
+
+  .st-desk .st-places {
+    grid-template: minmax(0, 1fr) / 27.5fr 24.5fr 13.5fr 12fr 14fr;
+    gap: 0 1em;
+  }
+  .st-place,
+  .st-place:is(.st-voice, .st-agent) {
+    grid-column: auto;
+    gap: 0.45em;
+  }
+  .st-tv {
+    --w: min(0.275 * var(--st-in), 1.45 * var(--st-dev));
+  }
+  .st-web {
+    --w: min(0.24 * var(--st-in), 1.35 * var(--st-dev));
+  }
+  .st-phone {
+    --w: min(0.13 * var(--st-in), 0.483 * var(--st-dev));
+  }
+  .st-web .sf-brand {
+    display: none;
+  }
+  .st-web .sf-title {
+    font-size: 1.15em;
+  }
+  .st-phone .sf-front {
+    padding-inline: 0.6em;
+  }
+  .st-place button {
+    min-height: 26px;
+    font-size: max(12px, 0.86em);
+  }
+  .st-place:is(.st-voice, .st-agent) {
+    display: grid;
+    grid-template: none;
+    justify-items: center;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+
+    :is(.st-name, .dv, button) {
+      grid-area: auto;
+    }
+    .st-name {
+      justify-items: center;
+    }
+    .st-fit {
+      display: grid;
+      align-content: space-evenly;
+      width: 100%;
+      height: min(0.75 * var(--st-dev), 0.19 * var(--st-in));
+      border: 1px solid var(--st-edge);
+      border-radius: 12px;
+      background: var(--st-raised);
+      transition:
+        opacity 0.5s,
+        border-color 0.3s,
+        box-shadow 0.3s;
+    }
+  }
+  .dv-voice {
+    font-size: min(1em, 0.075 * var(--st-dev));
+  }
+  .dv-agent {
+    font-size: min(1.1em, 0.08 * var(--st-dev));
+  }
+
+  .st-desk .st-cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.st-place:is(.st-voice, .st-agent):is([data-state='on'], [data-state='pin'], [data-state='asks']),
+.st-place:is(.st-voice, .st-agent):is([data-state='on'], [data-state='pin'], [data-state='asks']) .st-fit {
+  border-color: var(--st-teal);
+}
+.st-place:is(.st-voice, .st-agent)[data-state='refused'],
+.st-place:is(.st-voice, .st-agent)[data-state='refused'] .st-fit {
+  border-color: rgb(251 191 36 / 65%);
+}
+
+/* --- Wide: the layers in a menu at the left. A tablet on its side has room for it too. --- */
+
+@media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .st-stage {
+    padding: 3rem 1.5rem 0;
+  }
+  .st-window {
+    grid-template: auto auto minmax(0, 1fr) / 11.5em minmax(0, 1fr);
+  }
+  .st-bar {
+    grid-column: 1 / -1;
+  }
+  .st-side {
+    grid-row: 2 / 4;
+    align-self: start;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.8em 0.6em;
+    border: 0;
+  }
+  .st-side p {
+    display: block;
+    padding: 0 0.7em 0.3em;
+    color: var(--st-quiet);
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .st-side a {
+    flex: none;
+    justify-content: start;
+    padding-inline: 0.7em;
+  }
+  .st-settings {
+    gap: 1.6em;
+    padding-inline: 1.1em;
+    border-left: 1px solid var(--st-line);
+  }
+  .st-slots {
+    margin-left: -0.8em;
+  }
+  .st-desk {
+    border-left: 1px solid var(--st-line);
+  }
+}
+
+/* --- What moves ------------------------------------------------------------------------------------- */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-state='on'] .sf-stars,
+  .st-step .st-pic-stream .sf-stars {
+    animation: sf-drift 24s linear infinite;
+  }
+  [data-state='on'] .sf-planet {
+    animation: sf-rise 26s ease-in-out infinite alternate;
+  }
+  [data-state='on'] .sf-moon {
+    animation: sf-orbit 18s ease-in-out infinite alternate;
+  }
+  [data-state='on'] .sf-ship {
+    animation: sf-fly 9s linear infinite;
+  }
+  [data-state='on'] .sf-line i {
+    animation: sf-play 60s linear infinite;
+  }
+  :is([data-state='pin'] .sf-pin, [data-now] .st-pic-enter-pin) i {
+    animation: sf-dot 0.6s both;
+  }
+  :is(.sf-pin, .st-pic-enter-pin) i:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  :is(.sf-pin, .st-pic-enter-pin) i:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  :is(.sf-pin, .st-pic-enter-pin) i:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+  [data-state='refused'] .sf-no {
+    animation: sf-shake 0.4s;
+  }
+  :is([data-state='on'], [data-state='pin']) .dv-speaker b {
+    animation: st-breathe 1.1s ease-in-out infinite alternate;
+  }
+
+  /* A device comes online, or is turned away, beside the setting that decides it. */
+  .st-slots i[data-is='pin'] {
+    animation: st-online 0.3s both;
+  }
+  .st-slots i[data-is='on'] {
+    animation: st-tap 0.65s ease-out;
+  }
+  .st-slots i[data-is='refused'] {
+    animation: sf-shake 0.4s;
+  }
+  /* The tour presses this setting itself. */
+  .st-settings [data-tap] {
+    animation: st-tap 0.9s ease-out;
+  }
+  [data-extra] strong {
+    transition: color 0.45s;
+  }
+  [data-extra] .st-pic {
+    transition:
+      filter 0.45s,
+      opacity 0.45s;
+  }
+
+  /* The one that is pressed now. */
+  .st-place[data-state='pin'] [data-do] {
+    animation: st-tap 0.65s ease-out;
+  }
+
+  /* The work goes through the steps, once. */
+  [data-now] .st-pic-pick > b,
+  [data-now] .st-pic-play b {
+    animation: st-press 0.7s ease-in-out;
+  }
+  [data-now] .st-pic-stream .sf-line i {
+    animation: sf-play 0.9s linear both;
+  }
+  [data-now] .st-pic-stream .sf-ship {
+    animation: sf-fly 0.9s linear;
+  }
+}
+
+/* --- One picture that stays in place ------------------------------------------------------------------
+   tour.ts asks for the same, so change them together. */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 620px),
+  (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 719px) and (min-height: 480px) {
+  /* The window is open, and what is in it comes from the strand. */
+  .st:not([data-on], .is-still) :is([data-part], [data-cells], [data-line]) {
+    opacity: 0;
+  }
+  .st:not(.is-still) {
+    /* The strand passes beside the stage, within it. */
+    --ps-aside: 0px;
+    --st-top: 72px;
+    --st-foot: 0.75rem;
+    --st-tall: calc(0.4 * var(--st-in) + 33.5 * var(--st-font));
+    /* A low phone has the room for the window, and not for the sentence above it. */
+    --st-long: clamp(0px, (100svh - 600px) * 99, 1.65rem);
+    /* The room for the words above the window. */
+    --st-head: calc(2.75rem + var(--st-long));
+    --st-room: max(0px, (100svh - var(--st-top) - var(--st-head) - var(--st-tall) - var(--st-foot)) / 2);
+    /* What the window has over the desk. */
+    --st-bars: calc(8.7 * var(--st-font) + 11px);
+    --st-high: calc(
+      min(var(--st-tall), 100svh - var(--st-top) - var(--st-room) - var(--st-head) - var(--st-foot)) - var(--st-bars)
+    );
+    /* The rows of the desk: the name of a cell, the steps, the ways between them and the places, and the foot. */
+    --st-label: calc(1.95 * var(--st-font));
+    --st-steps: calc(4.8 * var(--st-font));
+    --st-ways: clamp(1.8 * var(--st-font), var(--st-high) * 0.105, 4.5 * var(--st-font));
+    --st-under: calc(3.55 * var(--st-font));
+    --st-dev: calc(
+      var(--st-high) - var(--st-label) - var(--st-steps) - var(--st-around) - var(--st-ways) - var(--st-under) - 7.1 *
+        var(--st-font)
+    );
+
+    @media (min-width: 720px) {
+      --st-top: 76px;
+      --st-foot: 1.25rem;
+      --st-font: clamp(12px, min(1.5vw, 1.72svh), 15.5px);
+      --st-bars: calc(11.5 * var(--st-font) + 11px);
+      --st-steps: calc(4.6 * var(--st-font));
+      --st-ways: clamp(2.6 * var(--st-font), var(--st-high) * 0.12, 5.5 * var(--st-font));
+      --st-under: calc(3.8 * var(--st-font));
+      --st-dev: calc(
+        var(--st-high) - var(--st-label) - var(--st-steps) - var(--st-around) - var(--st-ways) - var(--st-under) - 4.8 *
+          var(--st-font)
+      );
+      /* No higher than its width can fill. */
+      --st-tall: min(46rem, 0.27 * var(--st-in) + 21.5 * var(--st-font) + var(--st-bars));
+      --st-head: 8rem;
+    }
+    @media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+      --st-font: clamp(12px, min(1.72svh, 1.3vw), 17px);
+      --st-bars: calc(8.1 * var(--st-font) + 10px);
+      --st-in: calc(min(68rem, 100vw - 9rem) - 4px - 13.3 * var(--st-font));
+    }
+    @media (min-width: 1024px) and (max-height: 760px) {
+      --st-head: 6.6rem;
+    }
+
+    .st-track {
+      display: grid;
+      grid-template: 440svh / minmax(0, 1fr);
+    }
+    .st-forms {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: block;
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100svh;
+    }
+    .st-stage {
+      position: sticky;
+      top: 0;
+      grid-area: 1 / 1;
+      display: grid;
+      width: calc(100% - var(--st-aside) - 1.5rem);
+      max-width: none;
+      height: 100svh;
+      margin-inline: 0.75rem auto;
+      padding: calc(var(--st-top) + var(--st-room) + var(--st-head)) 0 var(--st-foot);
+
+      @media (min-width: 720px) {
+        width: calc(100% - var(--st-aside) - 2.25rem);
+        margin-inline: 1.5rem auto;
+      }
+      @media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+        width: min(68rem, 100% - 9rem);
+        margin-inline: max(1.5rem, (100% - 68rem) / 2) auto;
+      }
+    }
+    .st-stop {
+      display: contents;
+    }
+    .st-words {
+      position: absolute;
+      top: calc(var(--st-top) + var(--st-room) + 0.75rem);
+      right: 0;
+      left: 0;
+      padding: 0;
+    }
+    .st-words p {
+      max-width: none;
+    }
+    .st-stop:not(:first-child) .st-words {
+      opacity: 0;
+    }
+    .st-window {
+      align-self: start;
+      height: 100%;
+      min-height: 0;
+      max-height: var(--st-tall);
+    }
+    .st-settings {
+      padding-block: 0.6em;
+    }
+
+    /* The desk. The cells are drawn around the steps, and the DNA has the room of the places. */
+    .st-desk {
+      display: grid;
+      grid-template:
+        var(--st-label) var(--st-steps) calc(var(--st-ways) + var(--st-around)) minmax(0, 1fr) var(--st-under)
+        / minmax(0, 1fr);
+      min-height: 0;
+      padding: 0.7em 0.9em;
+    }
+    .st-desk :is(ol, ul) {
+      padding: 0;
+    }
+    .st-steps {
+      z-index: 1;
+      grid-area: 2 / 1;
+    }
+    .st-cells {
+      grid-area: 2 / 1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--st-between);
+    }
+    .st-cells li {
+      margin: calc(-1 * var(--st-around));
+      padding: 0;
+    }
+    .st-cells li:nth-child(2) {
+      grid-column: 2 / 4;
+    }
+    .st-cap {
+      position: absolute;
+      bottom: 100%;
+      left: 0.3em;
+      padding-bottom: 0.15em;
+    }
+    .st-does {
+      display: none;
+    }
+    .st-dna {
+      grid-area: 3 / 1 / 6 / 1;
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding-top: calc(var(--st-around) + 1.1em) !important;
+    }
+    .st-places {
+      grid-area: 4 / 1;
+    }
+    .st-desk .st-tale {
+      grid-area: 5 / 1;
+      align-self: end;
+      margin: 0;
+    }
+    :is(.st-dna, .st-places):not([data-on]) {
+      visibility: hidden;
+    }
+    /* What nobody sees yet does not hold back the first paint. tour.ts sets the mark. */
+    &:not([data-on]) .st-places {
+      content-visibility: hidden;
+    }
+
+    @media (max-width: 719px) {
+      /* The steps are a little lower, so that the devices get the room. */
+      .st-pic {
+        height: calc(4.8 * var(--st-font) - 0.25em - 23px);
+        font-size: calc(0.93 * var(--st-pic));
+        width: 100%;
+      }
+      .st-words {
+        top: calc(var(--st-top) + var(--st-room) + 0.55rem);
+      }
+      .st-words h2 {
+        font-size: 1.6rem;
+      }
+      .st-words p {
+        max-height: var(--st-long);
+        margin-top: 0.25rem;
+        overflow: hidden;
+        font-size: min(0.95rem, 4vw);
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+      .st-bar {
+        padding-block: 0.3em;
+        font-size: 0.92em;
+      }
+      .st-side {
+        padding: 0.25em 0.4em;
+      }
+      .st-side a {
+        min-height: 2.35em;
+      }
+      .st-settings {
+        padding-block: 0.35em;
+      }
+      .st-cap {
+        font-size: 0.88em;
+      }
+      .st-cells li:not(:nth-child(2)) [data-status] {
+        display: none;
+      }
+      .st-dna {
+        grid-template-rows: none;
+        align-content: space-between;
+        padding-top: calc(var(--st-around) + 0.7em) !important;
+      }
+    }
+    @media (max-width: 719px) and (max-height: 600px) {
+      --st-under: 0px;
+
+      .st-tale {
+        display: none;
+      }
+      .st-dna {
+        gap: 0.3em;
+      }
+      .st-says {
+        padding-block: 0.2em;
+        line-height: 1.45;
+      }
+    }
+  }
+}
+
+/* Without a script nothing can be pressed, so it does not look as if. */
+@media (scripting: none) {
+  .st-window :is(button, .st-pick),
+  .st-settings {
+    display: none;
+  }
+}
+
+@keyframes sf-drift {
+  to {
+    transform: translateX(-180px);
+  }
+}
+@keyframes sf-rise {
+  to {
+    transform: translate(-14%, -9%) rotate(8deg);
+  }
+}
+@keyframes sf-orbit {
+  to {
+    transform: translate(-320%, 90%);
+  }
+}
+@keyframes sf-fly {
+  from {
+    transform: translateX(-520%);
+  }
+  to {
+    transform: translateX(420%);
+  }
+}
+@keyframes sf-play {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes sf-dot {
+  40%,
+  100% {
+    background: #fff;
+  }
+}
+@keyframes sf-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@keyframes st-press {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes st-tap {
+  from {
+    box-shadow: 0 0 0 0 rgb(45 212 191 / 90%);
+  }
+  to {
+    box-shadow: 0 0 0 1.1em rgb(45 212 191 / 0%);
+  }
+}
+@keyframes st-online {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes st-breathe {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}

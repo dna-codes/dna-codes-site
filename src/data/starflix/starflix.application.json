@@ -1,0 +1,50 @@
+{
+  "dna": "application/v1",
+  "id": "starflix",
+  "name": "Starflix",
+  "description": "Every place where somebody can press Play.",
+  "uses": ["movies-behaviour"],
+  "audience": [
+    {
+      "role": "movies/viewer",
+      "actor": "person"
+    },
+    {
+      "role": "movies/viewer",
+      "actor": "agent"
+    }
+  ],
+  "pages": [
+    {
+      "id": "play",
+      "name": "Play",
+      "job": "task",
+      "covers": {
+        "action": "movies/play"
+      }
+    }
+  ],
+  "channels": [
+    {
+      "id": "screens",
+      "name": "TV, phone and web",
+      "channel": "screen",
+      "pages": ["play"]
+    },
+    {
+      "id": "voice",
+      "name": "Voice",
+      "channel": "voice"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "play-tools",
+      "version": "1.0.0",
+      "roles": ["movies/viewer"],
+      "exposes": {
+        "actions": ["movies/play"]
+      }
+    }
+  ]
+}

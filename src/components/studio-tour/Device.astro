@@ -1,0 +1,44 @@
+---
+import { Icon } from 'astro-icon/components';
+
+// What a place looks like. The same thing stands large in Application DNA and small in Technical DNA,
+// and between the two it moves from one to the other.
+export interface Props {
+  place: string;
+}
+const { place } = Astro.props;
+---
+
+<div class={`dv dv-${place}`} data-object>
+  {
+    place === 'web' && (
+      <p class="dv-bar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <span>
+          <Icon name="tabler:lock" />
+          starflix.example
+        </span>
+      </p>
+    )
+  }
+  {
+    ['tv', 'phone', 'web'].includes(place) && (
+      <div class="dv-screen">
+        <slot />
+      </div>
+    )
+  }
+  {place === 'tv' && <span class="dv-feet" aria-hidden="true" />}
+  {place === 'phone' && <span class="dv-island" aria-hidden="true" />}
+  {
+    place === 'voice' && (
+      <span class="dv-speaker" aria-hidden="true">
+        <i />
+        <b />
+      </span>
+    )
+  }
+  {place === 'agent' && <Icon name="tabler:message-chatbot" />}
+</div>

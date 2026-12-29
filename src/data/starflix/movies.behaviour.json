@@ -1,0 +1,168 @@
+{
+  "dna": "behaviour/v1",
+  "id": "movies-behaviour",
+  "name": "Movies behaviour",
+  "description": "How a title gets from the shelf to a player.",
+  "domain": "movies",
+  "roles": [
+    {
+      "id": "viewer",
+      "name": "Viewer",
+      "description": "Somebody in the household."
+    },
+    {
+      "id": "video",
+      "name": "Video",
+      "description": "The system that sends the film."
+    }
+  ],
+  "actions": [
+    {
+      "id": "pick",
+      "entity": "viewing",
+      "name": "Pick a title",
+      "description": "Choose what to play.",
+      "actors": ["viewer"],
+      "input": [
+        {
+          "name": "title",
+          "type": "reference",
+          "entity": "title"
+        },
+        {
+          "name": "player",
+          "type": "string"
+        }
+      ],
+      "transition": {
+        "to": "picked"
+      }
+    },
+    {
+      "id": "play",
+      "entity": "viewing",
+      "name": "Play",
+      "description": "Start it on this player.",
+      "actors": ["viewer"],
+      "transition": {
+        "from": ["picked"],
+        "to": "started"
+      }
+    },
+    {
+      "id": "stream",
+      "entity": "viewing",
+      "name": "Stream it",
+      "description": "Send the film to the player.",
+      "actors": ["video"],
+      "transition": {
+        "from": ["started"],
+        "to": "ended"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "viewer-picks",
+      "name": "Viewer picks",
+      "description": "From the shelf, or by voice.",
+      "action": "pick",
+      "actor": "viewer"
+    },
+    {
+      "id": "viewer-plays",
+      "name": "Viewer plays",
+      "description": "One press.",
+      "action": "play",
+      "actor": "viewer"
+    },
+    {
+      "id": "video-streams",
+      "name": "Video streams",
+      "description": "Until the end.",
+      "action": "stream",
+      "actor": "video"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "movie-night",
+      "name": "Movie night",
+      "description": "From the shelf to the credits.",
+      "initial": "picking",
+      "mainPath": ["picking", "starting", "streaming", "done"],
+      "states": [
+        {
+          "id": "picking",
+          "name": "Pick a title",
+          "operations": ["viewer-picks"],
+          "transitions": [
+            {
+              "on": "viewer-picks",
+              "to": "starting"
+            }
+          ]
+        },
+        {
+          "id": "starting",
+          "name": "Press Play",
+          "operations": ["viewer-plays"],
+          "transitions": [
+            {
+              "on": "viewer-plays",
+              "to": "streaming"
+            }
+          ]
+        },
+        {
+          "id": "streaming",
+          "name": "Stream it",
+          "operations": ["video-streams"],
+          "transitions": [
+            {
+              "on": "video-streams",
+              "to": "done"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "name": "Ended",
+          "final": true
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "id": "viewers-play",
+      "description": "Anybody in the household may play.",
+      "actions": ["play"],
+      "when": {
+        "role": "viewer"
+      },
+      "effect": {
+        "effect": "allow"
+      }
+    },
+    {
+      "id": "players-at-once",
+      "description": "Only two players at once.",
+      "actions": ["play"],
+      "when": {
+        "subject": "context",
+        "path": "playing",
+        "op": "gte",
+        "value": 2
+      },
+      "effect": {
+        "effect": "deny"
+      }
+    }
+  ],
+  "defaults": [
+    {
+      "default": "allow"
+    }
+  ]
+}

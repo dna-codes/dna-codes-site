@@ -32,32 +32,31 @@ composed of three sequential acts — industry selection, lens selection, and ge
 
 ### Requirement: The page is reachable from the site
 
-The Playground SHALL be linked from the site rather than reachable only by URL: from the primary
-navigation on desktop and mobile, from the footer, and as the homepage hero's secondary action.
+The Playground SHALL be linked from the site rather than reachable only by URL: from the footer. The
+primary navigation and the homepage hero SHALL NOT list it.
 
-#### Scenario: Reachable from primary navigation
+#### Scenario: Reachable from the footer
 
-- **WHEN** a visitor opens the site header on desktop or the mobile menu
+- **WHEN** a visitor reaches the footer of any page
 - **THEN** a "Playground" link MUST be visible
 - **AND** clicking it MUST navigate to `/playground`
+- **AND** neither the site header nor the mobile menu MAY show a "Playground" entry
 
-#### Scenario: Reachable from the homepage hero
+#### Scenario: The homepage hero has one action
 
 - **WHEN** the homepage renders
-- **THEN** the hero's secondary action MUST read "Playground" and MUST navigate to `/playground`
-- **AND** the hero's primary action MUST remain the waitlist
+- **THEN** the hero's only action MUST be the waitlist
+- **AND** the hero MUST NOT show a "Playground" action
 
 ### Requirement: The page uses the standard site header
 
-The page SHALL render the standard site header and footer, the same ones every other page renders,
-with the Playground nav entry marked as the current section. It SHALL NOT render a page-specific
-header in their place.
+The page SHALL render the standard site header and footer, the same ones every other page renders.
+It SHALL NOT render a page-specific header in their place.
 
-#### Scenario: The site nav is present and marked
+#### Scenario: The site nav is present
 
 - **WHEN** the page is viewed at any scroll position
 - **THEN** the standard site header MUST be rendered and sticky, exactly as on every other page
-- **AND** the "Playground" nav entry MUST be marked as current
 - **AND** exactly one sticky bar MUST be fixed to the top of the viewport
 
 #### Scenario: The question is asked by the page, not by a bar
