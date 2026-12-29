@@ -5,84 +5,87 @@ import changes from '~/data/starflix/changes.json';
 import platform from '~/data/starflix/starflix.platform.json';
 import recorded from '~/data/starflix/recorded.json';
 import Device from './Device.astro';
-import Film from './Film.astro';
 import Logo from './Logo.astro';
 import Picture from './Picture.astro';
 import Screen from './Screen.astro';
 import './studio-tour.css';
 
 // A tour of DNA Studio on the home page, with a made-up streaming service. The window is open from the
-// start, and the strand beside it fills it in, one layer after the other: the steps of the work, the places
-// where people meet it, and the cells that run it. It is one picture. No layer leaves when the next one
-// comes: it gets small, and keeps its place. The bar with the settings stays, and works everywhere.
+// start, and the strand beside it fills it in. It is one picture with four steps at the top, from left to
+// right, and those never move again. Only what is under them changes, one layer after the other:
+//
+//   Operational  what the DNA says about each step, under that step
+//   Application  the places where people meet the steps
+//   Technical    the same steps and the same places, with the cells drawn around the steps, and the data
+//                that goes between them
 //
 // The DNA in src/data/starflix/ is valid in the platform with every change that a visitor can make
 // here, and recorded.json holds what the platform's rule engine answers to each press.
 // scripts/check-starflix.mjs asks it again. The page itself is a preview: nothing is saved or deployed.
 //
-// It is one window with two layouts, chosen by CSS alone. By default the three stops stand under each
-// other in it, whole, and can be pressed. Unless the reader asked for less motion, or the window is very
-// low, it stays in place, and the layers come into it: tour.ts moves them and demo.ts plays them.
+// The three stops stand under each other by default, whole, and can be pressed. Unless the reader asked
+// for less motion, or the window is very low, it is one picture that stays in place: tour.ts moves the
+// layers and demo.ts plays them.
 
-const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).replaceAll('-', ' ');
+const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const roles = new Map(behaviour.roles.map(({ id, name }) => [id, name]));
 const operations = new Map(behaviour.operations.map((operation) => [operation.id, operation]));
 const [flow] = behaviour.workflows;
 const pinned = changes.pin.operation;
+const actions = new Map([...behaviour.actions, changes.pin.action].map((action) => [action.id, action]));
+const step = (action: string, actor: string, name: string) => ({
+  action,
+  actor,
+  // A phone has the room for “Enter PIN”.
+  name: name.split(/(?<=\s)the\s/),
+  who: roles.get(actor)!,
+  to: actions.get(action)!.transition.to,
+});
 const steps = flow.states
   .filter((state) => !state.final)
   .map((state) => {
     const { action, actor } = operations.get(state.operations![0])!;
-    return { action, name: state.name, who: roles.get(actor)! };
+    return step(action, actor, state.name);
   });
-steps.splice(1, 0, { action: pinned.action, name: changes.pin.state.name, who: roles.get(pinned.actor)! });
+steps.splice(1, 0, step(pinned.action, pinned.actor, changes.pin.state.name));
 const rule = behaviour.policies.at(-1)!;
-
-const order = steps.map(({ action }) =>
-  action === pinned.action ? `<b class="st-pin-code">${action} → </b>` : action
-);
-const code = {
-  rule: `<i>policy ${rule.id}\n</i>  when playing ≥ <b data-count="limit">2</b>\n  then ${rule.effect.effect}`,
-  flow: `<i>workflow ${flow.id}\n</i>  ${order.join(' → ')}`.replaceAll(' → </b> → ', ' → </b>'),
-};
 
 const stops = [
   {
     id: 'operational',
     name: 'Operational',
     icon: 'tabler:sitemap',
-    says: 'How the work goes: who does what, in which order, and under which rule. Change a setting, and it changes everywhere.',
+    says: 'Who does what, in which order, by which rule.',
   },
   {
     id: 'application',
     name: 'Application',
     icon: 'tabler:layout-dashboard',
-    says: 'Every place people meet it. TV, phone, web, voice and an agent press the same Play, and get the same answer.',
+    says: 'The same steps, everywhere people meet them.',
   },
   {
     id: 'technical',
     name: 'Technical',
     icon: 'tabler:hexagon',
-    says: 'What runs it: small cells around the same steps. Press Play on any player, and follow it through.',
+    says: 'The data, on its way through the same steps.',
   },
 ];
 /** The cells, each around the steps that it runs. The one for Play checks the PIN too. */
 const cells = [
-  { id: 'titles', runs: ['pick'], says: 'Shows the films.', holds: '6 films' },
-  { id: 'play', runs: [pinned.action, 'play'], says: '', holds: '2 of 2 playing' },
-  { id: 'video', runs: ['stream'], says: 'Sends the film.', holds: '2 films out' },
-].map((cell) => {
-  if (!platform.components.some(({ id }) => id === cell.id)) throw new Error(`No cell ${cell.id} in the platform`);
-  return { ...cell, steps: cell.runs.map((run) => steps.find(({ action }) => action === run)!) };
-});
+  { id: 'titles', says: 'Shows the films.', holds: '6 films' },
+  { id: 'play', says: '', holds: '2 of 2 playing' },
+  { id: 'video', says: 'Sends the film.', holds: '2 films out' },
+];
+for (const { id } of cells)
+  if (!platform.components.some((component) => component.id === id)) throw new Error(`No cell ${id} in the platform`);
 const extra = (action: string) => (action === pinned.action ? '' : undefined);
-/** From left to right, as they stand in both layers. */
+/** From left to right. */
 const places = [
-  { id: 'tv', name: 'TV', called: 'the TV', where: 'Living room', icon: 'tabler:device-tv' },
-  { id: 'web', name: 'Web', called: 'the web page', where: 'At the desk', icon: 'tabler:world' },
-  { id: 'phone', name: 'Phone', called: 'the phone', where: 'On the go', icon: 'tabler:device-mobile' },
-  { id: 'voice', name: 'Voice', called: 'the speaker', where: 'Bedroom', icon: 'tabler:microphone' },
-  { id: 'agent', name: 'Agent', called: 'the agent', where: 'Over MCP', icon: 'tabler:robot' },
+  { id: 'tv', name: 'TV', called: 'the TV', icon: 'tabler:device-tv' },
+  { id: 'web', name: 'Web', called: 'the web page', icon: 'tabler:world' },
+  { id: 'phone', name: 'Phone', called: 'the phone', icon: 'tabler:device-mobile' },
+  { id: 'voice', name: 'Voice', called: 'the speaker', icon: 'tabler:microphone' },
+  { id: 'agent', name: 'Agent', called: 'the agent', icon: 'tabler:robot' },
 ];
 /** The still picture: two of them play, and the next ones meet the rule. */
 const still: Record<string, string> = { tv: 'on', phone: 'on', web: 'refused', voice: 'refused' };
@@ -143,7 +146,7 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
           </div>
         </div>
 
-        <div class="st-stops">
+        <div class="st-desk">
           {
             stops.map((stop, index) => (
               <div class="st-stop" id={`studio-${stop.id}`} data-stop={stop.id}>
@@ -153,184 +156,132 @@ const badge: Record<string, string> = { on: 'Playing', refused: 'Refused' };
                 </div>
 
                 {index === 0 && (
-                  <div class="st-view st-work" data-view data-on data-markdown-omit>
-                    <ol class="st-flow">
+                  <>
+                    <ol class="st-steps" data-markdown-omit>
                       {steps.map(({ action, name, who }) => (
                         <li data-part data-step={action} data-extra={extra(action)}>
                           <div class="st-step" data-form>
                             <Picture action={action} />
-                            <strong>{name}</strong>
+                            <strong>
+                              {name[0]}
+                              {name[1] && (
+                                <>
+                                  <span class="st-more">the&#32;</span>
+                                  {name[1]}
+                                </>
+                              )}
+                            </strong>
                             <span class="st-who">{who}</span>
+                            {action === 'play' && <span class="st-ruled" data-count="few" set:text="Two at once" />}
                             {action === pinned.action && <em class="st-off">Off</em>}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    {/* What the DNA says, under the step that it is about. */}
+                    <ul class="st-dna" data-dna data-markdown-omit>
+                      {steps.map(({ action, actor, to }) => (
+                        <li data-part data-step={action} data-extra={extra(action)}>
+                          <div class="st-says" data-form>
+                            <p>
+                              <span>action</span>&#32;<b>{action}</b>
+                            </p>
+                            <p>
+                              <span>actor</span> {actor}
+                            </p>
+                            <p>
+                              <span>to</span> {to}
+                            </p>
                             {action === 'play' && (
-                              <span class="st-ruled">
-                                <span data-count="players">Two players at once</span>
-                              </span>
+                              <>
+                                <p class="st-policy">
+                                  <span>policy</span>&#32;<b>{rule.id}</b>
+                                </p>
+                                <p>
+                                  <span>when</span> {rule.when.path} ≥&#32;<b data-count="limit">2</b>
+                                </p>
+                                <p>
+                                  <span>then</span> {rule.effect.effect}
+                                </p>
+                              </>
                             )}
                           </div>
                         </li>
                       ))}
-                    </ol>
-                    <div class="st-code" data-part>
-                      <div data-form>
-                        <p class="st-label">
-                          <Icon name="tabler:dna-2" /> In the DNA
+                      <li data-part>
+                        <p class="st-line" data-form>
+                          <Icon name="tabler:dna-2" />
+                          <span>
+                            <i>workflow&#32;</i>
+                            <b>{flow.id}&#32;</b>
+                            {steps.map(({ action }, at) => (
+                              <span class={action === pinned.action ? 'st-pin-code' : undefined}>
+                                {at > 0 && '→ '}
+                                {action}&#32;
+                              </span>
+                            ))}
+                          </span>
                         </p>
-                        <pre set:html={code.rule} />
-                        <pre set:html={code.flow} />
-                      </div>
-                    </div>
-                  </div>
+                      </li>
+                    </ul>
+                  </>
                 )}
 
-                {/* The steps stay in sight above the places, and light up at each press. */}
                 {index === 1 && (
-                  <ol class="st-strip" data-strip aria-hidden="true" data-markdown-omit>
-                    {steps.map(({ action, name }) => (
-                      <li data-chip data-step={action} data-extra={extra(action)}>
-                        <Picture action={action} />
-                        <strong>{name}</strong>
-                        {action === 'play' && (
-                          <span class="st-ruled">
-                            <span data-count="few">Two at once</span>
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {index === 1 && (
-                  <div class="st-view st-places" data-view data-markdown-omit>
-                    {places.map(({ id, name, called, where, icon }) => {
-                      const screen = id === 'tv' || id === 'phone' || id === 'web';
+                  <ul class="st-places" data-places aria-label="Players" data-markdown-omit>
+                    {places.map(({ id, name, called }) => {
+                      const state = still[id] ?? 'ready';
+                      const talks = id === 'voice' || id === 'agent';
+                      const verb = id === 'voice' ? 'Ask' : 'Play';
                       return (
-                        <div
-                          class={`st-place st-${id}`}
-                          data-part
-                          data-place={id}
-                          data-state={still[id] ?? 'ready'}
-                          data-form={screen ? undefined : ''}
-                        >
-                          <p class="st-name">
-                            <Icon name={icon} />
-                            <strong>{name}</strong>
-                            <span>{where}</span>
-                            <em data-badge>{badge[still[id]] ?? 'Off'}</em>
-                          </p>
-                          {screen ? (
-                            <div class="st-fit">
-                              <Device place={id}>
+                        <li class={`st-place st-${id}`} data-part data-place={id} data-state={state}>
+                          <div class="st-fit" data-form={talks ? '' : undefined}>
+                            <Device place={id}>
+                              {!talks && (
                                 <Screen place={id} name={id === 'web' ? 'web page' : name} rule={rule.description} />
-                              </Device>
-                            </div>
-                          ) : (
-                            <>
-                              <Device place={id} />
-                              <div class="st-talk">
-                                <p class="st-said">Play The Long Orbit.</p>
-                                {id === 'agent' && (
-                                  <p class="st-tool" data-tool>
-                                    movies-play
-                                  </p>
-                                )}
-                                <div class="st-answer">
-                                  {id === 'agent' && <Film />}
-                                  <button type="button" data-do={id} data-verb={id === 'voice' ? 'Ask' : 'Play'}>
-                                    <span data-label>{still[id] ? 'Retry' : id === 'voice' ? 'Ask' : 'Play'}</span>
-                                    <span class="sr-only">&#32;{id === 'agent' ? 'with the agent' : called}</span>
-                                  </button>
-                                </div>
-                                <p class="st-heard" data-says>
-                                  {still[id] === 'refused' && rule.description}
-                                </p>
-                              </div>
-                            </>
-                          )}
-                        </div>
+                              )}
+                            </Device>
+                            {talks && (
+                              <button type="button" data-do={id} data-verb={verb}>
+                                <span data-label>{state === 'ready' ? verb : 'Retry'}</span>
+                                <span class="sr-only">&#32;{id === 'agent' ? 'with the agent' : called}</span>
+                              </button>
+                            )}
+                          </div>
+                          <p class="st-name">
+                            <strong>{name}</strong>&#32;
+                            <span data-badge>{badge[state] ?? 'Off'}</span>
+                          </p>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 )}
 
                 {index === 2 && (
-                  <div class="st-view st-runs" data-view data-runs data-markdown-omit>
-                    <div class="st-ship" data-part>
-                      <div data-form>
-                        <span class="st-pick" role="group" aria-label="Where">
-                          {platform.environments.map((name, at) => (
-                            <button type="button" data-where={name} aria-pressed={at === 1 ? 'true' : 'false'}>
-                              {title(name)}
-                            </button>
-                          ))}
-                        </span>
-                        <span class="st-count" data-running>
-                          {cells.length} of {cells.length} cells running
-                        </span>
-                        <button type="button" class="st-deploy" data-deploy>
-                          <Icon name="tabler:rocket" /> Deploy
-                        </button>
-                      </div>
-                    </div>
-                    <ol class="st-cells">
-                      {cells.map(({ id, steps, says, holds }) => (
-                        <li data-cell={id} data-state="running">
-                          <div class="st-shell" data-part>
-                            <p class="st-cap">
-                              <strong>{title(id)}</strong>&#32;<small data-status>{holds}</small>
-                            </p>
-                            <p class="st-does">
-                              {says || (
-                                <>
-                                  Checks <span class="st-pin-code">the PIN and&#32;</span>the limit, every time.
-                                </>
-                              )}
-                            </p>
-                            <div class="st-cell" data-form="hex" />
-                          </div>
-                          <ul class="st-in" aria-label="Runs">
-                            {steps.map(({ action, name }) => (
-                              <li data-inner data-step={action} data-extra={extra(action)}>
-                                <Picture action={action} />
-                                <strong>{name}</strong>
-                              </li>
-                            ))}
-                          </ul>
+                  <>
+                    <ol class="st-cells" data-cells data-markdown-omit>
+                      {cells.map(({ id, says, holds }) => (
+                        <li data-cell={id}>
+                          <p class="st-cap">
+                            <Icon name="tabler:hexagon" />
+                            <strong>{title(id)}</strong>&#32;<small data-status>{holds}</small>
+                          </p>
+                          <p class="st-does">
+                            {says || (
+                              <>
+                                Checks <span class="st-pin-code">the PIN and&#32;</span>the limit, every time.
+                              </>
+                            )}
+                          </p>
                         </li>
                       ))}
                     </ol>
-                    <ul class="st-ends" aria-label="Players">
-                      {places.map(({ id, name, called }) => (
-                        <li data-part data-end={id} data-state={still[id] ?? 'ready'}>
-                          <div class="st-end" data-form>
-                            <span class="st-mini" aria-hidden="true">
-                              <Device place={id}>
-                                <Film />
-                              </Device>
-                            </span>
-                            <strong>{name}</strong>
-                            <span data-rate>{badge[still[id]] ?? 'Off'}</span>
-                            <button
-                              type="button"
-                              data-do={id}
-                              aria-label={
-                                still[id] === 'on'
-                                  ? `Stop ${called}`
-                                  : id === 'agent'
-                                    ? 'Play with the agent'
-                                    : `Play on ${called}`
-                              }
-                            />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                    <div class="st-tale" data-part>
-                      <p data-form>
-                        <Icon name="tabler:route" />
-                        <span data-tale>Video sends 2 films. Press a player to stop or start it.</span>
-                      </p>
-                    </div>
-                  </div>
+                    <p class="st-line st-tale" data-line data-markdown-omit>
+                      <Icon name="tabler:route" />
+                      <span data-tale>Video sends 2 films. The rule allows no more.</span>
+                    </p>
+                  </>
                 )}
               </div>
             ))

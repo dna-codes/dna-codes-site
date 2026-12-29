@@ -12,28 +12,51 @@
   --st-quiet: #a1a1aa;
   --st-warn: #fbbf24;
   --st-ink: #042f2a;
-  /* The room inside the window. The devices in it are as large as it allows, and all that is in them goes by their
-     width. These are plain lengths, and not container queries, because the browser lays them out once. */
-  --st-font: 13.5px;
-  /* What the strand takes at the right, as in page-strand.css, and where the header of the site ends. */
-  --st-aside: 2.25rem;
-  --st-nav: 4.5rem;
-  --st-in: calc(100vw - var(--st-aside) - 1.5rem - 2px - 1.8 * var(--st-font));
-  /* How high a cell is, and how large the picture of a step is: 10 wide and 8.7 high of this. */
-  --st-hex: calc((var(--st-in) - 1.4 * var(--st-font)) / 3.75 * 0.866);
-  --st-pic: calc(0.45 * var(--st-font));
   --st-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The room inside the window. All that is in it goes by its width, and in the staged scene by its height too.
+     These are plain lengths, and not container queries, because the browser lays them out once. */
+  --st-font: min(13px, 3.7vw);
+  /* What the strand takes at the right, as in page-strand.css. */
+  --st-aside: 2.25rem;
+  --st-in: calc(100vw - var(--st-aside) - 1.5rem - 2px - 1.8 * var(--st-font));
+  /* The four steps. The cells are drawn around them, and the DNA stands under them, in the same columns. */
+  --st-between: calc(1.05 * var(--st-font));
+  --st-around: calc(0.35 * var(--st-font));
+  --st-pic: calc((var(--st-in) - 3 * var(--st-between)) / 4 / 10 - 0.05 * var(--st-font) - 0.2px);
+  /* How high a place may be. */
+  --st-dev: 13rem;
   position: relative;
+}
+@media (min-width: 720px) {
+  .st {
+    --st-font: clamp(12.5px, 1.5vw, 15.5px);
+    --st-between: calc(2.4 * var(--st-font));
+    --st-around: calc(0.5 * var(--st-font));
+    --st-pic: calc(0.39 * var(--st-font));
+    --st-dev: 17rem;
+  }
+}
+@media (min-width: 900px) {
+  .st {
+    --st-aside: 5.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  .st {
+    --st-aside: 0px;
+  }
+}
+@media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .st {
+    --st-font: 13.5px;
+    --st-in: calc(min(72rem, 100vw - var(--st-aside)) - 3rem - 4px - 13.3 * var(--st-font));
+  }
 }
 .st-track {
   position: relative;
 }
 .st-forms {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  width: 100%;
+  display: none;
   pointer-events: none;
 }
 .st-stage {
@@ -42,7 +65,7 @@
   padding: 2rem 0.75rem 0;
 }
 .st-stop {
-  scroll-margin-top: 11rem;
+  scroll-margin-top: 6rem;
 }
 .st-words {
   padding: 1.6rem 0.9rem 0.5rem;
@@ -83,7 +106,7 @@
   font-size: var(--st-font);
   line-height: 1.35;
 }
-.st-view p,
+.st-desk p,
 .st-settings p {
   margin: 0;
 }
@@ -132,9 +155,6 @@
   margin-left: 0.3em;
 }
 .st-side {
-  position: sticky;
-  top: var(--st-nav);
-  z-index: 3;
   display: flex;
   gap: 0.25em;
   padding: 0.4em;
@@ -179,11 +199,7 @@
   width: 1.25em;
   height: 1.25em;
 }
-/* The settings stay while everything under them changes. */
 .st-settings {
-  position: sticky;
-  top: calc(var(--st-nav) + 3.4em + 1px);
-  z-index: 3;
   display: flex;
   align-items: center;
   gap: 0.9em;
@@ -309,100 +325,82 @@
   width: 1.2em;
   height: 1.2em;
 }
-/* The empty desk that the strand fills in. */
-.st-stops {
+.st-desk {
   min-width: 0;
+  padding-bottom: 0.9em;
   background: radial-gradient(circle, rgb(148 163 184 / 13%) 1px, transparent 1.3px) 0 0 / 22px 22px;
 }
-.st-view {
-  min-width: 0;
-  min-height: 0;
+.st-desk :is(ol, ul) {
+  margin: 0;
   padding: 0.9em;
+  list-style: none;
 }
-
-/* --- Operational: the steps ------------------------------------------------------------------- */
-
-.st-work {
-  display: grid;
-  gap: 1em;
-}
-.st-flow {
-  display: grid;
-  margin: 0;
-}
-.st-flow li {
+.st-desk li {
   position: relative;
+  min-width: 0;
   margin: 0;
-  padding-bottom: 1.1em;
 }
-.st-flow li:last-child {
-  padding-bottom: 0;
-}
-/* The way to the next step. */
-.st-flow li:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 3em;
-  height: 1.1em;
-  border-left: 2px solid rgb(45 212 191 / 55%);
-  opacity: var(--st-fore, 1);
+
+/* --- The steps. They stay where they are. ------------------------------------------------------ */
+
+.st-desk .st-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--st-between);
 }
 .st-step {
   position: relative;
   display: grid;
-  grid-template: 1fr auto auto auto 1fr / auto 1fr;
-  column-gap: 0.95em;
-  padding: 0.5em;
-  border: 1px solid rgb(from var(--st-line) r g b / var(--st-fore, 1));
-  border-radius: 11px;
-  background: rgb(from var(--st-card) r g b / var(--st-fore, 1));
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.25em;
+  height: 100%;
+  padding: 0.25em 0.25em 0.35em;
+  border: 1px solid var(--st-edge);
+  border-radius: 9px;
+  background: var(--st-card);
   transition:
     border-color 0.35s,
     box-shadow 0.35s;
 }
 .st-step strong {
-  grid-row: 2;
-  justify-self: start;
-  font-size: 1.1em;
+  font-size: 0.8em;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
 }
-.st-who {
-  grid-row: 3;
-  color: var(--st-quiet);
-}
+.st-who,
 .st-ruled {
-  grid-row: 4;
-  color: var(--st-teal);
+  display: none;
 }
-.st-step :is(.st-who, .st-ruled, .st-off) {
-  opacity: var(--st-fore, 1);
+/* On to the next one. */
+.st-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.2em);
+  right: calc(var(--st-between) / -2 - 0.15em);
+  width: 0.4em;
+  height: 0.4em;
+  border: solid var(--st-teal);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
 }
-[data-now] .st-step,
-[data-chip][data-now] {
-  --ring: rgb(45 212 191 / var(--st-fore, 1));
+[data-now] :is(.st-step, .st-says) {
+  --ring: var(--st-teal);
 
   border-color: var(--ring);
   box-shadow: 0 0 0 1px var(--ring);
 }
-[data-chip][data-now='no'] {
-  --ring: rgb(251 191 36 / var(--st-fore, 1));
+[data-now='no'] :is(.st-step, .st-says) {
+  --ring: var(--st-warn);
 }
-[data-state='running'] [data-inner][data-now] .st-pic {
-  outline: 2px solid var(--st-teal);
-  outline-offset: 2px;
-}
-[data-state='running'] [data-inner][data-now='no'] .st-pic {
-  outline-color: var(--st-warn);
-}
-[data-chip][data-now='no'] .st-pic-play b,
-[data-state='running'] [data-inner][data-now='no'] .st-pic-play b {
+[data-now='no'] .st-pic-play b {
   background: var(--st-warn);
 }
 .st-pic {
   position: relative;
   display: grid;
-  grid-row: 1 / 6;
   grid-auto-flow: column;
   place-content: center;
   place-items: center;
@@ -415,10 +413,6 @@
   color: #fff;
   font-size: var(--st-pic);
   line-height: 1.35;
-}
-.st-pic,
-.st :is(.st-step, [data-chip]) strong {
-  transform-origin: 0 0;
 }
 .st-pic > :is(i, b) {
   font-size: 1.28em;
@@ -496,13 +490,15 @@
 }
 @media (scripting: enabled) {
   .st[data-pin='off'] {
-    [data-extra] .st-step,
-    [data-chip][data-extra] {
-      border: 1px dashed rgb(75 85 94 / var(--st-fore, 1));
+    [data-extra] :is(.st-step, .st-says) {
+      border: 1px dashed #4b555e;
       background: none;
     }
-    [data-extra] strong {
+    [data-extra] :is(strong, .st-says b) {
       color: var(--st-quiet);
+    }
+    [data-extra] .st-says {
+      opacity: 0.6;
     }
     [data-extra] .st-pic {
       filter: grayscale(1);
@@ -510,276 +506,220 @@
     }
     .st-off {
       position: absolute;
-      top: 0.9em;
-      right: 0.9em;
+      top: 0.5em;
+      right: 0.5em;
       display: block;
-      padding: 0.1em 0.65em;
+      padding: 0 0.55em;
+
+      @media (min-width: 720px) {
+        position: static;
+        grid-row: 4;
+      }
       border: 1px solid #5b6670;
       border-radius: 99px;
       background: var(--st-card);
       color: var(--st-text);
-      font-size: 0.85em;
+      font-size: 0.8em;
       font-style: normal;
       font-weight: 600;
     }
     .st-pin-code {
       display: none;
     }
-    /* The two arrows beside it. */
-    li:is([data-extra], :has(+ [data-extra]))::before,
-    li:is([data-extra], :has(+ [data-extra]))::after {
-      border-style: dashed;
-      border-color: #4b555e;
+    .st-steps li:is([data-extra], :has(+ [data-extra]))::after {
+      border-color: #5b6670;
     }
   }
 }
-.st-code > div {
+
+/* --- Operational: what the DNA says about each step --------------------------------------------- */
+
+.st-desk .st-dna {
   display: grid;
-  gap: 0.5em;
-  padding: 0.8em 0.95em;
+  gap: 0.55em;
+  padding-top: 0.2em;
+}
+.st-says {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9em;
+  padding: 0.55em 0.8em;
+  border: 1px solid var(--st-line);
+  border-radius: 9px;
+  background: var(--st-card);
+  font-family: var(--st-mono);
+  font-size: 0.9em;
+  line-height: 1.6;
+  transition:
+    border-color 0.35s,
+    box-shadow 0.35s;
+}
+.st-says span {
+  color: var(--st-quiet);
+}
+.st-says b {
+  color: var(--st-teal);
+  font-weight: 600;
+}
+.st-policy {
+  flex-basis: 100%;
+}
+.st-says p:not(.st-policy) {
+  white-space: nowrap;
+}
+/* One line at the foot: first the workflow, and later what happens now. */
+.st-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 3.1em;
+  margin: 0;
+  padding: 0.3em 0.8em;
   border: 1px solid var(--st-line);
   border-radius: 11px;
   background: var(--st-card);
+  line-height: 1.3;
 }
-.st-code pre {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: none;
-  color: var(--st-quiet);
-  font-family: var(--st-mono);
-  font-size: 0.88em;
-  line-height: 1.55;
-}
-.st-code b {
-  color: var(--st-teal);
-}
-.st-code i {
-  font-style: normal;
-}
-
-/* --- Application: the steps get small, and the places come under them --------------------------- */
-
-.st-strip {
-  position: sticky;
-  top: calc(var(--st-nav) + 6.35em + 9px);
-  z-index: 2;
-  display: flex;
-  gap: 0.95em;
-  margin: 0;
-  padding: 0.4em 0.75em;
-  border-bottom: 1px solid var(--st-line);
-  background: var(--st-raised);
-}
-.st-strip li {
-  position: relative;
-  margin: 0;
-  border-radius: 7px;
-  transition: box-shadow 0.25s;
-}
-.st-strip .st-pic {
-  --st-pic: calc(0.21 * var(--st-font));
-}
-/* On to the next one. */
-.st-strip li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 0.2em);
-  right: -0.6em;
-  width: 0.35em;
-  height: 0.35em;
-  border: solid var(--st-teal);
-  border-width: 1.5px 1.5px 0 0;
-  opacity: var(--st-fore, 1);
-  rotate: 45deg;
-}
-
-.st-places {
-  display: grid;
-  grid-template:
-    'tv tv' auto
-    'web web' auto
-    'phone voice' auto
-    'phone agent' auto / 0.86fr 1fr;
-  gap: 1em 0.75em;
-}
-.st-tv {
-  --w: var(--st-in);
-
-  grid-area: tv;
-}
-.st-phone {
-  --w: min(11.5rem, (var(--st-in) - 0.75 * var(--st-font)) * 0.46);
-
-  grid-area: phone;
-}
-.st-web {
-  grid-area: web;
-}
-.st-voice {
-  grid-area: voice;
-}
-.st-agent {
-  grid-area: agent;
-}
-.st-place {
-  min-width: 0;
-  min-height: 0;
-}
-.st-name {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  min-width: 0;
-  opacity: var(--st-fore, 1);
-  white-space: nowrap;
-}
-.st-name svg {
+.st-line svg {
   flex: none;
   width: 1.3em;
   height: 1.3em;
   color: var(--st-teal);
 }
-.st-name span {
-  overflow: hidden;
+.st-dna .st-line {
+  font-family: var(--st-mono);
+  font-size: 0.85em;
+  min-height: 3.65em;
+}
+.st-line b {
+  color: var(--st-teal);
+}
+.st-line i {
   color: var(--st-quiet);
-  text-overflow: ellipsis;
+  font-style: normal;
+}
+.st-desk .st-tale {
+  margin-inline: 0.9em;
+}
+
+/* --- Application: the places --------------------------------------------------------------------- */
+
+/* A phone has three of them in a row, and the two that talk under those. */
+.st-desk .st-places {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / repeat(20, minmax(0, 1fr));
+  gap: 0.6em 0;
+  align-items: end;
+}
+.st-place {
+  --talk: calc(3.4 * var(--st-font));
+
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+}
+.st-tv {
+  --w: min(0.36 * var(--st-in), 1.45 * var(--st-dev));
+
+  grid-column: span 8;
+}
+.st-web {
+  --w: min(0.36 * var(--st-in), 1.35 * var(--st-dev));
+
+  grid-column: span 8;
+}
+.st-phone {
+  --w: min(0.19 * var(--st-in), 0.483 * var(--st-dev));
+
+  grid-column: span 4;
+}
+.st-fit {
+  display: grid;
+  justify-items: center;
+}
+.st-name {
+  display: grid;
+  justify-items: center;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.st-name span {
+  color: var(--st-quiet);
+  font-size: 0.9em;
+  font-weight: 500;
+}
+:is([data-state='pin'], [data-state='on'], [data-state='asks']) .st-name span {
+  color: var(--st-teal);
+}
+[data-state='refused'] .st-name span {
+  color: var(--st-warn);
 }
 .st-place button {
-  min-height: 2.1em;
-  padding: 0.15em 1em;
-  border: 1px solid var(--st-edge);
-  border-radius: 99px;
-  background: var(--st-back);
-  color: var(--st-text);
-  font-weight: 600;
-}
-.st-place button:hover {
-  border-color: var(--st-teal);
-}
-
-/* Which of them plays. */
-.st-name em {
-  flex: none;
-  margin-left: auto;
-  padding: 0.1em 0.65em;
+  min-height: 24px;
+  padding: 0.1em 1em;
   border: 1px solid transparent;
   border-radius: 99px;
-  color: var(--st-quiet);
-  font-size: 0.88em;
-  font-style: normal;
-  font-weight: 600;
-}
-[data-state='pin'] .st-name em {
-  border-color: var(--st-teal);
-  color: var(--st-teal);
-}
-[data-state='on'] .st-name em {
   background: var(--st-teal);
   color: var(--st-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
 }
-[data-state='refused'] .st-name em {
-  border-color: var(--st-warn);
-  color: var(--st-warn);
+.st-place button:hover {
+  border-color: #fff;
 }
-
-.st-phone[data-state='refused'] .st-name span {
-  display: none;
-}
-
-/* The two that talk are cards. */
-.st-place[data-form] {
-  position: relative;
-  display: grid;
-  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.55em 0.8em;
-  padding: 0.7em 0.8em;
-  border: 1px solid rgb(from var(--st-line) r g b / var(--st-fore, 1));
-  border-radius: 12px;
-  background: rgb(from var(--st-raised) r g b / var(--st-fore, 1));
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-.st-place[data-form] .st-name {
-  grid-column: 1 / -1;
-}
-.st-place[data-form]:is([data-state='on'], [data-state='pin']) {
-  border-color: rgb(45 212 191 / calc(100% * var(--st-fore, 1)));
-}
-.st-place[data-form][data-state='on'] {
-  box-shadow:
-    0 0 0 1px rgb(45 212 191 / calc(100% * var(--st-fore, 1))),
-    0 0 26px -6px rgb(45 212 191 / calc(60% * var(--st-fore, 1)));
-}
-.st-place[data-form][data-state='refused'] {
-  border-color: rgb(251 191 36 / calc(65% * var(--st-fore, 1)));
-}
-.st-talk {
-  display: grid;
-  justify-items: start;
-  gap: 0.4em;
-  opacity: var(--st-fore, 1);
-}
-.st-said {
-  justify-self: start;
-  padding: 0.25em 0.75em;
-  border-radius: 3px 12px 12px;
-  background: rgb(45 212 191 / 14%);
-}
-.st-heard {
-  min-height: 1.35em;
-}
-.st-place[data-state='refused'] .st-heard {
-  color: var(--st-warn);
-}
-.st-place[data-state='on'] .st-heard {
-  color: var(--st-teal);
-}
-.st-tool {
-  justify-self: start;
-  padding: 0.05em 0.55em;
-  border: 1px solid var(--st-edge);
-  border-radius: 6px;
-  color: var(--st-quiet);
-  font-family: var(--st-mono);
-  font-size: 0.86em;
-}
-/* An agent shows the film in the chat, with the same button. */
-.st-agent .st-answer {
-  position: relative;
-  display: grid;
-  align-items: end;
-  justify-items: start;
-  width: 100%;
-  min-height: 4.2em;
-  overflow: hidden;
-  padding: 0.5em;
-  border-radius: 8px;
-}
-.st-agent .st-answer button {
-  position: relative;
-  border-color: transparent;
-  background: var(--st-teal);
-  color: var(--st-ink);
-}
-.st-agent[data-state='on'] .st-answer button {
+.st-place:is([data-state='on'], [data-state='pin'], [data-state='asks']) button {
   border-color: rgb(255 255 255 / 45%);
   background: rgb(8 4 22 / 65%);
   color: #fff;
 }
+.st-place:is(.st-voice, .st-agent) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-column: span 10;
+  align-items: center;
+  justify-items: start;
+  gap: 0.5em;
+  height: var(--talk);
+  padding: 0.3em 0.55em;
+  border: 1px solid var(--st-line);
+  border-radius: 11px;
+  background: var(--st-raised);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+
+  .st-fit {
+    display: contents;
+  }
+  .st-name {
+    grid-area: 1 / 2;
+    justify-items: start;
+  }
+  .dv {
+    grid-area: 1 / 1;
+  }
+  button {
+    grid-area: 1 / 3;
+  }
+}
+.st-desk .st-voice {
+  margin-right: 0.3em;
+}
+.st-desk .st-agent {
+  margin-left: 0.3em;
+}
+.dv-voice {
+  font-size: 0.62em;
+}
+.dv-agent {
+  font-size: 0.72em;
+}
 
 /* --- What each place looks like --- */
 
-.st-fit {
-  display: grid;
-  place-items: start center;
-  margin-top: 0.45em;
-}
 .dv {
   position: relative;
-  transform-origin: 0 0;
 }
 .dv-screen {
   position: relative;
@@ -888,7 +828,7 @@
 .dv-web {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: 100%;
+  width: var(--w);
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 1px solid #4a535c;
@@ -1072,7 +1012,6 @@
   align-items: center;
   gap: 1em;
   padding: 0.65em 0.9em;
-  opacity: var(--st-fore, 1);
   font-weight: 700;
 }
 .sf-brand span {
@@ -1096,16 +1035,12 @@
   gap: 0.4em;
   padding: 2.4em 0.9em 0.9em;
   background: linear-gradient(transparent, rgb(8 4 22 / 82%) 55%);
-  opacity: var(--st-fore, 1);
 }
 .sf-title {
   font-size: 1.35em;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.1;
-}
-.sf-about {
-  color: rgb(255 255 255 / 80%);
 }
 .sf-front button {
   border-color: transparent;
@@ -1126,9 +1061,6 @@
 }
 [data-state='refused'] .sf-no {
   display: block;
-}
-:is([data-state='refused'], [data-state='pin'], [data-state='on']) .sf-about {
-  display: none;
 }
 [data-state='pin'] .sf-pin {
   display: flex;
@@ -1170,53 +1102,15 @@
   background: rgb(8 4 22 / 65%);
   color: #fff;
 }
-/* From the sofa everything is larger, and the shelf is one press down. */
+/* From the sofa everything is larger. */
 .sf-tv {
   font-size: clamp(9.5px, 1em, 15px);
 }
 .sf-tv .sf-front {
-  bottom: 0;
-  padding-bottom: 4.3em;
+  padding-bottom: 1.2em;
 }
 .sf-tv .sf-title {
   font-size: 1.75em;
-}
-.sf-shelf {
-  position: absolute;
-  right: 0;
-  bottom: -0.9em;
-  left: 0;
-  display: flex;
-  gap: 0.55em;
-  padding-left: 0.9em;
-  overflow: hidden;
-  opacity: var(--st-fore, 1);
-}
-.sf-shelf i {
-  display: grid;
-  flex: none;
-  place-items: start;
-  width: 8em;
-  height: 5.4em;
-  padding: 0.5em 0.6em;
-  border-radius: 5px 5px 0 0;
-  background: linear-gradient(140deg, #ff9c6b, #b2386e);
-  font-size: 0.82em;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 1.15;
-}
-.sf-shelf i:nth-child(2) {
-  background: linear-gradient(140deg, #d98a2b, #7a3418);
-}
-.sf-shelf i:nth-child(3) {
-  background: linear-gradient(140deg, #2f86ac, #1e2f6b);
-}
-.sf-shelf i:nth-child(4) {
-  background: linear-gradient(140deg, #35895b, #1f4a4f);
-}
-.sf-shelf i:nth-child(5) {
-  background: linear-gradient(140deg, #7a5cc2, #33235f);
 }
 /* In the hand, the film is above and the words are under it. */
 .sf-phone {
@@ -1250,7 +1144,6 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.75em 1.35em;
-  opacity: var(--st-fore, 1);
   font-size: 0.82em;
   font-weight: 600;
 }
@@ -1288,670 +1181,281 @@
   translate: -50% 0;
 }
 
-/* --- Technical: a cell for each step ----------------------------------------------------------- */
-
-.st-runs {
-  display: grid;
-  gap: 1em;
-}
-.st-ship > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4em 1.1em;
-  padding: 0.45em 0.55em;
-  border: 1px solid var(--st-line);
-  border-radius: 11px;
-  background: var(--st-card);
-}
-.st-count {
-  color: var(--st-quiet);
-}
-.st-deploy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  min-height: 2.3em;
-  margin-left: auto;
-  padding: 0.25em 1.1em;
-  border-radius: 8px;
-  background: var(--st-teal);
-  color: var(--st-ink);
-  font-weight: 700;
-}
-.st-deploy:hover {
-  background: #5eead4;
-}
-.st-deploy svg {
-  width: 1.2em;
-  height: 1.2em;
-}
-/* A cell for each step, in the column of the step. The one for Play goes around two of them. */
-.st-cells {
-  --st-pic: calc(0.6 * var(--st-hex) / 8.7);
-
-  display: grid;
-  grid-template-columns: 1fr 1.75fr 1fr;
-  gap: 0.7em;
-  margin: 0;
-}
-.st-cells > li {
-  position: relative;
-  display: grid;
-  align-items: end;
-  margin: 0;
-}
-.st-shell {
-  display: grid;
-  gap: 0.5em;
-  text-align: center;
-}
-.st-cap {
-  display: grid;
-  line-height: 1.3;
-}
-.st-cap small {
-  color: var(--st-quiet);
-  font-size: 0.86em;
-  font-variant-numeric: tabular-nums;
-}
-.st-does {
-  display: none;
-  color: var(--st-quiet);
-}
-.st-cell,
-.st-cell::before {
-  --slant: calc(var(--st-hex) * 0.2887);
-
-  clip-path: polygon(
-    var(--slant) 0,
-    calc(100% - var(--slant)) 0,
-    100% 50%,
-    calc(100% - var(--slant)) 100%,
-    var(--slant) 100%,
-    0 50%
-  );
-}
-.st-cell {
-  position: relative;
-  height: var(--st-hex);
-  background: var(--st-edge);
-  transition: background-color 0.4s;
-}
-.st-cell::before {
-  content: '';
-  position: absolute;
-  inset: var(--rim, 1.5px);
-  background: var(--st-card);
-  transition: background-color 0.4s;
-}
-.st-in {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  place-items: center;
-  height: var(--st-hex);
-  margin: 0;
-  padding: 0 0.9em;
-}
-.st-cells > li:nth-child(odd) .st-in {
-  padding: 0;
-}
-.st-in li {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.35em;
-  margin: 0;
-}
-/* The names of the steps are for wide screens. A phone has the pictures. */
-.st-in strong {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.st-cells [data-state='starting'] .st-cell {
-  background: var(--st-warn);
-}
-.st-cells [data-state='running'] .st-cell {
-  background: var(--st-teal);
-}
-.st-cells [data-state='running'] .st-cell::before {
-  background: #0a1c1c;
-}
-.st-cells [data-busy] .st-cell {
-  --rim: 3.5px;
-}
-.st-cells [data-busy] .st-cap small {
-  color: var(--st-text);
-}
-.st-cells [data-busy='no'] .st-cell {
-  background: var(--st-warn);
-}
-.st-ends {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.3em;
-  /* Room for the films on their way. */
-  margin: 2.6em 0 0;
-}
-.st-ends li {
-  margin: 0;
-}
-.st-end {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.1em;
-  padding: 0.55em 0.1em;
-  border: 1px solid var(--st-line);
-  border-radius: 10px;
-  background: var(--st-raised);
-  transition:
-    border-color 0.4s,
-    box-shadow 0.4s;
-}
-/* All of it can be pressed. */
-.st-end button {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-}
-.st-end button::after {
-  content: '';
-  position: absolute;
-  top: 0.4em;
-  right: 0.4em;
-  width: 0.5em;
-  height: 0.6em;
-  background: var(--st-quiet);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-.st-end:hover {
-  border-color: var(--st-teal);
-}
-.st-end:hover button::after {
-  background: var(--st-teal);
-}
-.st-ends [data-state='on'] button::after {
-  height: 0.65em;
-  background: var(--st-teal);
-  clip-path: none;
-}
-.st-end [data-rate] {
-  color: var(--st-quiet);
-  font-size: 0.92em;
-  font-variant-numeric: tabular-nums;
-}
-.st-ends [data-state='asks'] .st-end {
-  border-color: var(--st-teal);
-  box-shadow: 0 0 0 1px var(--st-teal);
-}
-.st-ends [data-state='on'] .st-end {
-  border-color: rgb(45 212 191 / 70%);
-}
-.st-ends :is([data-state='on'], [data-state='asks']) [data-rate] {
-  color: var(--st-teal);
-}
-.st-ends [data-state='refused'] [data-rate] {
-  color: var(--st-warn);
-}
-/* The same places as in Application DNA, small. */
-.st-mini {
-  display: grid;
-  place-items: center;
-  width: 5.6em;
-  height: 3.5em;
-  margin-bottom: 0.25em;
-  font-size: 0.64em;
-}
-.st-mini .dv-tv {
-  --w: 5.4em;
-}
-.st-ends .dv-tv .dv-screen {
-  box-shadow: 0 0 0 1px #5b6670;
-}
-.st-mini .dv-phone {
-  --w: 1.7em;
-}
-.st-mini .dv-phone .sf-planet {
-  bottom: 30%;
-}
-.st-mini .dv-phone::before,
-.st-mini .dv-phone::after {
-  display: none;
-}
-.st-mini .dv-web {
-  width: 5.2em;
-  border-radius: 4px;
-}
-.st-mini .dv-bar {
-  padding: 0.4em 0.7em;
-  font-size: 0.42em;
-}
-.st-mini .dv-bar span {
-  height: 1em;
-}
-.st-mini .dv-bar svg {
-  display: none;
-}
-.st-mini .dv-bar span {
-  color: transparent;
-}
-.st-mini .dv-voice {
-  font-size: 0.86em;
-}
-.st-ends .sf-film {
-  filter: brightness(0.5) saturate(0.7);
-}
-.st-ends [data-state='on'] .sf-film {
-  filter: none;
-}
-/* What happens now, in words. */
-.st-tale p {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  min-height: 3.6em;
-  padding: 0.45em 0.9em;
-  border: 1px solid var(--st-line);
-  border-radius: 11px;
-  background: var(--st-card);
-}
-.st-tale svg {
-  flex: none;
-  width: 1.3em;
-  height: 1.3em;
-  color: var(--st-teal);
-}
-
+/* What there is no room for on a small screen. The words under it say the same. */
 @media (max-width: 719px) {
-  /* Room for two lines, so that an answer moves nothing. */
-  .st-place:is(.st-voice, .st-agent) .st-heard {
-    min-height: 2.7em;
-  }
   .st-more,
-  .st-strip :is(strong, .st-ruled) {
+  .st-place :is(.sf-brand, .sf-clock, .sf-no, .dv-bar span),
+  .dv-island,
+  .sf-phone .sf-front::after {
     display: none;
   }
-  /* These are too small for more than their ring. */
-  .st .st-strip .st-pic * {
-    animation: none;
+  .st-place .sf-front {
+    justify-items: center;
+    gap: 3px;
+    padding: 0 4px 5px;
+    text-align: center;
   }
-  .st-place[data-form] {
-    padding: 0.65em;
+  .st-place .sf-title {
+    font-size: 10.5px;
   }
-  .st-place:is(.st-voice, .st-agent) {
-    grid-template-columns: minmax(0, 1fr);
+  .st-place .sf-phone .sf-title {
+    font-size: 9.5px;
   }
+  .st-place button {
+    padding-inline: 0.75em;
+  }
+  .st-tale {
+    font-size: 0.93em;
+  }
+  /* What it is can be seen. */
+  .st-place:not(.st-voice, .st-agent) .st-name strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .st-place[data-state='pin'] .sf-title {
+    display: none;
+  }
+  .st-place .sf-pin span {
+    display: none;
+  }
+  .st-place .sf-phone .sf-film {
+    bottom: 0;
+  }
+  .dv-bar {
+    padding: 0.35em 0.6em;
+    font-size: 7px;
+  }
+  .st-settings .st-label,
+  .st-slots {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .st-step strong {
+    font-size: 0.74em;
+  }
+  .st-place .sf-title,
   .st-place:is(.st-voice, .st-agent) .dv {
     display: none;
   }
-  .st-place:is(.st-phone, .st-voice, .st-agent) .st-name span {
-    display: none;
-  }
 }
 
-/* No room beside the setting, so the seats are under it, in the row of the steps. */
-@media (max-width: 639px) {
-  .st-slots {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    gap: 0.28em;
-    height: calc(2.63em + 1px);
-    padding-right: 0.75em;
-    background: var(--st-raised);
-    visibility: hidden;
-    opacity: 0;
-    transition:
-      opacity 0.3s,
-      visibility 0.3s;
-  }
-  .st-slots i {
-    width: 1.75em;
-    height: 1.75em;
-  }
-  .st[data-seated][data-at='1'] .st-slots {
-    visibility: visible;
-    opacity: 1;
-  }
+/* --- Technical: a cell around each part of the work ------------------------------------------------ */
+
+.st-desk .st-cells {
+  display: grid;
+  gap: 0.6em;
+}
+.st-cells li {
+  padding: 0.6em 0.8em;
+  border: 1.5px solid var(--st-teal);
+  border-radius: 13px;
+  background: rgb(45 212 191 / 6%);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+.st-cap {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.st-cap svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--st-teal);
+}
+.st-cap small {
+  color: var(--st-quiet);
+  font-size: 0.92em;
+}
+.st-does {
+  color: var(--st-quiet);
+}
+.st-cells [data-busy] {
+  background: rgb(45 212 191 / 14%);
+  box-shadow: 0 0 26px -4px rgb(45 212 191 / 70%);
+}
+.st-cells [data-busy='no'] {
+  border-color: var(--st-warn);
+  background: rgb(251 191 36 / 12%);
+  box-shadow: 0 0 26px -4px rgb(251 191 36 / 60%);
+}
+/* A place waits for its film, or has it. */
+.st-fit,
+.st-place .dv {
+  transition: opacity 0.5s;
+}
+.st-place[data-flow='out'][data-state='on'] :is(.st-fit, .dv) {
+  opacity: 0.6;
 }
 
-@media (max-width: 384px) {
-  .st-strip,
-  .st-settings {
-    gap: 0.4em;
-    padding-inline: 0.55em;
-    font-size: 0.93em;
-  }
-  .st-settings .st-label svg {
-    display: none;
-  }
-  .st-settings .st-pick button {
-    min-width: 1.9em;
-    padding-inline: 0.35em;
-  }
-}
-
-@media (min-width: 900px) {
-  .st {
-    --st-aside: 5.5rem;
-  }
-}
-@media (min-width: 1280px) {
-  .st {
-    --st-aside: 0px;
-  }
-}
-
-/* --- Side by side -----------------------------------------------------------------------------
-   From a tablet on, the steps, the places and the cells stand beside each other. */
+/* --- From a tablet on ------------------------------------------------------------------------------ */
 
 @media (min-width: 720px) {
-  .st {
-    --st-font: clamp(13.5px, 1.5vw, 15.5px);
-    --st-nav: 4.3rem;
-    /* The room without the two gaps between the places. */
-    --st-in: calc(100vw - var(--st-aside) - 2.25rem - 2px - 4.8 * var(--st-font));
-    /* As high as the widths of the devices ask for, or as the screen has room for. */
-    --st-high: min(0.553 * var(--st-in) + 7 * var(--st-font), max(30rem, 100svh - 15.5rem));
-    /* A step has the same column in every layer. */
-    --st-gap: calc(1.8 * var(--st-font));
-    --st-col: calc((var(--st-in) + 2.6 * var(--st-font) - 3 * var(--st-gap)) / 4);
-    --st-hex: min(var(--st-col) * 0.866, var(--st-high) - 23.8 * var(--st-font));
-    --st-pic: min((var(--st-col) - 1.2 * var(--st-font) - 2px) / 10, (var(--st-high) - 14 * var(--st-font)) / 8.7);
-    /* What the row of steps takes from the places. */
-    --st-row: 0px;
-  }
-  .st-stage {
-    padding: 3rem 0.75rem 0 1.5rem;
-  }
-  .st-words {
-    padding: 2rem 1.1rem 0.5rem;
-  }
-  .st-view {
-    padding: 1.1em;
-  }
-  .st-work {
-    align-content: center;
-    gap: 2em;
-  }
-  .st-flow {
-    display: flex;
-  }
-  .st-flow li {
-    box-sizing: content-box;
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0 var(--st-gap) 0 0;
-  }
-  .st-flow li:last-child {
-    padding: 0;
-  }
-  .st-flow li:not(:last-child)::before {
-    top: 5.4em;
-    right: 0.35em;
-    bottom: auto;
-    left: auto;
-    width: 1.4em;
-    height: 0;
-    border-top: 2px solid rgb(45 212 191 / 55%);
-    border-left: 0;
-  }
-  .st-flow li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 5.15em;
-    right: 0.4em;
-    width: 0.5em;
-    height: 0.5em;
-    border: solid var(--st-teal);
-    border-width: 2px 2px 0 0;
-    opacity: var(--st-fore, 1);
-    rotate: 45deg;
-  }
   .st-step {
-    grid-template: auto / minmax(0, 1fr);
-    align-content: start;
-    height: 100%;
-    padding: 0.6em 0.6em 0.8em;
+    grid-template: 1fr auto auto auto 1fr / auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 0 0.65em;
+    padding: 0.4em;
+    border-radius: 11px;
   }
-  .st-step > :is(strong, .st-who, .st-ruled) {
-    margin-inline: 0.25em;
-  }
-  .st-step .st-pic {
-    grid-row: 1;
-    justify-self: center;
-    margin-bottom: 0.65em;
+  .st-pic {
+    grid-row: 1 / 6;
   }
   .st-step strong {
     grid-row: 2;
-  }
-  .st-code > div {
-    grid-template-columns: auto 1fr 1.1fr;
-    gap: 1.6em;
-    padding: 0.95em 1.2em;
-  }
-  .st-code .st-label {
-    align-self: start;
-  }
-  .st-strip {
-    gap: var(--st-gap);
-    padding: 0.6em 1.1em;
-  }
-  .st-strip li {
-    display: grid;
-    flex: 1 1 0;
-    grid-template: auto auto / auto minmax(0, 1fr);
-    column-gap: 0.7em;
-    align-items: center;
-    min-width: 0;
-    padding: 0.35em 0.45em;
-    border: 1px solid rgb(from var(--st-edge) r g b / var(--st-fore, 1));
-    border-radius: 10px;
-    background: rgb(from var(--st-card) r g b / var(--st-fore, 1));
-  }
-  .st-strip .st-pic {
-    --st-pic: calc(0.29 * var(--st-font));
-
-    grid-row: 1 / 3;
-  }
-  .st-strip strong {
-    grid-row: 1 / 3;
-    justify-self: start;
-    font-weight: 600;
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-  .st-strip [data-step='play'] strong {
-    grid-row: 1;
-    align-self: end;
-  }
-  .st-strip .st-ruled {
-    grid-row: 2;
-    align-self: start;
-    overflow: hidden;
-    font-size: 0.84em;
-    line-height: 1.25;
-    opacity: var(--st-fore, 1);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .st-strip li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    top: calc(50% - 1px);
-    left: calc(100% + 0.45em);
-    width: 1.2em;
-    border-top: 2px solid rgb(45 212 191 / 55%);
-    opacity: var(--st-fore, 1);
-  }
-  .st-strip li:not(:last-child)::after {
-    top: calc(50% - 0.25em);
-    right: calc(-1.65em - 1px);
-    width: 0.5em;
-    height: 0.5em;
-    border-width: 2px 2px 0 0;
-  }
-  .st-places {
-    grid-template:
-      'tv phone voice' minmax(0, 1fr)
-      'web phone agent' minmax(0, 1fr) / 1.56fr 0.95fr 1.12fr;
-    gap: 0.75em 1.3em;
-    height: var(--st-high);
-  }
-  .st-place[data-form] {
-    padding: 0.8em 0.95em;
-  }
-  .st-talk {
-    margin-top: 0.3em;
-  }
-  .st-voice .dv-voice {
-    font-size: 1.75em;
-  }
-  .st-voice :is(.dv, .st-talk) {
-    align-self: center;
-  }
-  .st-voice .st-heard {
-    min-height: 2.7em;
-  }
-  .st-agent .st-talk {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    height: 100%;
-  }
-  .st-agent .st-answer {
-    height: 100%;
-    min-height: 0;
-  }
-  .st-place:not([data-form]) {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .st-fit {
-    margin-top: 0.35em;
-  }
-  /* Each of them is as large as its place allows, and keeps its shape. */
-  .st-tv {
-    --w: min(var(--st-in) * 0.43, ((var(--st-high) - var(--st-row)) * 0.5 - 2.6 * var(--st-font)) * 1.555);
-  }
-  .st-phone {
-    --w: min(var(--st-in) * 0.262, (var(--st-high) - var(--st-row) - 2.2 * var(--st-font)) * 0.483);
-  }
-  .st-fit .dv-web {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .st-web .sf {
     font-size: 0.95em;
   }
-  /* The steps and their cells above, the players under them, as in the layer before. */
-  .st-runs {
-    grid-template: auto auto minmax(3.2em, 1fr) auto auto / minmax(0, 1fr);
-    gap: 0.75em;
-  }
-  .st-cells {
-    --st-pic: calc(0.46 * var(--st-hex) / 8.7);
-
-    grid-template-columns: var(--st-col) minmax(0, 1fr) var(--st-col);
-    gap: var(--st-gap);
-    padding-top: 0.4em;
-  }
-  .st-cap {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 0.6em;
-  }
-  .st-cap strong {
-    font-size: 1.1em;
-  }
-  .st-does {
+  .st-who {
     display: block;
-    margin-top: -0.4em;
+    grid-row: 3;
+    color: var(--st-quiet);
+    font-size: 0.92em;
   }
-  .st-cells > li:not(:last-child)::before,
-  .st-in li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    bottom: calc(var(--st-hex) / 2 - 1px);
-    left: calc(100% + 0.45em);
-    width: 1.2em;
-    border-top: 2px solid rgb(45 212 191 / 55%);
+  .st-ruled {
+    display: block;
+    grid-row: 4;
+    color: var(--st-teal);
+    font-size: 0.92em;
   }
-  .st-cells > li:not(:last-child)::after,
-  .st-in li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    bottom: calc(var(--st-hex) / 2 - 0.25em);
-    left: calc(100% + 1.15em);
+  .st-steps li:not(:last-child)::after {
     width: 0.5em;
     height: 0.5em;
-    border: solid var(--st-teal);
     border-width: 2px 2px 0 0;
-    rotate: 45deg;
   }
-  .st-in {
-    column-gap: var(--st-gap);
-    padding: 0;
+
+  /* Under each step, joined to it. */
+  .st-desk .st-dna {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.2em var(--st-between);
+    padding-top: 1.1em;
   }
-  .st-in li {
-    width: 100%;
-    height: 100%;
-    align-content: center;
+  .st-dna [data-step]::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 1.6em;
+    height: 2em;
+    border-left: 2px solid rgb(45 212 191 / 55%);
   }
-  /* The colour of the cell, so that a contrast checker sees what the eye sees. */
-  .st-in strong {
-    background: var(--st-card);
+  .st-says {
+    display: grid;
+    gap: 0;
+    padding: 0.8em 0.8em 0.9em;
+    font-size: 1.05em;
+    line-height: 1.9;
   }
-  .st-cells [data-state='running'] .st-in strong {
-    background: #0a1c1c;
+  .st-policy {
+    margin-top: 0.5em;
+    padding-top: 0.5em;
+    border-top: 1px solid var(--st-line);
   }
-  .st-in strong {
-    position: static;
-    width: auto;
+  .st-policy b {
+    display: block;
+  }
+  .st-dna li:last-child {
+    grid-column: 1 / -1;
+  }
+  .st-dna .st-line {
+    font-size: 0.9em;
+    min-height: 3.45em;
+  }
+
+  .st-desk .st-places {
+    grid-template: minmax(0, 1fr) / 27.5fr 24.5fr 13.5fr 12fr 14fr;
+    gap: 0 1em;
+  }
+  .st-place,
+  .st-place:is(.st-voice, .st-agent) {
+    grid-column: auto;
+    gap: 0.45em;
+  }
+  .st-tv {
+    --w: min(0.275 * var(--st-in), 1.45 * var(--st-dev));
+  }
+  .st-web {
+    --w: min(0.24 * var(--st-in), 1.35 * var(--st-dev));
+  }
+  .st-phone {
+    --w: min(0.13 * var(--st-in), 0.483 * var(--st-dev));
+  }
+  .st-web .sf-brand {
+    display: none;
+  }
+  .st-web .sf-title {
+    font-size: 1.15em;
+  }
+  .st-phone .sf-front {
+    padding-inline: 0.6em;
+  }
+  .st-place button {
+    min-height: 26px;
+    font-size: max(12px, 0.86em);
+  }
+  .st-place:is(.st-voice, .st-agent) {
+    display: grid;
+    grid-template: none;
+    justify-items: center;
     height: auto;
-    overflow: visible;
-    clip-path: none;
-    font-weight: 600;
-    line-height: 1.25;
-  }
-  .st-ends {
-    grid-row: 4;
-    gap: 0.7em;
     margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+
+    :is(.st-name, .dv, button) {
+      grid-area: auto;
+    }
+    .st-name {
+      justify-items: center;
+    }
+    .st-fit {
+      display: grid;
+      align-content: space-evenly;
+      width: 100%;
+      height: min(0.75 * var(--st-dev), 0.19 * var(--st-in));
+      border: 1px solid var(--st-edge);
+      border-radius: 12px;
+      background: var(--st-raised);
+      transition:
+        opacity 0.5s,
+        border-color 0.3s,
+        box-shadow 0.3s;
+    }
   }
-  .st-tale {
-    grid-row: 5;
+  .dv-voice {
+    font-size: min(1em, 0.075 * var(--st-dev));
   }
-  .st-tale p {
-    min-height: 2.9em;
+  .dv-agent {
+    font-size: min(1.1em, 0.08 * var(--st-dev));
   }
+
+  .st-desk .st-cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.st-place:is(.st-voice, .st-agent):is([data-state='on'], [data-state='pin'], [data-state='asks']),
+.st-place:is(.st-voice, .st-agent):is([data-state='on'], [data-state='pin'], [data-state='asks']) .st-fit {
+  border-color: var(--st-teal);
+}
+.st-place:is(.st-voice, .st-agent)[data-state='refused'],
+.st-place:is(.st-voice, .st-agent)[data-state='refused'] .st-fit {
+  border-color: rgb(251 191 36 / 65%);
 }
 
 /* --- Wide: the layers in a menu at the left. A tablet on its side has room for it too. --- */
 
 @media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
-  .st {
-    --st-font: 13.5px;
-    --st-in: calc(min(72rem, 100vw - var(--st-aside)) - 3rem - 4px - 16.3 * var(--st-font));
-    --st-high: calc(37.8 * var(--st-font));
-    --st-gap: calc(2.1 * var(--st-font));
-    --st-hex: min(var(--st-col) * 0.866, var(--st-high) - 20.6 * var(--st-font));
-  }
   .st-stage {
     padding: 3rem 1.5rem 0;
-  }
-  .st-stop {
-    scroll-margin-top: 8rem;
   }
   .st-window {
     grid-template: auto auto minmax(0, 1fr) / 11.5em minmax(0, 1fr);
@@ -1960,15 +1464,12 @@
     grid-column: 1 / -1;
   }
   .st-side {
-    top: 5rem;
     grid-row: 2 / 4;
     align-self: start;
     flex-direction: column;
     height: 100%;
-    max-height: 24em;
     padding: 0.8em 0.6em;
     border: 0;
-    background: none;
   }
   .st-side p {
     display: block;
@@ -1985,7 +1486,6 @@
     padding-inline: 0.7em;
   }
   .st-settings {
-    top: 5rem;
     gap: 1.6em;
     padding-inline: 1.1em;
     border-left: 1px solid var(--st-line);
@@ -1993,118 +1493,14 @@
   .st-slots {
     margin-left: -0.8em;
   }
-  .st-stops {
+  .st-desk {
     border-left: 1px solid var(--st-line);
   }
-  .st-end {
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    align-items: center;
-    column-gap: 0.6em;
-    padding: 0.5em 0.6em;
-  }
-  .st-end button::after {
-    top: auto;
-    right: 0.7em;
-    bottom: calc(50% - 0.35em);
-    width: 0.65em;
-    height: 0.75em;
-  }
-  .st-mini {
-    grid-row: 1 / 3;
-    margin: 0;
-    font-size: 0.8em;
-  }
-  .st-end strong {
-    align-self: end;
-  }
-  .st-end [data-rate] {
-    align-self: start;
-  }
-  @media (max-width: 1199px) {
-    .st-mini {
-      font-size: 0.68em;
-    }
-    .st-end button::after {
-      right: 0.35em;
-    }
-  }
-  .st-strip {
-    top: calc(5rem + 2.9em + 7px);
-  }
 }
 
-/* A small screen shows less of the app, and not a smaller one. */
-@media (max-width: 1199px), (max-height: 760px) {
-  .sf-about,
-  .sf-web .sf-brand {
-    display: none;
-  }
-  .sf-tv .sf-front {
-    gap: 0.3em;
-    padding-bottom: 3.3em;
-  }
-  .sf-tv .sf-shelf {
-    bottom: -2em;
-  }
-}
-@media (max-width: 1199px) {
-  .st-place:is([data-form], .st-phone) .st-name span {
-    display: none;
-  }
-  /* The cells open one by one here, so what goes between them comes when they start. */
-  .st-cells > li[data-state='waiting']:not(:last-child)::before,
-  .st-cells > li[data-state='waiting']:not(:last-child)::after {
-    opacity: 0;
-  }
-}
-/* A phone on its side has no room for three bars, so only the settings stay. */
-@media (max-width: 1199px) and (max-height: 499px) {
-  .st-side,
-  .st-strip {
-    position: relative;
-    top: auto;
-  }
-  .st-settings {
-    top: var(--st-nav);
-  }
-}
-@media (min-width: 720px) and (max-width: 1199px), (min-width: 1200px) and (max-height: 800px) {
-  .st-agent .st-tool {
-    display: none;
-  }
-  .st-agent .st-talk {
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-}
-/* On a low screen the TV gets more of the room, and what is small gets smaller. */
-@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (max-height: 760px) {
-  .st-places {
-    grid-template-rows: minmax(0, 1.27fr) minmax(0, 1fr);
-  }
-  .st-tv {
-    --w: min(var(--st-in) * 0.43, ((var(--st-high) - var(--st-row)) * 0.559 - 2.7 * var(--st-font)) * 1.555);
-  }
-  .st-mini {
-    font-size: 0.74em;
-  }
-  .st-strip .st-pic {
-    --st-pic: calc(0.24 * var(--st-font));
-  }
-  .st-agent .st-answer {
-    padding: 0.35em 0.5em;
-  }
-}
-
-/* --- One place for the three stops -------------------------------------------------------------
-   tour.ts asks for the same, so change them together. */
+/* --- What moves ------------------------------------------------------------------------------------- */
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* The window is open, and what is in it comes from the strand. */
-  .st:not([data-on], .is-still) [data-part] {
-    opacity: 0;
-  }
-
   [data-state='on'] .sf-stars,
   .st-step .st-pic-stream .sf-stars {
     animation: sf-drift 24s linear infinite;
@@ -2133,8 +1529,7 @@
   :is(.sf-pin, .st-pic-enter-pin) i:nth-child(4) {
     animation-delay: 0.36s;
   }
-  [data-state='refused'] .sf-no,
-  [data-state='refused'] .st-heard {
+  [data-state='refused'] .sf-no {
     animation: sf-shake 0.4s;
   }
   :is([data-state='on'], [data-state='pin']) .dv-speaker b {
@@ -2182,55 +1577,77 @@
   }
 }
 
+/* --- One picture that stays in place ------------------------------------------------------------------
+   tour.ts asks for the same, so change them together. */
+
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 620px),
   (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 719px) and (min-height: 480px) {
+  /* The window is open, and what is in it comes from the strand. */
+  .st:not([data-on], .is-still) :is([data-part], [data-cells], [data-line]) {
+    opacity: 0;
+  }
   .st:not(.is-still) {
     /* The strand passes beside the stage, within it. */
     --ps-aside: 0px;
     --st-top: 72px;
     --st-foot: 0.75rem;
-    --st-font: min(13px, 3.7vw);
-    --st-tall: 39rem;
+    --st-tall: calc(0.4 * var(--st-in) + 33.5 * var(--st-font));
     /* A low phone has the room for the window, and not for the sentence above it. */
-    --st-long: clamp(0px, (100svh - 600px) * 99, 4.3rem);
+    --st-long: clamp(0px, (100svh - 600px) * 99, 1.65rem);
     /* The room for the words above the window. */
     --st-head: calc(2.75rem + var(--st-long));
     --st-room: max(0px, (100svh - var(--st-top) - var(--st-head) - var(--st-tall) - var(--st-foot)) / 2);
-    /* What the window has over and under a layer. */
+    /* What the window has over the desk. */
     --st-bars: calc(8.7 * var(--st-font) + 11px);
     --st-high: calc(
       min(var(--st-tall), 100svh - var(--st-top) - var(--st-room) - var(--st-head) - var(--st-foot)) - var(--st-bars)
     );
-    --st-row: calc(3.2 * var(--st-font));
+    /* The rows of the desk: the name of a cell, the steps, the ways between them and the places, and the foot. */
+    --st-label: calc(1.95 * var(--st-font));
+    --st-steps: calc(4.8 * var(--st-font));
+    --st-ways: clamp(1.8 * var(--st-font), var(--st-high) * 0.105, 4.5 * var(--st-font));
+    --st-under: calc(3.55 * var(--st-font));
+    --st-dev: calc(
+      var(--st-high) - var(--st-label) - var(--st-steps) - var(--st-around) - var(--st-ways) - var(--st-under) - 7.1 *
+        var(--st-font)
+    );
 
     @media (min-width: 720px) {
       --st-top: 76px;
       --st-foot: 1.25rem;
       --st-font: clamp(12px, min(1.5vw, 1.72svh), 15.5px);
-      --st-row: calc(4.25 * var(--st-font));
       --st-bars: calc(11.5 * var(--st-font) + 11px);
+      --st-steps: calc(4.6 * var(--st-font));
+      --st-ways: clamp(2.6 * var(--st-font), var(--st-high) * 0.12, 5.5 * var(--st-font));
+      --st-under: calc(3.8 * var(--st-font));
+      --st-dev: calc(
+        var(--st-high) - var(--st-label) - var(--st-steps) - var(--st-around) - var(--st-ways) - var(--st-under) - 4.8 *
+          var(--st-font)
+      );
       /* No higher than its width can fill. */
-      --st-tall: min(48rem, 0.553 * var(--st-in) + 7 * var(--st-font) + var(--st-row) + var(--st-bars));
+      --st-tall: min(46rem, 0.27 * var(--st-in) + 21.5 * var(--st-font) + var(--st-bars));
       --st-head: 8rem;
     }
     @media (min-width: 1200px), (min-width: 1024px) and (min-aspect-ratio: 5/4) {
       --st-font: clamp(12px, min(1.72svh, 1.3vw), 17px);
       --st-bars: calc(8.1 * var(--st-font) + 10px);
-      --st-tall: 46rem;
-      --st-in: calc(min(68rem, 100vw - 9rem) - 4px - 16.3 * var(--st-font));
+      --st-in: calc(min(68rem, 100vw - 9rem) - 4px - 13.3 * var(--st-font));
     }
     @media (min-width: 1024px) and (max-height: 760px) {
       --st-head: 6.6rem;
-      --st-row: calc(3.7 * var(--st-font));
     }
 
     .st-track {
       display: grid;
-      grid-template: 558svh / minmax(0, 1fr);
+      grid-template: 440svh / minmax(0, 1fr);
     }
     .st-forms {
       position: sticky;
+      top: 0;
+      z-index: 3;
+      display: block;
       grid-area: 1 / 1;
+      width: 100%;
       height: 100svh;
     }
     .st-stage {
@@ -2275,53 +1692,75 @@
       min-height: 0;
       max-height: var(--st-tall);
     }
-    .st-side {
-      position: static;
-      max-height: none;
-      background: var(--st-side);
-    }
     .st-settings {
-      position: relative;
-      top: 0;
       padding-block: 0.6em;
     }
-    .st-stops {
+
+    /* The desk. The cells are drawn around the steps, and the DNA has the room of the places. */
+    .st-desk {
       display: grid;
+      grid-template:
+        var(--st-label) var(--st-steps) calc(var(--st-ways) + var(--st-around)) minmax(0, 1fr) var(--st-under)
+        / minmax(0, 1fr);
       min-height: 0;
+      padding: 0.7em 0.9em;
     }
-    .st-view {
-      grid-area: 1 / 1;
+    .st-desk :is(ol, ul) {
+      padding: 0;
     }
-    .st-view:not([data-on]) {
+    .st-steps {
+      z-index: 1;
+      grid-area: 2 / 1;
+    }
+    .st-cells {
+      grid-area: 2 / 1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--st-between);
+    }
+    .st-cells li {
+      margin: calc(-1 * var(--st-around));
+      padding: 0;
+    }
+    .st-cells li:nth-child(2) {
+      grid-column: 2 / 4;
+    }
+    .st-cap {
+      position: absolute;
+      bottom: 100%;
+      left: 0.3em;
+      padding-bottom: 0.15em;
+    }
+    .st-does {
+      display: none;
+    }
+    .st-dna {
+      grid-area: 3 / 1 / 6 / 1;
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding-top: calc(var(--st-around) + 1.1em) !important;
+    }
+    .st-places {
+      grid-area: 4 / 1;
+    }
+    .st-desk .st-tale {
+      grid-area: 5 / 1;
+      align-self: end;
+      margin: 0;
+    }
+    :is(.st-dna, .st-places):not([data-on]) {
       visibility: hidden;
     }
     /* What nobody sees yet does not hold back the first paint. tour.ts sets the mark. */
-    &:not([data-on]) .st-view:not([data-on]) {
+    &:not([data-on]) .st-places {
       content-visibility: hidden;
     }
-    .st-places {
-      z-index: 1;
-      height: auto;
-      padding-top: calc(1.1em + var(--st-row));
-    }
-    /* The steps are above all of it, on their way from one layer to the next. */
-    .st-strip {
-      position: relative;
-      top: 0;
-      grid-area: 1 / 1;
-      align-self: start;
-      margin: 1.1em 1.1em 0;
-      padding: 0;
-      border: 0;
-      background: none;
-      pointer-events: none;
-    }
-    .st-strip:not([data-on]) {
-      visibility: hidden;
-    }
 
-    /* On a phone the same picture is higher than it is wide. */
     @media (max-width: 719px) {
+      /* The steps are a little lower, so that the devices get the room. */
+      .st-pic {
+        height: calc(4.8 * var(--st-font) - 0.25em - 23px);
+        font-size: calc(0.93 * var(--st-pic));
+        width: 100%;
+      }
       .st-words {
         top: calc(var(--st-top) + var(--st-room) + 0.55rem);
       }
@@ -2330,10 +1769,11 @@
       }
       .st-words p {
         max-height: var(--st-long);
-        margin-top: 0.3rem;
+        margin-top: 0.25rem;
         overflow: hidden;
-        font-size: 0.95rem;
+        font-size: min(0.95rem, 4vw);
         line-height: 1.4;
+        white-space: nowrap;
       }
       .st-bar {
         padding-block: 0.3em;
@@ -2348,255 +1788,30 @@
       .st-settings {
         padding-block: 0.35em;
       }
-      .st-view {
-        padding-block: 0.75em;
+      .st-cap {
+        font-size: 0.88em;
       }
-
-      /* The steps go down, and what the DNA says about them is one line each. */
-      .st-work {
-        --st-pic: min(
-          0.45 * var(--st-font),
-          ((var(--st-high) - 9.2 * var(--st-font)) / 4 - 0.8 * var(--st-font)) / 8.7
-        );
-
-        grid-template-rows: minmax(0, 1fr) auto;
-        align-content: stretch;
-        gap: 0.8em;
-      }
-      .st-flow {
-        grid-auto-rows: minmax(0, auto);
-        align-content: center;
-      }
-      .st-flow li {
-        padding-bottom: 0.85em;
-      }
-      .st-flow li:last-child {
-        padding-bottom: 0;
-      }
-      .st-flow li:not(:last-child)::before {
-        height: 0.85em;
-      }
-      .st-step {
-        grid-template: 1fr auto auto 1fr / auto 1fr auto;
-        padding: 0.4em;
-      }
-      .st-pic {
-        grid-row: 1 / 5;
-      }
-      .st-step strong {
-        font-size: 1.05em;
-        line-height: 1.25;
-      }
-      .st-who {
-        line-height: 1.25;
-      }
-      .st-ruled {
-        grid-row: 1 / 5;
-        grid-column: 3;
-        align-self: center;
-        padding-right: 0.4em;
-        font-size: 0.92em;
-      }
-      .st-off {
-        top: calc(50% - 0.85em);
-      }
-      .st-code > div {
-        grid-template: auto auto / auto 1fr;
-        gap: 0 0.9em;
-        align-items: center;
-        padding: 0.5em 0.8em;
-      }
-      .st-code .st-label {
-        grid-row: 1 / 3;
-        width: 1.25em;
-        overflow: hidden;
-        gap: 2em;
-        white-space: nowrap;
-      }
-      .st-code .st-label svg {
-        flex: none;
-      }
-      .st-code i {
+      .st-cells li:not(:nth-child(2)) [data-status] {
         display: none;
       }
-      .st-code pre {
-        white-space: normal;
+      .st-dna {
+        grid-template-rows: none;
+        align-content: space-between;
+        padding-top: calc(var(--st-around) + 0.7em) !important;
       }
+    }
+    @media (max-width: 719px) and (max-height: 600px) {
+      --st-under: 0px;
 
-      /* The row of the steps has the seats at its end. */
-      .st-strip {
-        margin: 0;
-        padding: 0.55em 0.9em;
-      }
-      .st-slots {
-        height: 2.95em;
-        padding-right: 0.9em;
-        background: none;
-      }
-
-      .st-places {
-        --high: calc(var(--st-high) - var(--st-row) - 5.6 * var(--st-font));
-
-        grid-template: minmax(0, 1.16fr) minmax(0, 1fr) 4.3em / repeat(20, minmax(0, 1fr));
-        gap: 0.65em 0;
-        padding-top: calc(0.2em + var(--st-row));
-      }
-      .st-tv {
-        --w: min(var(--st-in) * 0.57, var(--high) * 0.52 * 1.555);
-
-        grid-area: 1 / 1 / 2 / 13;
-      }
-      .st-web {
-        grid-area: 2 / 1 / 3 / 13;
-      }
-      .st-phone {
-        --w: min(var(--st-in) * 0.37, var(--high) * 0.483);
-
-        grid-area: 1 / 13 / 3 / 21;
-      }
-      .st-voice {
-        grid-area: 3 / 1 / 4 / 11;
-        margin-right: 0.3em;
-      }
-      .st-agent {
-        grid-area: 3 / 11 / 4 / 21;
-        margin-left: 0.3em;
-      }
-      /* What it is can be seen, so only what it does now is said, on the thing itself. */
-      .st-place:not([data-form]) {
-        position: relative;
-        display: grid;
-      }
-      .st-name span {
+      .st-tale {
         display: none;
       }
-      .st-place:not([data-form]) .st-name {
-        position: absolute;
-        top: -0.5em;
-        right: 0;
-        z-index: 1;
-
-        :is(svg, strong) {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip-path: inset(50%);
-        }
-      }
-      .st-place[data-state='ready'] .st-name em {
-        visibility: hidden;
-      }
-      .st-place:not([data-form], [data-state='on']) .st-name em {
-        background: var(--st-back);
-      }
-      .st-fit {
-        margin-top: 0;
-      }
-      .st-fit .dv-web {
-        width: 100%;
-        height: 100%;
-        aspect-ratio: auto;
-      }
-      .st-place .sf-shelf,
-      .st-place .sf-tv .sf-brand {
-        display: none;
-      }
-      .st-place .sf-tv .sf-front {
-        padding-bottom: 0.7em;
-      }
-      .st-place .sf-front button {
-        min-height: 24px;
-        font-size: 11.5px;
-      }
-      .st-place .dv-bar {
-        padding-block: 0.15em;
-      }
-      @media (max-width: 359px) {
-        .st-web[data-state='refused'] .sf-title {
-          display: none;
-        }
-      }
-
-      .st-place[data-form] {
-        grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
-        align-items: center;
-        gap: 0.2em 0.55em;
-        padding: 0.4em 0.5em;
-      }
-      .st-place[data-form] .st-name {
-        grid-area: 1 / 2;
-
-        svg {
-          display: none;
-        }
-      }
-      .st-place[data-form] .dv {
-        display: grid;
-        grid-area: 1 / 1 / 3 / 2;
-        font-size: 0.72em;
-      }
-      .st-talk {
-        grid-area: 2 / 2;
-        margin: 0;
-      }
-      .st-talk > :not(.st-answer) {
-        display: none;
-      }
-      .st-place[data-form] .st-answer {
-        width: 100%;
-        height: auto;
-        min-height: 0;
-        padding: 0;
-        border-radius: 99px;
-      }
-      .st-place[data-form] .st-answer button {
-        width: 100%;
-        min-height: 24px;
-        padding-block: 0;
-        font-size: 0.9em;
-      }
-      .st-agent .sf-film {
-        display: none;
-      }
-
-      .st-runs {
-        --st-hex: min(var(--st-col-phone) * 0.866, var(--st-high) - 16.4 * var(--st-font));
-        --st-col-phone: calc((var(--st-in) - 1.4 * var(--st-font)) / 3.75);
-
-        grid-template: auto auto minmax(1.4em, 1fr) auto auto / minmax(0, 1fr);
-        gap: 0.45em;
-      }
-      .st-ship > div {
-        flex-wrap: nowrap;
-        padding: 0;
-        border: 0;
-        background: none;
-      }
-      .st-count {
-        display: none;
-      }
-      .st-deploy {
-        min-height: 2.1em;
-      }
-      .st-shell {
+      .st-dna {
         gap: 0.3em;
       }
-      .st-ends {
-        grid-row: 4;
-        margin: 0;
-      }
-      .st-end {
-        padding-block: 0.4em 0.3em;
-        line-height: 1.25;
-      }
-      .st-tale {
-        grid-row: 5;
-      }
-      .st-tale p {
-        min-height: 3.1em;
-        padding: 0.2em 0.7em;
-        line-height: 1.3;
+      .st-says {
+        padding-block: 0.2em;
+        line-height: 1.45;
       }
     }
   }

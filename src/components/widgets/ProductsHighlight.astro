@@ -14,9 +14,8 @@ import { CORE, PRODUCTS } from '~/data/products';
 // it is CSS, and what the page says without a script, or with less motion, is how it ends.
 //
 // Name, mark and line come from ~/data/products, in the order of the suite. A planned surface has no page,
-// so it has no card. /operations names it. No card says how far along it is, and every link says the same.
+// so it has no card. /operations names it. No card says how far along it is.
 const surfaces = PRODUCTS.filter(({ key }) => key !== CORE.key);
-const LINK = 'See how it works';
 ---
 
 <section class="ph py-14 sm:py-20">
@@ -34,9 +33,10 @@ const LINK = 'See how it works';
 
     <a href={CORE.href} class="ph-card ph-core group" data-live>
       <div class="ph-text">
-        <h3><ProductMark icon={CORE.icon} /> {CORE.name}</h3>
+        <ProductMark icon={CORE.icon} />
+        <h3>{CORE.name}</h3>
         <p>{CORE.description}</p>
-        <span class="ph-link">{LINK} <Icon name="tabler:arrow-right" /></span>
+        <span class="ph-go">Go</span>
       </div>
       <div class="ph-pic ph-rule" aria-hidden="true" data-markdown-omit>
         <p class="ph-step">
@@ -134,13 +134,10 @@ const LINK = 'See how it works';
               )}
             </div>
             <div class="ph-text">
-              <h3>
-                <ProductMark icon={icon} /> {name}
-              </h3>
+              <ProductMark icon={icon} />
+              <h3>{name}</h3>
               <p>{description}</p>
-              <span class="ph-link">
-                {LINK} <Icon name="tabler:arrow-right" />
-              </span>
+              <span class="ph-go">Go</span>
             </div>
           </a>
         ))
@@ -225,40 +222,45 @@ const LINK = 'See how it works';
   .ph-text {
     display: grid;
     flex: 1;
-    grid-template-rows: auto 1fr;
-    justify-items: start;
-    gap: 0.6rem;
-    padding: 1.1rem 1.25rem 1.25rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 0.1rem 0.85rem;
+    padding: 0.95rem 1.1rem 1.05rem;
+  }
+  .ph-text > :global(:first-child),
+  .ph-go {
+    grid-row: 1 / 3;
+    align-self: center;
   }
   .ph-text h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
     color: #fff;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: 700;
+    line-height: 1.35;
   }
   .ph-text p {
+    grid-column: 2;
     color: var(--aw-color-text-muted);
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    font-size: 0.875rem;
+    line-height: 1.45;
     text-wrap: balance;
   }
-  .ph-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--aw-color-accent);
-    font-size: 0.9375rem;
-    font-weight: 600;
+  .ph-go {
+    grid-column: 3;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--teal);
+    border-radius: 99px;
+    color: var(--teal);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
   }
-  .ph-link :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    transition: translate 0.2s;
-  }
-  .ph-card:hover .ph-link :global(svg) {
-    translate: 2px 0;
+  .ph-card:is(:hover, :focus-visible) .ph-go {
+    background: var(--teal);
+    color: var(--ink);
   }
 
   /* --- The pictures --- */
