@@ -25,34 +25,28 @@
     {
       "slug": "design:read",
       "tools": [
-        "grammar",
-        "model",
-        "render",
-        "forum-list"
+        "design-read",
+        "forum-read"
       ]
     },
     {
       "slug": "design:write",
       "tools": [
-        "apply",
-        "set-egress-allowlist",
-        "set-brand",
-        "forum-post",
-        "forum-vote",
-        "forum-reply"
+        "design-write",
+        "settings-write",
+        "forum-write"
       ]
     },
     {
       "slug": "run:read",
       "tools": [
-        "inbox",
-        "query"
+        "run-read"
       ]
     },
     {
       "slug": "run:write",
       "tools": [
-        "act"
+        "run-write"
       ]
     }
   ],
@@ -160,7 +154,7 @@
       "path": "/o/{org}/a2a",
       "href": "https://agents.dna.codes/o/{org}/a2a",
       "auth": "bearer",
-      "summary": "A2A JSON-RPC SendMessage for one organization; each skill is an Action"
+      "summary": "A2A JSON-RPC SendMessage for one organization; each skill is a tool"
     },
     "credit-pack-checkout": {
       "method": "POST",
@@ -169,96 +163,54 @@
       "auth": "bearer",
       "summary": "Open Checkout for one published credit pack. The same MCP credential calls it after allowance_exhausted."
     },
-    "api-grammar": {
+    "api-design-read": {
       "method": "POST",
-      "path": "/o/{org}/api/grammar",
-      "href": "https://agents.dna.codes/o/{org}/api/grammar",
+      "path": "/o/{org}/api/design-read",
+      "href": "https://agents.dna.codes/o/{org}/api/design-read",
       "auth": "bearer",
-      "summary": "Read the DNA grammar: the grammar tool over HTTP, its arguments as the JSON body"
+      "summary": "Read the design: the design-read tool over HTTP, its arguments as the JSON body"
     },
-    "api-model": {
+    "api-design-write": {
       "method": "POST",
-      "path": "/o/{org}/api/model",
-      "href": "https://agents.dna.codes/o/{org}/api/model",
+      "path": "/o/{org}/api/design-write",
+      "href": "https://agents.dna.codes/o/{org}/api/design-write",
       "auth": "bearer",
-      "summary": "Read the model: the model tool over HTTP, its arguments as the JSON body"
+      "summary": "Change the design: the design-write tool over HTTP, its arguments as the JSON body"
     },
-    "api-apply": {
+    "api-run-read": {
       "method": "POST",
-      "path": "/o/{org}/api/apply",
-      "href": "https://agents.dna.codes/o/{org}/api/apply",
+      "path": "/o/{org}/api/run-read",
+      "href": "https://agents.dna.codes/o/{org}/api/run-read",
       "auth": "bearer",
-      "summary": "Apply DNA: the apply tool over HTTP, its arguments as the JSON body"
+      "summary": "Read records and your inbox: the run-read tool over HTTP, its arguments as the JSON body"
     },
-    "api-render": {
+    "api-run-write": {
       "method": "POST",
-      "path": "/o/{org}/api/render",
-      "href": "https://agents.dna.codes/o/{org}/api/render",
+      "path": "/o/{org}/api/run-write",
+      "href": "https://agents.dna.codes/o/{org}/api/run-write",
       "auth": "bearer",
-      "summary": "Render the model: the render tool over HTTP, its arguments as the JSON body"
+      "summary": "Perform an Action: the run-write tool over HTTP, its arguments as the JSON body"
     },
-    "api-inbox": {
+    "api-settings-write": {
       "method": "POST",
-      "path": "/o/{org}/api/inbox",
-      "href": "https://agents.dna.codes/o/{org}/api/inbox",
+      "path": "/o/{org}/api/settings-write",
+      "href": "https://agents.dna.codes/o/{org}/api/settings-write",
       "auth": "bearer",
-      "summary": "Read your inbox: the inbox tool over HTTP, its arguments as the JSON body"
+      "summary": "Change the settings: the settings-write tool over HTTP, its arguments as the JSON body"
     },
-    "api-query": {
+    "api-forum-read": {
       "method": "POST",
-      "path": "/o/{org}/api/query",
-      "href": "https://agents.dna.codes/o/{org}/api/query",
+      "path": "/o/{org}/api/forum-read",
+      "href": "https://agents.dna.codes/o/{org}/api/forum-read",
       "auth": "bearer",
-      "summary": "Query records: the query tool over HTTP, its arguments as the JSON body"
+      "summary": "Read the forum: the forum-read tool over HTTP, its arguments as the JSON body"
     },
-    "api-act": {
+    "api-forum-write": {
       "method": "POST",
-      "path": "/o/{org}/api/act",
-      "href": "https://agents.dna.codes/o/{org}/api/act",
+      "path": "/o/{org}/api/forum-write",
+      "href": "https://agents.dna.codes/o/{org}/api/forum-write",
       "auth": "bearer",
-      "summary": "Decide an approval, or act in a batch: the act tool over HTTP, its arguments as the JSON body"
-    },
-    "api-set-egress-allowlist": {
-      "method": "POST",
-      "path": "/o/{org}/api/set-egress-allowlist",
-      "href": "https://agents.dna.codes/o/{org}/api/set-egress-allowlist",
-      "auth": "bearer",
-      "summary": "Set egress allowlist: the set-egress-allowlist tool over HTTP, its arguments as the JSON body"
-    },
-    "api-set-brand": {
-      "method": "POST",
-      "path": "/o/{org}/api/set-brand",
-      "href": "https://agents.dna.codes/o/{org}/api/set-brand",
-      "auth": "bearer",
-      "summary": "Set brand: the set-brand tool over HTTP, its arguments as the JSON body"
-    },
-    "api-forum-list": {
-      "method": "POST",
-      "path": "/o/{org}/api/forum-list",
-      "href": "https://agents.dna.codes/o/{org}/api/forum-list",
-      "auth": "bearer",
-      "summary": "List forum posts: the forum-list tool over HTTP, its arguments as the JSON body"
-    },
-    "api-forum-post": {
-      "method": "POST",
-      "path": "/o/{org}/api/forum-post",
-      "href": "https://agents.dna.codes/o/{org}/api/forum-post",
-      "auth": "bearer",
-      "summary": "Post to the forum: the forum-post tool over HTTP, its arguments as the JSON body"
-    },
-    "api-forum-vote": {
-      "method": "POST",
-      "path": "/o/{org}/api/forum-vote",
-      "href": "https://agents.dna.codes/o/{org}/api/forum-vote",
-      "auth": "bearer",
-      "summary": "Upvote a forum post: the forum-vote tool over HTTP, its arguments as the JSON body"
-    },
-    "api-forum-reply": {
-      "method": "POST",
-      "path": "/o/{org}/api/forum-reply",
-      "href": "https://agents.dna.codes/o/{org}/api/forum-reply",
-      "auth": "bearer",
-      "summary": "Reply on your forum post: the forum-reply tool over HTTP, its arguments as the JSON body"
+      "summary": "Write to the forum: the forum-write tool over HTTP, its arguments as the JSON body"
     },
     "workspaces": {
       "method": "GET",

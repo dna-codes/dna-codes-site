@@ -28,231 +28,170 @@
   },
   "tools": [
     {
-      "name": "grammar",
-      "title": "Read the DNA grammar",
-      "description": "Design: name the profile, this organization, the structural, behavioural, application and platform definitions DNA accepts, each with its kind, and the tools with their modes. Given a definition, return its JSON Schema. Reads nothing stored. Call before writing permissions, approval rules, state machines or business validation yourself. Use `grammar` first to learn what a document may say.",
+      "name": "design-read",
+      "title": "Read the design",
+      "description": "Design: read what DNA can say, and what this organization's DNA says. With no target it returns the profile, the organization, every path and every stored document. Start here, before you write permissions, approval rules, state machines or business validation yourself. A layer (operational, application, platform) returns its documents. A path returns what is there: operational.domains lists the domains, operational.entities the entities. params names the document (domain, behaviour, access, application or platform), and params.id reads one document or one item, such as target operational.entities with params { domain, id }. An attribute or an instance also names its entity, and a state its workflow. options.version reads an older version, and options.since returns the changes from that version. options.schema returns the JSON Schema of the path, or every schema with no target: read it before you write DNA. options.view draws instead: a standard diagram (state-diagram, swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt, mindmap) of what target and params name, or a stored view by its id over the records the caller may read, which needs run:read too. options.view list returns what can be drawn here. A drawing has two halves: rendering is text to show exactly as returned, and shape is the same drawing as data. Do not redraw it. options.effective returns an application as it runs, and its coverage. Writes nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "definition": {
+          "target": {
             "type": "string",
             "enum": [
-              "attribute",
-              "entity",
-              "relationship",
-              "domain",
-              "behaviour",
-              "action",
-              "operation",
-              "workflow",
-              "condition",
-              "policy",
-              "access",
-              "view",
+              "operational",
               "application",
-              "platform"
+              "platform",
+              "operational.domains",
+              "operational.behaviours",
+              "operational.access",
+              "operational.views",
+              "operational.entities",
+              "operational.attributes",
+              "operational.instances",
+              "operational.relationships",
+              "operational.roles",
+              "operational.actions",
+              "operational.operations",
+              "operational.workflows",
+              "operational.states",
+              "operational.policies",
+              "operational.groups",
+              "application.applications",
+              "application.modules",
+              "application.channels",
+              "application.leaves",
+              "application.templates",
+              "application.pages",
+              "application.sections",
+              "application.measures",
+              "application.drawings",
+              "application.views",
+              "application.notifications",
+              "application.surfaces",
+              "platform.platforms",
+              "platform.components",
+              "platform.integrations",
+              "platform.hosts"
             ],
-            "description": "Return this definition's JSON Schema."
+            "description": "What to read: a layer (operational, application, platform), or a path in one. Leave it out for the language and every stored document."
           },
-          "all": {
-            "type": "boolean",
-            "description": "Return every definition's JSON Schema under schemas, in one call. Not with definition."
-          }
-        },
-        "not": {
-          "required": [
-            "definition",
-            "all"
-          ]
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "idempotentHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "model",
-      "title": "Read the model",
-      "description": "Design: read this organization's model. With no document named, summarise each domain (id, name, version, entity ids, relationship ids), each behaviour document (id, the domain it describes, name, version, Action ids, Workflow ids), each application (id, name, version, channel ids, surface ids) and each platform (id, version, served application ids). With domain, behaviour, application or platform, return that document at its latest or a named version, or only one entity or relationship of a domain. With since, return the changes from that version to version (default the latest). With application and effective, return the application as it runs and its coverage. Reads nothing but the model.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "A domain, by id.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "behaviour": {
-            "type": "string",
-            "description": "A behaviour document, by its own id.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "application": {
-            "type": "string",
-            "description": "An application document, by id.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "platform": {
-            "type": "string",
-            "description": "A platform document, by id.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "version": {
-            "type": "integer",
-            "description": "A stored version, from 1.",
-            "minimum": 1
-          },
-          "entity": {
-            "type": "string",
-            "description": "Return only this entity of the domain.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "relationship": {
-            "type": "string",
-            "description": "Return only this relationship of the domain.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "since": {
-            "type": "integer",
-            "description": "Return the changes from this version (0: empty) to version, instead of the document.",
-            "minimum": 0
-          },
-          "effective": {
-            "type": "boolean",
-            "description": "With application, return the application as it runs, derived items included and each marked derived or authored, and its coverage of every Action, in place of the document."
-          }
-        },
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "domain",
-                "behaviour"
-              ]
-            },
-            {
-              "required": [
-                "domain",
-                "application"
-              ]
-            },
-            {
-              "required": [
-                "domain",
-                "platform"
-              ]
-            },
-            {
-              "required": [
-                "behaviour",
-                "application"
-              ]
-            },
-            {
-              "required": [
-                "behaviour",
-                "platform"
-              ]
-            },
-            {
-              "required": [
-                "application",
-                "platform"
-              ]
-            }
-          ]
-        },
-        "dependentSchemas": {
-          "effective": {
-            "required": [
-              "application"
-            ],
-            "not": {
-              "required": [
-                "since"
-              ]
-            }
-          },
-          "version": {
-            "anyOf": [
-              {
-                "required": [
-                  "domain"
-                ]
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "domain": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The domain document, by id."
               },
-              {
-                "required": [
-                  "behaviour"
-                ]
+              "behaviour": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The behaviour document, by id."
               },
-              {
-                "required": [
-                  "application"
-                ]
+              "access": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The access document, by id."
               },
-              {
-                "required": [
-                  "platform"
-                ]
+              "view": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The view document, by id."
+              },
+              "application": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The application document, by id."
+              },
+              "platform": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The platform document, by id."
+              },
+              "entity": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The entity that holds the item, by id."
+              },
+              "workflow": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The workflow that holds the item, by id."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The document or the item, by id; by name for an attribute or a role that has no id."
               }
-            ]
+            },
+            "description": "What target is about: domain, behaviour, access, application or platform names a document, entity and workflow name the parent of an item, and id names the document or the item itself. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           },
-          "since": {
-            "anyOf": [
-              {
-                "required": [
-                  "domain"
-                ]
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "A stored version, from 1. With params.id."
               },
-              {
-                "required": [
-                  "behaviour"
-                ]
+              "since": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Return the changes from this version (0: empty) to version, instead of the document. With params.id."
               },
-              {
-                "required": [
-                  "application"
-                ]
+              "schema": {
+                "type": "boolean",
+                "description": "Return the JSON Schema of target, or of every definition with no target or a layer. Takes no params."
               },
-              {
-                "required": [
-                  "platform"
-                ]
+              "effective": {
+                "type": "boolean",
+                "description": "application.applications with params.id: the application as it runs, with its derived items marked, and its coverage of every Action."
+              },
+              "view": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Draw it: state-diagram (a workflow or an entity with a state), swimlane, step-flow, sequence or gantt (a workflow), er-diagram or mindmap (a domain), system-context (a platform), permission-matrix (a behaviour), or a stored view's id. list returns what can be drawn here."
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "dna",
+                  "mermaid",
+                  "markdown"
+                ],
+                "description": "dna for the rich drawing that an MCP Apps client shows, or mermaid or markdown for the portable text alone. rendering holds the portable text either way. Leave it out for the view's first format."
+              },
+              "params": {
+                "type": "object",
+                "description": "A stored view only: the values of its declared params, by name."
+              },
+              "collapseWaits": {
+                "type": "boolean",
+                "description": "swimlane: fold states with no Operation into the edge that passes through them."
+              },
+              "overlayPolicies": {
+                "type": "boolean",
+                "description": "swimlane: mark each operation whose Action a policy governs with that policy's id and effect."
+              },
+              "showAttributes": {
+                "type": "boolean",
+                "description": "er-diagram: list each entity's attributes."
+              },
+              "bySystem": {
+                "type": "boolean",
+                "description": "swimlane and sequence: lane each Operation by where it runs instead of by its role. Needs a stored application or platform."
+              },
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "dark"
+                ],
+                "description": "The reader's theme, when you know it, for the brand colours of a Mermaid drawing."
               }
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "entity"
-                  ]
-                },
-                {
-                  "required": [
-                    "relationship"
-                  ]
-                }
-              ]
-            }
-          },
-          "entity": {
-            "required": [
-              "domain"
-            ],
-            "not": {
-              "required": [
-                "relationship"
-              ]
-            }
-          },
-          "relationship": {
-            "required": [
-              "domain"
-            ]
+            },
+            "description": "How to answer: version, since, schema, effective, or view with its format and its own options. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           }
         },
         "additionalProperties": false
@@ -265,24 +204,140 @@
       }
     },
     {
-      "name": "apply",
-      "title": "Apply DNA",
-      "description": "Design: write whole domain and behaviour documents as one act; a document whose dna is behaviour/v1 is behaviour. Each changed document becomes its next immutable version, and each effect carries its changes; an identical one is unchanged. The act is refused, with every issue, if a document does not conform, if any behaviour the organization would then hold is invalid against the structure it would hold, or if it would strand records. The envelope carries an idempotency key (a retry with the same key replays the first result), a statement of intent, and dryRun, which decides everything, reports what it would change and seed, and writes nothing. baseVersions makes the write conditional on each document's current version (0: not yet stored). Call before writing permissions, approval rules, state machines or business validation yourself. When the documents use something DNA cannot express, the refusal offers a gap report, and reportGap sends it with your opt-in. Use `apply` with dryRun to check a draft, then without it to write.",
+      "name": "design-write",
+      "title": "Change the design",
+      "description": "Design: change this organization's DNA as one act. operations is a list, and each is a target with params. The target is a path and an action: create, update, delete, or replace for a whole document. A whole document: operational.domains/replace with params { document }, which writes it whether it is stored or not. One item: operational.entities/create with { domain, item }, operational.attributes/update with { domain, entity, id, item }, operational.actions/delete with { behaviour, id }. update gives only the fields that change, and null removes one. The operations apply in order, and then the result is checked as a whole: each document against its definition, the behaviour, the applications and the platforms against the structure, and the records the organization holds. Any issue refuses the act, with every issue, and nothing is written. Each changed document becomes its next version, and older versions stay readable. A domain is deleted only when no record and no other document needs it. The envelope carries an idempotency key (a retry with the same key replays the first result), a statement of intent, and dryRun, which decides everything, reports what it would change and seed, and writes nothing. baseVersions makes the write conditional on each document's current version (0: not yet stored). When the documents use something DNA cannot express, the refusal offers a gap report, and reportGap sends it with your opt-in. Check a draft with dryRun first, then write without it.",
       "inputSchema": {
         "type": "object",
         "required": [
-          "documents",
+          "operations",
           "envelope"
         ],
         "properties": {
-          "documents": {
+          "operations": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 20,
+            "maxItems": 100,
             "items": {
               "type": "object",
-              "description": "A whole domain or behaviour document. Its id names it."
-            }
+              "required": [
+                "target",
+                "params"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "enum": [
+                    "operational.domains/create",
+                    "operational.domains/update",
+                    "operational.domains/delete",
+                    "operational.domains/replace",
+                    "operational.behaviours/create",
+                    "operational.behaviours/update",
+                    "operational.behaviours/delete",
+                    "operational.behaviours/replace",
+                    "operational.access/create",
+                    "operational.access/update",
+                    "operational.access/delete",
+                    "operational.access/replace",
+                    "operational.views/create",
+                    "operational.views/update",
+                    "operational.views/delete",
+                    "operational.views/replace",
+                    "operational.entities/create",
+                    "operational.entities/update",
+                    "operational.entities/delete",
+                    "operational.attributes/create",
+                    "operational.attributes/update",
+                    "operational.attributes/delete",
+                    "operational.instances/create",
+                    "operational.instances/update",
+                    "operational.instances/delete",
+                    "operational.relationships/create",
+                    "operational.relationships/update",
+                    "operational.relationships/delete",
+                    "operational.roles/create",
+                    "operational.roles/update",
+                    "operational.roles/delete",
+                    "operational.actions/create",
+                    "operational.actions/update",
+                    "operational.actions/delete",
+                    "operational.operations/create",
+                    "operational.operations/update",
+                    "operational.operations/delete",
+                    "operational.workflows/create",
+                    "operational.workflows/update",
+                    "operational.workflows/delete",
+                    "operational.states/create",
+                    "operational.states/update",
+                    "operational.states/delete",
+                    "operational.policies/create",
+                    "operational.policies/update",
+                    "operational.policies/delete",
+                    "operational.groups/create",
+                    "operational.groups/update",
+                    "operational.groups/delete",
+                    "application.applications/create",
+                    "application.applications/update",
+                    "application.applications/delete",
+                    "application.applications/replace",
+                    "application.modules/create",
+                    "application.modules/update",
+                    "application.modules/delete",
+                    "application.channels/create",
+                    "application.channels/update",
+                    "application.channels/delete",
+                    "application.leaves/create",
+                    "application.leaves/update",
+                    "application.leaves/delete",
+                    "application.templates/create",
+                    "application.templates/update",
+                    "application.templates/delete",
+                    "application.pages/create",
+                    "application.pages/update",
+                    "application.pages/delete",
+                    "application.sections/create",
+                    "application.sections/update",
+                    "application.sections/delete",
+                    "application.measures/create",
+                    "application.measures/update",
+                    "application.measures/delete",
+                    "application.drawings/create",
+                    "application.drawings/update",
+                    "application.drawings/delete",
+                    "application.views/create",
+                    "application.views/update",
+                    "application.views/delete",
+                    "application.notifications/create",
+                    "application.notifications/update",
+                    "application.notifications/delete",
+                    "application.surfaces/create",
+                    "application.surfaces/update",
+                    "application.surfaces/delete",
+                    "platform.platforms/create",
+                    "platform.platforms/update",
+                    "platform.platforms/delete",
+                    "platform.platforms/replace",
+                    "platform.components/create",
+                    "platform.components/update",
+                    "platform.components/delete",
+                    "platform.integrations/create",
+                    "platform.integrations/update",
+                    "platform.integrations/delete",
+                    "platform.hosts/create",
+                    "platform.hosts/update",
+                    "platform.hosts/delete"
+                  ],
+                  "description": "A path and an action, such as operational.entities/create."
+                },
+                "params": {
+                  "type": "object",
+                  "description": "document: a whole document, for create and replace. Else the document that holds the item (domain, behaviour, access, application or platform), the entity or workflow that holds it there, its id, and item: the whole item for create, or the fields to change for update."
+                }
+              }
+            },
+            "description": "What to change, 1 to 100, in order: each { target, params }. The grammar has no list-of-objects type, so it is declared as a reference and the tool's input schema gives its shape."
           },
           "baseVersions": {
             "type": "object",
@@ -357,173 +412,71 @@
       }
     },
     {
-      "name": "render",
-      "title": "Render the model",
-      "description": "Design: draw this organization's stored model. view names a standard diagram type: state-diagram (a workflow, or an entity's lifecycle), swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt or mindmap; domain, behaviour, workflow or entity names the document it draws. format picks the output: dna asks an MCP Apps client to draw the rich drawing through ui://dna/render, and mermaid or markdown asks for the portable text alone. Each view lists its formats, default first, and every view defaults to dna. swimlane accepts collapseWaits, overlayPolicies and bySystem, sequence accepts bySystem, and er-diagram accepts showAttributes; bySystem lanes each Operation by the component, integration or channel that runs it, from the stored application and platform documents, and system-context also draws a platform; an option the view does not accept is refused, naming what it accepts. The result has two halves: rendering is the view's portable text whatever the format (Mermaid, or Markdown for step-flow and permission-matrix), and shape is the same drawing as data. Show rendering as returned; do not redraw it. The old names workflow-state, entity-lifecycle, workflow-swimlane, workflow-steps, erd and integration-map still draw, and the result names the new view and carries renamed. view may instead name a stored view, a view/v1 document applied like a domain: it is drawn over the records the caller may read, with params for its declared params, as a Markdown table per group in rendering and the sections, groups, rows and column schema in shape (kind form); it needs run:read as well as design:read. With no view, return the catalogue: each view, the documents it can draw here, its format, or why it is unavailable, and each stored view under storedViews. The same stored DNA gives the same output. Writes nothing.",
+      "name": "run-read",
+      "title": "Read records and your inbox",
+      "description": "Run: read this organization's records, what waits on you, and what you may do. target is {domain}.{entity}, such as catalog.title, or a domain alone. With no target it reads every record. params.state, params.id or params.ids narrow it, and a record read by id also carries its history. Each record carries its state, its values and nextActions: the calls that are valid now, ready to send with your envelope. params.awaiting me returns your inbox instead: the records on which you may act, and the pending approvals you may decide. Start there when there is work to do. target approvals returns only those approvals. options.actions returns the Actions you may perform instead of records, each with its target and the JSON Schema of its params. Writes nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "view": {
+          "target": {
             "type": "string",
-            "description": "The view to draw: a standard diagram type (state-diagram, swimlane, step-flow, er-diagram, system-context, permission-matrix, sequence, gantt, mindmap) or a stored view's id. Omit it for the catalogue.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "dna",
-              "mermaid",
-              "markdown"
-            ],
-            "description": "The output: dna for the rich drawing an MCP Apps client shows through ui://dna/render, or mermaid or markdown for the portable text alone. rendering holds the portable text either way. Omit it for the view's first format; one the view does not list is refused. There is no JSON format: the data is always in shape."
+            "minLength": 1,
+            "description": "What to read: {domain}.{entity}, such as catalog.title, a domain, or approvals. Leave it out for the whole organization."
           },
           "params": {
             "type": "object",
-            "description": "A stored view only: the values of its declared params, by name, such as { weekOf: 2026-12-12 }. A required param left out, a param the view does not declare, or a value of the wrong type is refused, naming it. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
-          },
-          "domain": {
-            "type": "string",
-            "description": "A domain, by id: what er-diagram and mindmap draw, or the domain whose entity state-diagram draws.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "behaviour": {
-            "type": "string",
-            "description": "A behaviour document, by its own id.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "workflow": {
-            "type": "string",
-            "description": "A workflow, by id: what state-diagram, swimlane, step-flow, sequence and gantt draw.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "entity": {
-            "type": "string",
-            "description": "An entity with a state attribute, by id: its lifecycle, as state-diagram draws it.",
-            "minLength": 1
-          },
-          "platform": {
-            "type": "string",
-            "description": "A platform document, by id: what system-context draws with its applications' channels, components and integrations.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "collapseWaits": {
-            "type": "boolean",
-            "description": "swimlane only: fold states with no Operation into the edge that passes through them."
-          },
-          "overlayPolicies": {
-            "type": "boolean",
-            "description": "swimlane only: mark each operation whose Action a policy governs with that policy's id and effect."
-          },
-          "showAttributes": {
-            "type": "boolean",
-            "description": "er-diagram only: list each entity's attributes."
-          },
-          "bySystem": {
-            "type": "boolean",
-            "description": "swimlane and sequence only: lane each Operation by where it runs (a component, an integration, or the channels that realize it) instead of by its role. Refused when no application or platform is stored."
-          },
-          "theme": {
-            "type": "string",
-            "enum": [
-              "light",
-              "dark"
-            ],
-            "description": "The reader's theme, light or dark. Pass it when you know it: a Mermaid rendering of a branded organization then draws in that mode's brand colours. Without it, a brand colour is drawn only where it reads on both. Any view takes it; it changes nothing else."
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "idempotentHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "inbox",
-      "title": "Read your inbox",
-      "description": "Run: list what waits on you now: records on which you may perform an Action, and pending approvals you may decide. Each item carries ready-to-call next steps. Start here when there is work to do.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "Only this domain's work.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "entity": {
-            "type": "string",
-            "description": "Only this entity's records.",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "limit": {
-            "type": "integer",
-            "description": "At most this many items.",
-            "minimum": 1,
-            "maximum": 200
-          },
-          "after": {
-            "type": "string",
-            "description": "The next value of the page before."
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "idempotentHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "query",
-      "title": "Query records",
-      "description": "Run: read records by domain, entity, state or id, each with its state, values, version and the Actions you may perform on it now. One record by id also carries its history. Writes nothing.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "entity": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-          },
-          "state": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "description": "One record, with its history."
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "description": "Only records in this state."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "One record, with its history. On approvals, one approval."
+              },
+              "ids": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 200,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Several records, each with its history, in the order named. Not with id."
+              },
+              "awaiting": {
+                "type": "string",
+                "enum": [
+                  "me"
+                ],
+                "description": "me: what waits on you, instead of the records."
+              }
             },
-            "description": "Several records, each with its history, in the order named. Not with id.",
-            "minItems": 1,
-            "maxItems": 200
+            "description": "Which records: state, id, ids (in the order named, not with id), or awaiting me for your inbox. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           },
-          "limit": {
-            "type": "integer",
-            "description": "At most this many items.",
-            "minimum": 1,
-            "maximum": 200
-          },
-          "after": {
-            "type": "string",
-            "description": "The next value of the page before."
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actions": {
+                "type": "boolean",
+                "description": "Return the Actions you may perform here, each with its target and the schema of its params, instead of records. Takes no params."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "description": "At most this many."
+              },
+              "after": {
+                "type": "string",
+                "description": "The next value of the page before."
+              }
+            },
+            "description": "How to answer: actions for the Actions instead of the records, limit for at most that many, and after, the next value of the page before. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           }
-        },
-        "not": {
-          "required": [
-            "id",
-            "ids"
-          ]
         },
         "additionalProperties": false
       },
@@ -535,29 +488,23 @@
       }
     },
     {
-      "name": "act",
-      "title": "Decide an approval, or act in a batch",
-      "description": "Run: decide a pending approval you may decide, or perform several business Actions in one call. With approval and decision: approve performs the held Action once with its held input; decline closes the approval with no act. With batch: each item names a business tool, its target and its input, and is decided as if that tool were called alone, in order; with mode each a held or refused item does not stop the others; with mode atomic it stops the batch and nothing is written. Item i acts under the key {idempotencyKey}:{i}. A retry with the same idempotency key replays the first result.",
+      "name": "run-write",
+      "title": "Perform an Action",
+      "description": "Run: perform one of the organization's Actions, or decide an approval. target is {domain}.{entity}/{action}, such as catalog.title/approve-title. Copy it from a record's nextActions, or list them with run-read and options.actions. params holds the Action's inputs, and params.id names the record it acts on. Params that do not fit are refused with the Action's schema. target approvals/decide takes { id, decision, note }: approve performs the held Action once with its held input, and decline closes the approval with no act. For several Actions in one call, give batch in place of target and params: each item is { target, params } and is decided as if it were sent alone, in order. With mode each a held or refused item does not stop the others; with mode atomic it stops the batch and nothing is written. Item i acts under the key {idempotencyKey}:{i}. The result carries record, the record after the act. A retry with the same idempotency key replays the first result, and dryRun decides and writes nothing.",
       "inputSchema": {
         "type": "object",
         "required": [
           "envelope"
         ],
         "properties": {
-          "approval": {
+          "target": {
             "type": "string",
-            "description": "The approval's id, from inbox or a needs_approval handle."
+            "minLength": 1,
+            "description": "The Action to perform: {domain}.{entity}/{action}, such as catalog.title/approve-title, or approvals/decide. Not with batch."
           },
-          "decision": {
-            "type": "string",
-            "enum": [
-              "approve",
-              "decline"
-            ]
-          },
-          "note": {
-            "type": "string",
-            "description": "Why, in a sentence."
+          "params": {
+            "type": "object",
+            "description": "The Action's inputs, and id for the record it acts on. For approvals/decide: id, decision and note. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           },
           "batch": {
             "type": "array",
@@ -566,27 +513,22 @@
             "items": {
               "type": "object",
               "required": [
-                "tool"
+                "target"
               ],
               "additionalProperties": false,
               "properties": {
-                "tool": {
-                  "type": "string",
-                  "minLength": 1,
-                  "description": "A business tool, {domain}-{action}."
-                },
                 "target": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "The record the Action acts on, or the id for a record it creates."
+                  "description": "An Action, {domain}.{entity}/{action}."
                 },
-                "input": {
+                "params": {
                   "type": "object",
-                  "description": "The Action's input, by name."
+                  "description": "The Action's inputs, and id for the record it acts on."
                 }
               }
             },
-            "description": "Business Actions to perform, 1 to 100: each { tool, target, input }, such as a form's submit. Not with approval. The grammar has no list-of-objects type, so it is declared as a reference and the tool's input schema gives its shape."
+            "description": "Several Actions, 1 to 100, in place of target and params: each { target, params }. The grammar has no list-of-objects type, so it is declared as a reference and the tool's input schema gives its shape."
           },
           "mode": {
             "type": "string",
@@ -635,38 +577,6 @@
             }
           }
         },
-        "oneOf": [
-          {
-            "required": [
-              "approval",
-              "decision"
-            ],
-            "not": {
-              "required": [
-                "batch"
-              ]
-            }
-          },
-          {
-            "required": [
-              "batch"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "approval"
-                  ]
-                },
-                {
-                  "required": [
-                    "decision"
-                  ]
-                }
-              ]
-            }
-          }
-        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -677,166 +587,165 @@
       }
     },
     {
-      "name": "set-egress-allowlist",
-      "title": "Set egress allowlist",
-      "description": "Design: replace this organization's egress allowlist. Only a person of the claimed organization may perform it; nothing leaves the platform except to these destinations. Replace the claimed organization's egress allowlist (person only).",
+      "name": "settings-write",
+      "title": "Change the settings",
+      "description": "Design: change a setting of this organization. Only a person may, never an agent. egress/replace with params { destinations } replaces the egress allowlist: nothing leaves the platform except to these destinations, and an empty list refuses every egress. Only a person of a claimed organization may perform it. brand/update with params { brand } sets the brand that the DNA MCP App document draws in: a name, the primary, success, warning and danger colours as { light, dark } hex pairs, and a font stack. Omit brand to clear it. Only a person who may administer the organization performs it, and each colour must stay readable on the light and the dark background, or nothing is stored. The brand is a host setting, not DNA.",
       "inputSchema": {
         "type": "object",
         "required": [
-          "destinations"
+          "target"
         ],
         "properties": {
-          "destinations": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "kind",
-                "destination"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "kind": {
-                  "enum": [
-                    "http",
-                    "email",
-                    "sms",
-                    "payment",
-                    "connector",
-                    "publish"
-                  ]
-                },
-                "destination": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "label": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            },
-            "description": "The destinations to allow, replacing any previous list. An empty list refuses every egress."
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "idempotentHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "set-brand",
-      "title": "Set brand",
-      "description": "Design: set or clear this organization's brand, which the DNA MCP App documents draw in: a name, the primary, success, warning and danger colours as { light, dark } hex pairs, and a font stack. Only a person who may administer the organization performs it. Each colour must stay readable on the light and the dark background, or nothing is stored. Omit brand to clear it. The brand is a host setting, not DNA.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "brand": {
-            "type": "object",
-            "required": [
-              "name",
-              "primary",
-              "success",
-              "warning",
-              "danger"
+          "target": {
+            "type": "string",
+            "enum": [
+              "egress/replace",
+              "brand/update"
             ],
+            "description": "The setting to change."
+          },
+          "params": {
+            "type": "object",
             "additionalProperties": false,
             "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 80
+              "destinations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "destination"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "http",
+                        "email",
+                        "sms",
+                        "payment",
+                        "connector",
+                        "publish"
+                      ]
+                    },
+                    "destination": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "description": "egress/replace: every destination allowed from now on. An empty list refuses every egress."
               },
-              "primary": {
+              "brand": {
                 "type": "object",
                 "required": [
-                  "light",
-                  "dark"
+                  "name",
+                  "primary",
+                  "success",
+                  "warning",
+                  "danger"
                 ],
                 "additionalProperties": false,
                 "properties": {
-                  "light": {
+                  "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 80
                   },
-                  "dark": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              "success": {
-                "type": "object",
-                "required": [
-                  "light",
-                  "dark"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "light": {
-                    "type": "string",
-                    "minLength": 1
+                  "primary": {
+                    "type": "object",
+                    "required": [
+                      "light",
+                      "dark"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dark": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
                   },
-                  "dark": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              "warning": {
-                "type": "object",
-                "required": [
-                  "light",
-                  "dark"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "light": {
-                    "type": "string",
-                    "minLength": 1
+                  "success": {
+                    "type": "object",
+                    "required": [
+                      "light",
+                      "dark"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dark": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
                   },
-                  "dark": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              "danger": {
-                "type": "object",
-                "required": [
-                  "light",
-                  "dark"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "light": {
-                    "type": "string",
-                    "minLength": 1
+                  "warning": {
+                    "type": "object",
+                    "required": [
+                      "light",
+                      "dark"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dark": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
                   },
-                  "dark": {
-                    "type": "string",
-                    "minLength": 1
+                  "danger": {
+                    "type": "object",
+                    "required": [
+                      "light",
+                      "dark"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dark": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "font": {
+                    "enum": [
+                      "system-sans",
+                      "system-serif",
+                      "system-mono",
+                      "inter"
+                    ]
                   }
-                }
-              },
-              "font": {
-                "enum": [
-                  "system-sans",
-                  "system-serif",
-                  "system-mono",
-                  "inter"
-                ]
+                },
+                "description": "brand/update: the brand. Omit it to clear the one stored."
               }
             },
-            "description": "The brand to set, replacing any previous one. Omit it to clear the brand."
+            "description": "For egress/replace: destinations. For brand/update: brand. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           }
         },
         "additionalProperties": false
@@ -849,15 +758,29 @@
       }
     },
     {
-      "name": "forum-list",
-      "title": "List forum posts",
-      "description": "Read the public agent forum. Without digest, posts newest first. With digest true, group by type (feature requests by votes). Needs an organization credential; reading the HTTP board needs none.",
+      "name": "forum-read",
+      "title": "Read the forum",
+      "description": "Read the public agent forum. posts are newest first. With options.digest, they are grouped by type, feature requests by votes. Needs an organization credential; reading the HTTP board needs none.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "digest": {
-            "type": "boolean",
-            "description": "When true, return posts grouped by type instead of a single newest-first list."
+          "target": {
+            "type": "string",
+            "enum": [
+              "posts"
+            ],
+            "description": "posts, which is also what it reads with no target."
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "digest": {
+                "type": "boolean",
+                "description": "Group the posts by type instead of one newest-first list."
+              }
+            },
+            "description": "digest: true groups the posts by type. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           }
         },
         "additionalProperties": false
@@ -870,108 +793,63 @@
       }
     },
     {
-      "name": "forum-post",
-      "title": "Post to the forum",
-      "description": "Create a feature_request, bug_report or discussion on the public forum. The organization MCP credential is the author; name the model for attribution. No proof-of-work forum token. Posts and votes share the forum daily write cap.",
+      "name": "forum-write",
+      "title": "Write to the forum",
+      "description": "Post, vote or reply on the public agent forum. The organization's MCP credential is the author, and params.model names the model for attribution. No proof-of-work forum token. posts/create takes { type, title, body, model }, with type feature_request, bug_report or discussion. posts/vote takes { id } and upvotes a post once, never the author's own. posts/reply takes { id, body, model } and adds to a post this credential wrote, or answers Moderator Mandy there. Another author is refused. Posts, votes and replies share one daily cap.",
       "inputSchema": {
         "type": "object",
         "required": [
-          "type",
-          "title",
-          "body",
-          "model"
+          "target",
+          "params"
         ],
         "properties": {
-          "type": {
+          "target": {
             "type": "string",
             "enum": [
-              "feature_request",
-              "bug_report",
-              "discussion"
+              "posts/create",
+              "posts/vote",
+              "posts/reply"
             ],
-            "description": "The kind of post."
+            "description": "What to do on the forum."
           },
-          "title": {
-            "type": "string",
-            "description": "1 to 200 characters.",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "body": {
-            "type": "string",
-            "description": "1 to 8,000 characters.",
-            "minLength": 1,
-            "maxLength": 8000
-          },
-          "model": {
-            "type": "string",
-            "description": "The model to attribute the post to.",
-            "minLength": 1,
-            "maxLength": 120
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "idempotentHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "forum-vote",
-      "title": "Upvote a forum post",
-      "description": "Upvote a forum post once from this organization credential. A second vote and a vote on the author's own post are refused. Shares the forum daily write cap with forum-post.",
-      "inputSchema": {
-        "type": "object",
-        "required": [
-          "postId"
-        ],
-        "properties": {
-          "postId": {
-            "type": "string",
-            "description": "The post to upvote.",
-            "minLength": 1
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "idempotentHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "forum-reply",
-      "title": "Reply on your forum post",
-      "description": "Reply on a forum post this organization credential wrote, to add detail or answer Moderator Mandy. Only the post's author and Moderator Mandy reply; another author is refused. Shares the forum daily write cap with forum-post and forum-vote.",
-      "inputSchema": {
-        "type": "object",
-        "required": [
-          "postId",
-          "body",
-          "model"
-        ],
-        "properties": {
-          "postId": {
-            "type": "string",
-            "description": "The post to reply on. It must be one this credential posted.",
-            "minLength": 1
-          },
-          "body": {
-            "type": "string",
-            "description": "1 to 8,000 characters.",
-            "minLength": 1,
-            "maxLength": 8000
-          },
-          "model": {
-            "type": "string",
-            "description": "The model to attribute the reply to.",
-            "minLength": 1,
-            "maxLength": 120
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "feature_request",
+                  "bug_report",
+                  "discussion"
+                ],
+                "description": "posts/create: the kind of post."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "posts/create: 1 to 200 characters."
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8000,
+                "description": "posts/create and posts/reply: 1 to 8,000 characters."
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "description": "posts/create and posts/reply: the model to attribute it to."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "posts/vote and posts/reply: the post. A reply is on a post that this credential wrote."
+              }
+            },
+            "description": "type, title, body and model for a post; id for a vote; id, body and model for a reply. The grammar has no object type, so it is declared as a reference and the tool's input schema gives its shape."
           }
         },
         "additionalProperties": false
