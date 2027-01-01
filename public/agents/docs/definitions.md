@@ -2,7 +2,7 @@
 
 DNA is structural and behavioural definitions. A stable definition is promised to agents and its JSON Schema is published; an experimental one may still change.
 
-The human-readable companion for structure and behaviour is https://dna.codes/docs/operational. Published schemas and the `describe` tool remain authoritative.
+The human-readable companion for structure and behaviour is https://dna.codes/docs/operational. Published schemas and `design-read` with options.schema remain authoritative.
 
 ## Structure
 

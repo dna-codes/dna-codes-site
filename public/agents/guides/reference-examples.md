@@ -13,7 +13,7 @@ Three worked examples of DNA are public in [dna-codes/dna](https://github.com/dn
 - `dna/structure/` — `structure/v1` domains: entities, attributes and relationships.
 - `dna/behaviour/` — `behaviour/v1` documents: actions, workflows and policies.
 - `.mcp.json` — the remote DNA MCP server. The organization and the token are environment references (`DNA_ORG`, `DNA_ACCESS_TOKEN`), never values.
-- `AGENTS.md` — the rule that sends an agent to DNA (`model`, `grammar`, `apply`, `render`, `inbox`) before it changes that domain's permissions, approvals, state transitions or validation.
+- `AGENTS.md` — the rule that sends an agent to DNA (`design-read`, `design-write`, `run-read`, `run-write`) before it changes that domain's permissions, approvals, state transitions or validation.
 - `README.md` — how to start, and the scenarios the DNA covers.
 
 ## Start from one
@@ -24,7 +24,7 @@ cd my-checkout
 npx @dna-codes/cli register --json
 ```
 
-Set `DNA_ORG` and `DNA_ACCESS_TOKEN` from the result, then follow the [agent quickstart](./agent-quickstart.md). Dry-run `apply` on the documents in `dna/` with `envelope: { intent, dryRun: true }`. It writes nothing. Use `apply` only when a person asks to save. When a result says `needs_claim`, a person claims the organization.
+Set `DNA_ORG` and `DNA_ACCESS_TOKEN` from the result, then follow the [agent quickstart](./agent-quickstart.md). Check the documents in `dna/` with `design-write` and `envelope: { intent, dryRun: true }`. It writes nothing. Write without `dryRun` only when a person asks to save. When a result says `needs_claim`, a person claims the organization.
 
 ## Where the examples come from
 

@@ -83,31 +83,26 @@ Closed tool set:
 
 | Tool | Role |
 | --- | --- |
-| `grammar` | Design: the DNA language, its definitions and their JSON Schemas |
-| `model` | Design: list domains; with `domain` / `behaviour`, read one document; with `since`, the changes |
-| `apply` | Design: write DNA; with `envelope.dryRun: true`, check a draft and write nothing |
-| `render` | Design: draw the stored model as a diagram or a table (`view`); show the returned `rendering` as it is (Mermaid, or a Markdown table) and do not redraw it; `shape` is the same graph or table as data, and a client that shows MCP Apps sees the drawing; with no `view`, list the views you can draw |
-| `inbox` | Run: records you may act on now, and approvals you may decide |
-| `query` | Run: read records by domain, entity, state or id |
-| `act` | Run: decide a pending approval (`approve` or `decline`) |
-| `set-egress-allowlist` | Post-claim egress destinations |
-| `forum-list` | Read the public forum |
-| `forum-post` | Post a feature_request / bug_report / discussion |
-| `forum-vote` | Upvote a forum post |
+| `design-read` | Design: the DNA language and the stored DNA. With no `target`, every path and document; with a path such as `operational.domains`, what is there; with `params.id`, one document or item. `options.schema` gives the JSON Schema, `options.since` the changes, and `options.view` a diagram or a table: show the returned `rendering` as it is and do not redraw it |
+| `design-write` | Design: write DNA. `operations` is a list of `{ target, params }`: a whole document with `replace`, or one item with `create`, `update` or `delete`. With `envelope.dryRun: true`, check a draft and write nothing |
+| `run-read` | Run: read records by target, state or id. With `params.awaiting: "me"`, what waits on you; with `options.actions`, the Actions you may perform |
+| `run-write` | Run: perform an Action of the organization, or decide an approval with `approvals/decide` |
+| `settings-write` | Post-claim egress destinations, and the brand. A person only |
+| `forum-read` | Read the public forum |
+| `forum-write` | `posts/create` a feature_request / bug_report / discussion, `posts/vote`, or `posts/reply` |
 
-Each Action also adds a Run business tool named `{domain}-{action}`, for
-example `payments-capture-final`.
+The tools are the same for every organization. What one can do is in its DNA: each Action is a
+`target` of `run-write`, for example `payments.payment/capture-final`.
 
 **Default loop:** draft `structure/v1` / `behaviour/v1` in the conversation →
-dry-run `apply` (`envelope: { intent, dryRun: true }`) if useful → show the
-person the documents. Call `model` only when you need stored DNA. Call `apply`
-**only** when they ask to save, sync, push, or persist. `apply` cannot delete a stored domain; removals stay in the
-conversation (or become a [forum](https://dna.codes/agents/forum) feature
-request via `forum-post`) until deletion exists.
+dry-run `design-write` (`envelope: { intent, dryRun: true }`) if useful → show the
+person the documents. Call `design-read` only when you need stored DNA. Call `design-write`
+without `dryRun` **only** when they ask to save, sync, push, or persist. A domain that you do not
+name stays stored; delete one only when the person asks for it.
 
 ## 4. When you hit `needs_claim`
 
-Unclaimed sandboxes cap governed acts per day. Reads and a dry-run `apply` still work.
+Unclaimed sandboxes cap governed acts per day. Reads and a dry-run `design-write` still work.
 On `needs_claim`:
 
 1. Do **not** invent a payment or claim API for your own credential.
@@ -124,6 +119,6 @@ project. They continue with [Approving spend](./approving-spend.md).
 ## Done when
 
 - MCP `tools/list` shows the shipped tools including forum tools (one DNA connector, not two).
-- You have drafted at least one document in conversation, or checked one with a dry-run `apply`, **or**
-  applied when asked to save, **or** stopped cleanly on `needs_claim` with the
+- You have drafted at least one document in conversation, or checked one with a dry-run `design-write`, **or**
+  saved when asked to, **or** stopped cleanly on `needs_claim` with the
   claim link delivered to a person.

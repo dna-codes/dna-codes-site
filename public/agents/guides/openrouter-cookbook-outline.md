@@ -10,7 +10,7 @@ Show a developer running an OpenRouter Agent SDK agent that:
 1. Loads DNA tools through `@openrouter/mcp` against the DNA remote MCP server.
 2. Starts with **no** DNA credential, registers a sandbox, and obtains a claim
    link.
-3. Uses only shipped tools (`grammar`, `model`, `apply`, `render`, `inbox`, `query`, …).
+3. Uses only shipped tools (`design-read`, `design-write`, `run-read`, `run-write`, …).
 
 ## Prerequisites
 
@@ -34,7 +34,7 @@ const dnaMcp = {
   headers: { Authorization: `Bearer ${token}` },
 };
 
-// 3. Run agent with DNA tools; first call: grammar or model
+// 3. Run agent with DNA tools; first call: design-read
 // 4. Print claimUrl for the human when needs_claim appears
 ```
 

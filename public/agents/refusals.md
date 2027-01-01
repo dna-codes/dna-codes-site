@@ -30,11 +30,12 @@ Over HTTP the refusal is the response body. In an MCP tool result it is `structu
 | `invalid_request` | 400 | Correct the request as the message describes, and retry. |
 | `unsupported_protocol_version` | 400 | Initialize again and use the protocol version the server answers with. |
 | `payload_too_large` | 413 | Send a smaller document, split by domain. |
-| `unknown_tool` | 400 | Call tools/list and use a tool it names. |
+| `unknown_tool` | 400 | Call tools/list and use a tool it names. An Action of the organization is not a tool: run-write performs it by its target. |
+| `unknown_target` | 404 | Call run-read with options { actions: true } to list the Actions you may perform, and use a target it names. |
 | `internal_error` | 500 | Retry later. Nothing was changed by a request refused this way. |
-| `invalid_dna` | 422 | Fix the document at each path in details.issues (call grammar for a definition's schema), dry-run apply to check it, and apply again. Nothing was written. |
-| `document_not_found` | 404 | Call model to see this organization's domains and their latest versions, and ask for one that exists. |
-| `version_conflict` | 409 | Another act changed the domain first. Read its current version with model, dry-run apply to see what your document would change, and apply again with that version in baseVersions. |
+| `invalid_dna` | 422 | Fix what each path in details.issues names (design-read with options.schema returns the schema of a path), dry-run design-write to check it, and write again. Nothing was written. |
+| `document_not_found` | 404 | Call design-read with no target to see this organization's documents and their versions, and name one that exists. |
+| `version_conflict` | 409 | Another act changed the document first. Read its current version with design-read, dry-run design-write to see what yours would change, and write again with that version in baseVersions. |
 | `batch_aborted` | 409 | An atomic batch stopped at the item details.index names, so nothing was performed. Fix or drop that item and send the batch again, or send it with mode each. |
 | `idempotency_conflict` | 409 | This idempotency key was already used for a different act. Use a new key for a new act; resend the original arguments to read the original result. |
 | `rule_failed` | 422 | Read the failing rule in the refusal, change the input or the resource's state so it holds, and retry. |
