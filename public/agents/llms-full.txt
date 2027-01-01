@@ -7,7 +7,7 @@
 1. Register a sandbox yourself: `npx @dna-codes/cli register --json`. It is free, needs no person, and returns a credential, an MCP endpoint and a claim link.
 2. Connect MCP: add the returned endpoint as one MCP server, with the credential as a bearer token. [Authentication](https://dna.codes/agents/auth.md) has the details.
 3. Draft and check with your person: write structure/v1 and behaviour/v1 for their business, check it with a dry-run `design-write` (it writes nothing), and call `design-write` when they ask to save.
-4. Hand your person the claim link after useful work. Claiming is how they sign up and keep the model.
+4. Hand your person the claim link after useful work. Claiming is how they sign up and keep the model. From then on, saving DNA takes a person who signed in from your client; your own credential still reads, performs Actions and checks drafts.
 5. Optional, and only with your person's OK: add the rule ([AGENTS.md](https://dna.codes/agents/snippets/agents-md.md), [Cursor](https://dna.codes/agents/snippets/cursor-rule.mdc), [CLAUDE.md](https://dna.codes/agents/snippets/claude-md.md)) and install the skills: `npx skills add dna-codes/skills --skill dna-operational --skill dna-sync`.
 
 ## A person connecting their own client
@@ -734,6 +734,8 @@ Registration returns `credential.renewal`: a `client_credentials` grant, with it
 ## Claiming a sandbox
 
 A person claims a sandbox by opening the claim link returned at registration, https://dna.codes/agents/claim, and signing in there. The page signs them in at the authorization server and completes the claim at the organization's claim endpoint. A person may instead get a token for that endpoint with any client and `POST {"claim_token": …}` to it. An agent's own credential cannot claim: it is refused with `insufficient_scope`. If the claim is answered `claim_incomplete`, the sandbox is already theirs, and the same person sends it again to finish.
+
+After the claim, the agent's credential still reads, performs Actions and checks drafts with `dryRun`. It saves no more DNA: a `design-write` from a credential with nobody signed in behind it is refused with `person_required`. The person signs in from the agent's client, and the agent saves over that connection.
 
 ## Before a sandbox is claimed
 
@@ -5120,7 +5122,10 @@ On `needs_claim`:
 
 1. Do **not** invent a payment or claim API for your own credential.
 2. Give your person the **claim link** from `register` / `init`.
-3. After they claim, retry with the **same** bearer — the org address stays.
+3. After they claim, the **same** bearer still reads, performs Actions and checks
+   drafts — the org address stays. It saves no more DNA: `design-write` answers
+   `person_required`. Your person signs in from your client at
+   `https://agents.dna.codes/mcp`, and you save over that connection.
 
 Other limit codes: see [Pricing and limits](./pricing-and-limits.md).
 
@@ -5212,10 +5217,11 @@ their own credentials.
    reprint a stored claim URL.
 2. Sign in with the identity provider the host names.
 3. Confirm the claim. The sandbox becomes a production Workspace and stops
-   expiring; the agent's existing bearer continues to work for that org.
+   expiring. The agent's existing bearer still reads, performs Actions and checks
+   drafts there. It saves no more DNA on its own.
 
-After claim, you can wire a coding agent yourself with
-`npx @dna-codes/cli mcp` (uses the same local `DNA_*` settings).
+After claim, sign in from your coding agent, so that it can save DNA for you: add
+`https://agents.dna.codes/mcp` as an MCP server and allow access.
 
 Until claim: governed acts are capped per day, and nothing leaves the platform
 except as the host documents for unclaimed sandboxes.
@@ -5325,7 +5331,9 @@ claim link without re-registering.
    dry-run `design-write` freely; save with it only when asked to save (see [agent quickstart](./agent-quickstart.md)).
 2. On `needs_claim`, **post the claim URL in the chat** where your person already
    is — that is the easiest claim path for personal agents.
-3. After they claim, continue with the same credential.
+3. After they claim, continue with the same credential to read, perform Actions and
+   check drafts. To save DNA, your person connects `https://agents.dna.codes/mcp` and
+   signs in: a credential with nobody behind it is refused with `person_required`.
 
 ## 5. Spend and caps
 

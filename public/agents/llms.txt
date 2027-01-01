@@ -7,7 +7,7 @@
 1. Register a sandbox yourself: `npx @dna-codes/cli register --json`. It is free, needs no person, and returns a credential, an MCP endpoint and a claim link.
 2. Connect MCP: add the returned endpoint as one MCP server, with the credential as a bearer token. [Authentication](https://dna.codes/agents/auth.md) has the details.
 3. Draft and check with your person: write structure/v1 and behaviour/v1 for their business, check it with a dry-run `design-write` (it writes nothing), and call `design-write` when they ask to save.
-4. Hand your person the claim link after useful work. Claiming is how they sign up and keep the model.
+4. Hand your person the claim link after useful work. Claiming is how they sign up and keep the model. From then on, saving DNA takes a person who signed in from your client; your own credential still reads, performs Actions and checks drafts.
 5. Optional, and only with your person's OK: add the rule ([AGENTS.md](https://dna.codes/agents/snippets/agents-md.md), [Cursor](https://dna.codes/agents/snippets/cursor-rule.mdc), [CLAUDE.md](https://dna.codes/agents/snippets/claude-md.md)) and install the skills: `npx skills add dna-codes/skills --skill dna-operational --skill dna-sync`.
 
 ## A person connecting their own client

@@ -57,7 +57,9 @@ claim link without re-registering.
    dry-run `design-write` freely; save with it only when asked to save (see [agent quickstart](./agent-quickstart.md)).
 2. On `needs_claim`, **post the claim URL in the chat** where your person already
    is — that is the easiest claim path for personal agents.
-3. After they claim, continue with the same credential.
+3. After they claim, continue with the same credential to read, perform Actions and
+   check drafts. To save DNA, your person connects `https://agents.dna.codes/mcp` and
+   signs in: a credential with nobody behind it is refused with `person_required`.
 
 ## 5. Spend and caps
 

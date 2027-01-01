@@ -54,6 +54,8 @@ Registration returns `credential.renewal`: a `client_credentials` grant, with it
 
 A person claims a sandbox by opening the claim link returned at registration, https://dna.codes/agents/claim, and signing in there. The page signs them in at the authorization server and completes the claim at the organization's claim endpoint. A person may instead get a token for that endpoint with any client and `POST {"claim_token": …}` to it. An agent's own credential cannot claim: it is refused with `insufficient_scope`. If the claim is answered `claim_incomplete`, the sandbox is already theirs, and the same person sends it again to finish.
 
+After the claim, the agent's credential still reads, performs Actions and checks drafts with `dryRun`. It saves no more DNA: a `design-write` from a credential with nobody signed in behind it is refused with `person_required`. The person signs in from the agent's client, and the agent saves over that connection.
+
 ## Before a sandbox is claimed
 
 An unclaimed sandbox may perform at most 100 governed acts per day: performed Actions and writes to the DNA together. Reads and dry runs do not count. In a batch, each Action that performs is one act. Beyond the cap, acts are refused with `needs_claim`, naming this number, until the next day or a claim. Nothing leaves the platform before a claim. After a claim, nothing leaves except to destinations on the organization's egress allowlist, changed only by a person, with `settings-write`. A person claims a sandbox through the claim link returned at registration, and the organization keeps its address. Joining an existing organization is a governed act, never a side effect of signing in.

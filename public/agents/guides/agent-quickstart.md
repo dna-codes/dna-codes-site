@@ -107,7 +107,10 @@ On `needs_claim`:
 
 1. Do **not** invent a payment or claim API for your own credential.
 2. Give your person the **claim link** from `register` / `init`.
-3. After they claim, retry with the **same** bearer — the org address stays.
+3. After they claim, the **same** bearer still reads, performs Actions and checks
+   drafts — the org address stays. It saves no more DNA: `design-write` answers
+   `person_required`. Your person signs in from your client at
+   `https://agents.dna.codes/mcp`, and you save over that connection.
 
 Other limit codes: see [Pricing and limits](./pricing-and-limits.md).
 

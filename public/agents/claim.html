@@ -56,7 +56,7 @@
         body: JSON.stringify({ claim_token: pending.claimToken })
       });
       const answer = await claimResponse.json().catch(() => ({}));
-      if (claimResponse.ok) return show("Claimed. The organization " + answer.organization + " is yours, and its agent keeps working at " + answer.endpoint + ".");
+      if (claimResponse.ok) return show("Claimed. The organization " + answer.organization + " is yours, and its agent keeps working at " + answer.endpoint + ". To let it save DNA for you, sign in from its client at " + config.base + "/mcp.");
       const refusal = answer.refusal || {};
       return show((refusal.message || "The claim was refused (" + claimResponse.status + ").") + (refusal.next ? " " + refusal.next : ""));
     }

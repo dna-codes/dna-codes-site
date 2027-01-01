@@ -11,10 +11,11 @@ their own credentials.
    reprint a stored claim URL.
 2. Sign in with the identity provider the host names.
 3. Confirm the claim. The sandbox becomes a production Workspace and stops
-   expiring; the agent's existing bearer continues to work for that org.
+   expiring. The agent's existing bearer still reads, performs Actions and checks
+   drafts there. It saves no more DNA on its own.
 
-After claim, you can wire a coding agent yourself with
-`npx @dna-codes/cli mcp` (uses the same local `DNA_*` settings).
+After claim, sign in from your coding agent, so that it can save DNA for you: add
+`https://agents.dna.codes/mcp` as an MCP server and allow access.
 
 Until claim: governed acts are capped per day, and nothing leaves the platform
 except as the host documents for unclaimed sandboxes.
