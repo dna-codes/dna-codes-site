@@ -1,0 +1,13 @@
+[
+  {
+    "id": "who-sells-a-bike",
+    "ask": "Who sells a bike that nobody takes home?",
+    "why": "The handbook says that the workshop sells it. No file shows who does that, or that it ever happened.",
+    "who": "Front desk",
+    "about": ["repair-a-bike"],
+    "choices": [
+      { "is": "The front desk", "then": "The map gets a workflow for selling a bike, with the front desk as the one who does it." },
+      { "is": "Nobody. It never happened", "then": "The line leaves the handbook, or somebody gets this work." }
+    ]
+  }
+]

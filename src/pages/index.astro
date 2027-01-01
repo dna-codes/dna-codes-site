@@ -26,7 +26,13 @@ const metadata = {
        Studio with its rungs. -->
   <PageStrand>
     <div data-strand-hero>
-      <Hero tagline="AI-native operations" actions={[{ variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF }]}>
+      <Hero
+        tagline="AI-native operations"
+        actions={[
+          { variant: 'primary', text: WAITLIST_TEXT, href: WAITLIST_HREF },
+          { text: 'Map your company', href: '/map-your-company/' },
+        ]}
+      >
         <Fragment slot="title">
           Your <span class="text-accent">living</span>&#32;<br />
           operating model

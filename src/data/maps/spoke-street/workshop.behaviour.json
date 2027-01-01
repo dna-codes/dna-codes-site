@@ -1,0 +1,72 @@
+{
+  "dna": "behaviour/v1",
+  "id": "workshop-behaviour",
+  "name": "Workshop behaviour",
+  "description": "What the workshop does with a bike.",
+  "domain": "workshop",
+  "roles": [
+    { "id": "front-desk", "name": "Front desk", "description": "Talks to customers and takes the money." },
+    { "id": "mechanic", "name": "Mechanic", "description": "Repairs bikes." },
+    { "id": "shop-system", "name": "Shop system", "description": "The software of the shop." }
+  ],
+  "actions": [
+    { "id": "write-ticket", "entity": "ticket", "name": "Write a ticket", "description": "Write down what is wrong with a bike.", "output": [{ "name": "ticket", "type": "reference", "entity": "ticket" }] },
+    { "id": "estimate", "entity": "ticket", "name": "Estimate", "description": "Say what the repair will cost.", "transition": { "from": ["written"], "to": "estimated" } },
+    { "id": "agree", "entity": "ticket", "name": "Agree", "description": "Write down that the customer agrees with the price.", "transition": { "from": ["estimated"], "to": "agreed" } },
+    { "id": "return", "entity": "ticket", "name": "Return", "description": "Give the bike back as it came.", "transition": { "from": ["estimated"], "to": "returned" } },
+    { "id": "repair", "entity": "ticket", "name": "Repair", "description": "Repair the bike and ride it around the block.", "transition": { "from": ["agreed"], "to": "ready" } },
+    { "id": "remind", "entity": "ticket", "name": "Remind", "description": "Tell the customer that the bike is ready.", "external": true },
+    { "id": "take-payment", "entity": "ticket", "name": "Take the payment", "description": "Take the money and give the bike back.", "transition": { "from": ["ready"], "to": "paid" } },
+    { "id": "mail-news", "entity": "newsletter", "name": "Mail the news", "description": "Mail the news to everybody who asked for it.", "external": true, "transition": { "from": ["draft"], "to": "sent" } }
+  ],
+  "operations": [
+    { "id": "write-ticket", "name": "Write a ticket", "description": "The front desk writes down what is wrong and a phone number.", "action": "write-ticket", "actor": "front-desk" },
+    { "id": "estimate-repair", "name": "Estimate the repair", "description": "A mechanic looks at the bike and writes the price on the ticket.", "action": "estimate", "actor": "mechanic" },
+    { "id": "agree-price", "name": "Agree on the price", "description": "Above $120, the front desk calls the customer first.", "action": "agree", "actor": "front-desk" },
+    { "id": "return-bike", "name": "Return the bike", "description": "The customer says no. The bike goes back as it came, and nobody pays.", "action": "return", "actor": "front-desk" },
+    { "id": "repair-bike", "name": "Repair the bike", "description": "The mechanic repairs the bike and rides it around the block.", "action": "repair", "actor": "mechanic" },
+    { "id": "take-payment", "name": "Take the payment", "description": "The customer pays and takes the bike home.", "action": "take-payment", "actor": "front-desk" },
+    { "id": "send-reminder", "name": "Send a reminder", "description": "Each morning at 08:00, a text message says how many days are left.", "action": "remind", "actor": "shop-system" },
+    { "id": "mail-news", "name": "Mail the news", "description": "Everybody who asked for it gets the news of the month.", "action": "mail-news", "actor": "shop-system" }
+  ],
+  "workflows": [
+    {
+      "id": "repair-a-bike",
+      "name": "Repair a bike",
+      "description": "A customer brings a bike, and the workshop repairs it for a price that the customer knows.",
+      "initial": "write",
+      "mainPath": ["write", "estimate", "agree", "repair", "pay", "home"],
+      "states": [
+        { "id": "write", "name": "Write a ticket", "operations": ["write-ticket"], "transitions": [{ "on": "write-ticket", "to": "estimate" }] },
+        { "id": "estimate", "name": "Estimate the repair", "operations": ["estimate-repair"], "transitions": [{ "on": "estimate-repair", "to": "agree" }] },
+        { "id": "agree", "name": "Agree on the price", "operations": ["agree-price", "return-bike"], "transitions": [{ "on": "agree-price", "to": "repair" }, { "on": "return-bike", "to": "returned" }] },
+        { "id": "repair", "name": "Repair the bike", "operations": ["repair-bike"], "transitions": [{ "on": "repair-bike", "to": "pay" }] },
+        { "id": "pay", "name": "Take the payment", "operations": ["take-payment"], "transitions": [{ "on": "take-payment", "to": "home" }] },
+        { "id": "home", "name": "Bike is home", "final": true },
+        { "id": "returned", "name": "Bike goes back unrepaired", "final": true }
+      ]
+    },
+    {
+      "id": "remind-about-a-ready-bike",
+      "name": "Remind about a ready bike",
+      "description": "Each morning, every customer whose bike is ready gets a text message.",
+      "initial": "remind",
+      "mainPath": ["remind", "reminded"],
+      "states": [
+        { "id": "remind", "name": "Send a reminder", "operations": ["send-reminder"], "transitions": [{ "on": "send-reminder", "to": "reminded" }] },
+        { "id": "reminded", "name": "Customer knows", "final": true }
+      ]
+    },
+    {
+      "id": "mail-the-news",
+      "name": "Mail the news",
+      "description": "Everybody who asked for it gets the news of the month.",
+      "initial": "mail",
+      "mainPath": ["mail", "mailed"],
+      "states": [
+        { "id": "mail", "name": "Mail the news", "operations": ["mail-news"], "transitions": [{ "on": "mail-news", "to": "mailed" }] },
+        { "id": "mailed", "name": "News is out", "final": true }
+      ]
+    }
+  ]
+}

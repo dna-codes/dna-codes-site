@@ -37,6 +37,11 @@ export const headerData = {
       text: 'Use Cases',
       links: [
         {
+          text: 'Map Your Company',
+          href: getPermalink('/map-your-company'),
+          description: 'How the work really goes, from your own files.',
+        },
+        {
           text: 'SOP Software',
           href: getPermalink('/sop-software'),
           description: 'Procedures that stay tied to the work.',
@@ -117,6 +122,7 @@ export const footerData = {
     {
       title: 'Use Cases',
       links: [
+        { text: 'Map Your Company', href: getPermalink('/map-your-company') },
         { text: 'SOP Software', href: getPermalink('/sop-software') },
         { text: 'Target Operating Model', href: getPermalink('/operating-model') },
         { text: 'Business Process Software', href: getPermalink('/business-process-software') },

@@ -1,0 +1,28 @@
+{
+  "workflows": [
+    {
+      "id": "remind-about-a-ready-bike",
+      "name": "Remind about a ready bike",
+      "what": "Each morning, every customer whose bike is ready gets a text message.",
+      "status": "active",
+      "statusSource": { "file": "company/app/schedule.yml", "quote": "remind: at: \"0 8 * * *\"" },
+      "steps": [
+        { "who": "Shop system", "does": "finds the bikes that are ready", "sure": "stated", "source": { "file": "company/app/reminders.js", "quote": "tickets.filter(({ state }) => state === \"ready\")" } },
+        { "who": "Shop system", "does": "sends a text message with the days that are left of 45", "sure": "stated", "source": { "file": "company/app/reminders.js", "quote": "Your bike is ready. We keep it for ${left} more days." } }
+      ],
+      "rules": [{ "says": "The workshop keeps a repaired bike for 45 days.", "source": { "file": "company/app/reminders.js", "quote": "const KEEP_DAYS = 45;" } }]
+    },
+    {
+      "id": "mail-the-news",
+      "name": "Mail the news",
+      "what": "Everybody who asked for it gets the news of the month.",
+      "status": "inactive",
+      "statusSource": { "file": "company/app/schedule.yml", "quote": "at: \"0 9 1 * *\" enabled: false" },
+      "steps": [
+        { "who": "Shop system", "does": "mails the news to everybody who asked for it", "sure": "stated", "source": { "file": "company/app/newsletter.js", "quote": "Mails the news of the month to everybody who asked for it." } }
+      ]
+    }
+  ],
+  "mismatches": [],
+  "questions": []
+}

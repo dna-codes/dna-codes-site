@@ -9,3 +9,6 @@ public/building-with-ai
 public/agents
 # Snapshot of platform packages/dna (schemas, stability, examples). Not hand-formatted.
 vendor/core-schemas
+# The example map, copied from dna-codes-platform (packages/core/examples/map) and drawn by `dna map draw`
+src/data/maps
+public/map-your-company

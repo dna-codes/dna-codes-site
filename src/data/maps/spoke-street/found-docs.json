@@ -1,0 +1,32 @@
+{
+  "workflows": [
+    {
+      "id": "repair-a-bike",
+      "name": "Repair a bike",
+      "what": "A customer brings a bike, and the workshop repairs it for a price that the customer knows.",
+      "status": "active",
+      "statusSource": { "file": "company/chat/workshop.txt", "quote": "2026-12-12 17:22 front desk: 4471 is paid and gone" },
+      "steps": [
+        { "who": "Front desk", "does": "writes a ticket for the bike", "sure": "stated", "source": { "file": "company/handbook/repairs.md", "quote": "The front desk writes a ticket for each bike" } },
+        { "who": "Mechanic", "does": "writes an estimate", "sure": "stated", "source": { "file": "company/handbook/repairs.md", "quote": "A mechanic looks at the bike and writes an estimate on the ticket." } },
+        { "who": "Front desk", "does": "calls the customer when the estimate is above $120", "sure": "stated", "source": { "file": "company/handbook/repairs.md", "quote": "Above $120, the front desk calls the customer before we start." } },
+        { "who": "Mechanic", "does": "repairs the bike and rides it", "sure": "stated", "source": { "file": "company/handbook/repairs.md", "quote": "The mechanic repairs the bike and rides it around the block." } },
+        { "who": "Front desk", "does": "takes the money and gives the bike back", "sure": "stated", "source": { "file": "company/handbook/repairs.md", "quote": "The customer pays at the front desk and takes the bike home." } }
+      ],
+      "rules": [
+        { "says": "A customer who says no to the estimate gets the bike back and pays nothing.", "source": { "file": "company/handbook/repairs.md", "quote": "the bike goes back as it came, and nobody pays" } },
+        { "says": "The workshop sells a bike that waits for more than 30 days.", "source": { "file": "company/handbook/repairs.md", "quote": "A repaired bike waits for 30 days. After that we sell it." } }
+      ]
+    },
+    {
+      "id": "rent-out-a-cargo-bike",
+      "name": "Rent out a cargo bike",
+      "what": "A customer rents a cargo bike.",
+      "status": "planned",
+      "statusSource": { "file": "company/handbook/ideas.md", "quote": "We want to rent out two cargo bikes from the spring." },
+      "steps": []
+    }
+  ],
+  "mismatches": [],
+  "questions": ["Who sells a bike that nobody takes home?"]
+}

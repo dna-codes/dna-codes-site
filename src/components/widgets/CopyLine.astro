@@ -1,0 +1,42 @@
+---
+import { Icon } from 'astro-icon/components';
+
+// One line to copy: a command, or words for an AI.
+export interface Props {
+  text: string;
+  label: string;
+}
+const { text, label } = Astro.props;
+---
+
+<div class="flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/60 py-2 pl-4 pr-2">
+  <code class="min-w-0 flex-1 py-1 font-mono text-[13px] leading-relaxed text-slate-200 [overflow-wrap:anywhere]"
+    >{text}</code
+  >
+  <button
+    type="button"
+    class="group flex-none cursor-pointer rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-accent"
+    data-copy={text}
+    aria-label={label}
+    title={label}
+  >
+    <Icon name="tabler:copy" class="h-4 w-4 group-data-[done]:hidden" />
+    <Icon name="tabler:check" class="hidden h-4 w-4 text-accent group-data-[done]:block" />
+  </button>
+  <span class="sr-only" role="status" data-copied></span>
+</div>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+    if (!button) return;
+    await navigator.clipboard.writeText(button.dataset.copy!);
+    const said = button.parentElement!.querySelector('[data-copied]')!;
+    button.dataset.done = '';
+    said.textContent = 'Copied';
+    setTimeout(() => {
+      delete button.dataset.done;
+      said.textContent = '';
+    }, 1600);
+  });
+</script>
