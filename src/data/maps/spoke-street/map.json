@@ -1,0 +1,53 @@
+{
+  "format": "dna-map/v1",
+  "order": ["workshop"],
+  "workflows": [
+    {
+      "behaviour": "workshop-behaviour",
+      "workflow": "repair-a-bike",
+      "status": "active",
+      "statusSays": "The chat shows a bike that was repaired and paid on 12 December.",
+      "statusFrom": ["docs:repair-a-bike"],
+      "states": {
+        "write": ["docs:repair-a-bike/1"],
+        "estimate": ["docs:repair-a-bike/2"],
+        "agree": ["docs:repair-a-bike/3"],
+        "repair": ["docs:repair-a-bike/4"],
+        "pay": ["docs:repair-a-bike/5"],
+        "home": ["docs:repair-a-bike/5"],
+        "returned": ["docs:repair-a-bike/rule-1"]
+      }
+    },
+    {
+      "behaviour": "workshop-behaviour",
+      "workflow": "remind-about-a-ready-bike",
+      "status": "active",
+      "statusSays": "The scheduler sent 6 messages this morning.",
+      "statusFrom": ["runs:remind: 2026-12-29 08:00 finished, 6 messages sent"],
+      "states": { "remind": ["code:remind-about-a-ready-bike/1", "code:remind-about-a-ready-bike/2"], "reminded": ["code:remind-about-a-ready-bike/2"] }
+    },
+    {
+      "behaviour": "workshop-behaviour",
+      "workflow": "mail-the-news",
+      "status": "inactive",
+      "statusSays": "The code is there, but the job is switched off and never ran.",
+      "statusFrom": ["code:mail-the-news", "runs:mail-news: no run in the log"],
+      "states": { "mail": ["code:mail-the-news/1"], "mailed": ["code:mail-the-news/1"] }
+    }
+  ],
+  "mismatches": [
+    {
+      "what": "The handbook says that a repaired bike waits for 30 days, but the text message promises 45.",
+      "touches": "customers",
+      "workflow": "workshop-behaviour/remind-about-a-ready-bike",
+      "a": { "says": "The workshop keeps a bike for 30 days, and sells it after that.", "from": ["docs:repair-a-bike/rule-2"] },
+      "b": { "says": "The message counts down from 45 days.", "from": ["code:remind-about-a-ready-bike/rule-1"] },
+      "happens": "b",
+      "keep": "b",
+      "why": "Customers get the message each morning, and it is a promise to them."
+    }
+  ],
+  "smaller": [],
+  "planned": [{ "name": "Rent out a cargo bike", "from": ["docs:rent-out-a-cargo-bike"] }],
+  "leftOut": []
+}

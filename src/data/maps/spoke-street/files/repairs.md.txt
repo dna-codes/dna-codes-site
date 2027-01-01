@@ -1,0 +1,11 @@
+# Repairs
+
+1. The front desk writes a ticket for each bike, with what is wrong and a phone number.
+2. A mechanic looks at the bike and writes an estimate on the ticket.
+3. Above $120, the front desk calls the customer before we start.
+4. The mechanic repairs the bike and rides it around the block.
+5. The customer pays at the front desk and takes the bike home.
+
+When the customer says no to the estimate, the bike goes back as it came, and nobody pays.
+
+A repaired bike waits for 30 days. After that we sell it.

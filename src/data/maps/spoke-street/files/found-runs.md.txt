@@ -1,0 +1,8 @@
+# What ran, read on 2026-12-29
+
+From the log of the scheduler, the last three runs of each job:
+
+- remind: 2026-12-29 08:00 finished, 6 messages sent
+- remind: 2026-12-28 08:00 finished, 5 messages sent
+- remind: 2026-12-27 08:00 finished, 5 messages sent
+- mail-news: no run in the log, which starts on 2026-10-01

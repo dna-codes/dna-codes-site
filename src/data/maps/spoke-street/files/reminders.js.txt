@@ -1,0 +1,9 @@
+// Sends a text message to each customer whose bike is ready.
+const KEEP_DAYS = 45;
+
+export async function remind(tickets, sms) {
+  for (const ticket of tickets.filter(({ state }) => state === "ready")) {
+    const left = KEEP_DAYS - ticket.daysReady;
+    await sms.send(ticket.phone, `Your bike is ready. We keep it for ${left} more days.`);
+  }
+}

@@ -1,0 +1,493 @@
+---
+import MapFile from '~/components/widgets/MapFile.astro';
+import { MISMATCH, QUESTION, WORKFLOWS } from '~/utils/map-example';
+
+// The example map, small enough for a page: on the left what the map holds, and on the right one part of it
+// with the files behind it. Choosing a step lights up the words that show it. ~/utils/map-example reads all
+// of it from the files that `dna map` wrote.
+//
+// When it first comes into view it goes through the steps of the first workflow once, and stops. Any press
+// ends that, and so does a wish for less motion.
+const TODAY = MISMATCH.sides[MISMATCH.happens === 'a' ? 0 : 1];
+const parts = [
+  ...WORKFLOWS.map(({ id, name, status }) => ({ id, name, group: 'Workflows', status })),
+  { id: 'mismatch', name: '30 days or 45?', group: 'Mismatch', status: undefined },
+  { id: 'question', name: 'Who sells a bike?', group: 'Question', status: undefined },
+];
+const groups = ['Workflows', 'Mismatch', 'Question'].map((name) => ({
+  name,
+  parts: parts.filter(({ group }) => group === name),
+}));
+const label = (status: string) => status.charAt(0).toUpperCase() + status.slice(1);
+---
+
+<div class="map-demo" data-map-demo>
+  <div class="map-bar">
+    <strong>Spoke Street</strong>
+    <span>A made-up bike workshop</span>
+  </div>
+  <div class="map-body">
+    <div class="map-nav" role="tablist" aria-label="What the map holds" aria-orientation="vertical">
+      {
+        groups.map((group) => (
+          <div role="presentation">
+            <p aria-hidden="true">{group.name}</p>
+            {group.parts.map(({ id, name, status }) => (
+              <button
+                type="button"
+                role="tab"
+                id={`map-tab-${id}`}
+                aria-controls={`map-${id}`}
+                aria-selected={id === parts[0].id ? 'true' : 'false'}
+                tabindex={id === parts[0].id ? 0 : -1}
+              >
+                {name}
+                {status && <i data-status={status} title={label(status)} />}
+              </button>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="map-parts">
+      {
+        WORKFLOWS.map((workflow, index) => (
+          <div
+            class="map-part"
+            role="tabpanel"
+            id={`map-${workflow.id}`}
+            aria-labelledby={`map-tab-${workflow.id}`}
+            hidden={index > 0}
+          >
+            <div class="map-head">
+              <h3>{workflow.name}</h3>
+              <button
+                type="button"
+                class="map-status"
+                data-status={workflow.status}
+                data-step="status"
+                aria-pressed="false"
+              >
+                {label(workflow.status)}
+              </button>
+            </div>
+            <p class="map-says">{workflow.statusSays}</p>
+            <ol class="map-steps">
+              {workflow.steps.map(({ id, name, who }, at) => (
+                <li>
+                  <button type="button" data-step={id} aria-pressed={at === 0 ? 'true' : 'false'}>
+                    <strong>{name}</strong>
+                    <span>{who}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div class:list={['map-files', { 'map-files-two': workflow.files.length > 1 }]}>
+              {workflow.files.map((file) => (
+                <MapFile file={file} lit={workflow.steps[0].id} />
+              ))}
+            </div>
+          </div>
+        ))
+      }
+
+      <div class="map-part" role="tabpanel" id="map-mismatch" aria-labelledby="map-tab-mismatch" hidden>
+        <div class="map-head">
+          <h3>How long does a ready bike wait?</h3>
+        </div>
+        <p class="map-says">{MISMATCH.what}</p>
+        <div class="map-files map-files-two">
+          {MISMATCH.sides.map(({ file }) => <MapFile file={file} lit="here" />)}
+        </div>
+        <dl class="map-facts">
+          <div>
+            <dt>Today</dt>
+            <dd>{TODAY.says}</dd>
+          </div>
+          <div>
+            <dt>Keep that</dt>
+            <dd>{MISMATCH.why}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="map-part" role="tabpanel" id="map-question" aria-labelledby="map-tab-question" hidden>
+        <div class="map-head">
+          <h3>{QUESTION.ask}</h3>
+        </div>
+        <p class="map-says">{QUESTION.why}</p>
+        <div class="map-files map-files-two">
+          <MapFile file={QUESTION.file} lit="here" />
+          <dl class="map-facts map-answers">
+            {
+              QUESTION.choices.map(({ is, then }) => (
+                <div>
+                  <dt>{is}</dt>
+                  <dd>{then}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .map-demo {
+    border: 1px solid rgb(255 255 255 / 11%);
+    border-radius: 16px;
+    background: rgb(13 19 38 / 92%);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 70%);
+    overflow: hidden;
+    text-align: left;
+    color: rgb(226 232 240);
+  }
+  .map-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    font-size: 0.875rem;
+  }
+  .map-bar strong {
+    font-weight: 650;
+    color: white;
+  }
+  .map-bar span {
+    font-size: 0.8125rem;
+    color: rgb(148 163 184);
+  }
+  .map-body {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .map-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    padding: 1.25rem 0.75rem;
+    border-right: 1px solid rgb(255 255 255 / 8%);
+  }
+  .map-nav p {
+    padding: 0 0.625rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgb(148 163 184);
+  }
+  .map-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4375rem 0.625rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+    color: rgb(203 213 225);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .map-nav button:hover {
+    background: rgb(255 255 255 / 5%);
+  }
+  .map-nav button[aria-selected='true'] {
+    background: rgb(13 148 136 / 24%);
+    color: white;
+    font-weight: 550;
+  }
+  .map-nav i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--aw-color-accent);
+  }
+  .map-nav i[data-status='inactive'] {
+    background: none;
+    border: 1.5px solid rgb(148 163 184);
+  }
+  .map-parts {
+    display: grid;
+    min-width: 0;
+  }
+  /* The parts lie on one another, so the window keeps its height when a reader goes from one to the next. */
+  .map-part {
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding: 1.25rem;
+  }
+  .map-part[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  .map-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: white;
+  }
+  .map-status {
+    padding: 0.0625rem 0.625rem;
+    border: 1px solid rgb(45 212 191 / 45%);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 550;
+    color: var(--aw-color-accent);
+    cursor: pointer;
+  }
+  .map-status[data-status='inactive'] {
+    border-color: rgb(148 163 184 / 45%);
+    color: rgb(203 213 225);
+  }
+  .map-status:hover,
+  .map-status[aria-pressed='true'] {
+    background: rgb(45 212 191 / 16%);
+  }
+  .map-says {
+    margin-top: 0.25rem;
+    max-width: 62ch;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: rgb(148 163 184);
+  }
+  .map-steps {
+    display: flex;
+    gap: 1.125rem;
+    margin: 1.125rem 0;
+  }
+  .map-steps li {
+    position: relative;
+    flex: 1 1 0;
+    max-width: 13rem;
+    min-width: 0;
+  }
+  .map-steps li + li::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -1.125rem;
+    width: 1.125rem;
+    height: 1px;
+    background: rgb(255 255 255 / 20%);
+  }
+  .map-steps button {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.5625rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 13%);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 3%);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .map-steps button:hover {
+    border-color: rgb(45 212 191 / 55%);
+  }
+  .map-steps button[aria-pressed='true'] {
+    border-color: var(--aw-color-accent);
+    background: rgb(13 148 136 / 20%);
+  }
+  .map-steps strong {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: white;
+  }
+  .map-steps span {
+    font-size: 0.75rem;
+    color: rgb(148 163 184);
+  }
+  .map-files {
+    display: grid;
+    gap: 0.875rem;
+    align-items: start;
+    margin-top: 1.125rem;
+  }
+  .map-files-two {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .map-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.125rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .map-facts dt {
+    font-weight: 600;
+    color: white;
+  }
+  .map-facts dd {
+    color: rgb(148 163 184);
+  }
+  .map-answers {
+    grid-template-columns: 1fr;
+    margin: 0;
+    gap: 0.75rem;
+  }
+  .map-answers > div {
+    padding: 0.75rem 0.875rem;
+    border: 1px solid rgb(255 255 255 / 13%);
+    border-radius: 10px;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--aw-color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 900px) {
+    .map-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .map-nav {
+      flex-flow: row wrap;
+      gap: 0.5rem;
+      padding: 0.875rem 1rem;
+      border-right: 0;
+      border-bottom: 1px solid rgb(255 255 255 / 8%);
+    }
+    .map-nav > div {
+      display: contents;
+    }
+    .map-nav p {
+      display: none;
+    }
+    .map-nav button {
+      width: auto;
+      border: 1px solid rgb(255 255 255 / 13%);
+      border-radius: 999px;
+      padding: 0.4375rem 0.875rem;
+      font-size: 0.8125rem;
+    }
+    .map-part {
+      padding: 1rem;
+    }
+    /* Under each other, the longest part would leave the others half empty. */
+    .map-part[hidden] {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .map-files-two,
+    .map-facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .map-steps {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .map-steps li {
+      max-width: none;
+    }
+    .map-steps li + li::before {
+      top: -0.5rem;
+      left: 1.25rem;
+      width: 1px;
+      height: 0.5rem;
+    }
+    .map-steps button {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function start(demo: HTMLElement) {
+    const tabs = [...demo.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const part = (tab: HTMLElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
+
+    /** Lights up the words behind one step, or behind the status. */
+    const light = (panel: HTMLElement, step: string) => {
+      for (const button of panel.querySelectorAll<HTMLElement>('[data-step]'))
+        button.setAttribute('aria-pressed', String(button.dataset.step === step));
+      for (const words of panel.querySelectorAll<HTMLElement>('[data-of]'))
+        words.toggleAttribute('data-lit', words.dataset.of!.split(' ').includes(step));
+    };
+    const choose = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        other.setAttribute('aria-selected', String(other === tab));
+        other.tabIndex = other === tab ? 0 : -1;
+        part(other).hidden = other !== tab;
+      }
+    };
+
+    let playing = 0;
+    const stop = () => clearInterval(playing);
+
+    demo.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      stop();
+      if (button.matches('[role=tab]')) choose(button);
+      else if (button.dataset.step) light(button.closest<HTMLElement>('[role=tabpanel]')!, button.dataset.step);
+    });
+    demo.addEventListener('keydown', (event) => {
+      stop();
+      const at = tabs.indexOf(event.target as HTMLButtonElement);
+      if (at < 0) return;
+      const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: -1 }[
+        event.key
+      ];
+      if (to === undefined) return;
+      event.preventDefault();
+      const next = tabs.at(to % tabs.length)!;
+      choose(next);
+      next.focus();
+    });
+
+    if (quiet.matches) return;
+    const first = part(tabs[0]);
+    const steps = [...first.querySelectorAll<HTMLElement>('.map-steps [data-step]')].map(
+      ({ dataset }) => dataset.step!
+    );
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        let at = 0;
+        playing = window.setInterval(() => {
+          at += 1;
+          if (at >= steps.length) return stop();
+          light(first, steps[at]);
+        }, 1400);
+      },
+      { threshold: 0.6 }
+    );
+    seen.observe(first.querySelector('.map-steps')!);
+  }
+
+  const all = () => {
+    for (const demo of document.querySelectorAll<HTMLElement>('[data-map-demo]:not([data-ready])')) {
+      demo.dataset.ready = '';
+      start(demo);
+    }
+  };
+  all();
+  document.addEventListener('astro:page-load', all);
+</script>

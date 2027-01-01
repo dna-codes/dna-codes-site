@@ -1,0 +1,6 @@
+jobs:
+  remind:
+    at: "0 8 * * *"
+  mail-news:
+    at: "0 9 1 * *"
+    enabled: false

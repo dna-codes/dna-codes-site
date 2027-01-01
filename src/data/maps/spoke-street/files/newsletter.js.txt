@@ -1,0 +1,4 @@
+// Mails the news of the month to everybody who asked for it.
+export async function mailNews(people, mail) {
+  for (const person of people) await mail.send(person.address, "News from the workshop");
+}
